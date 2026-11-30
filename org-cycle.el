@@ -42,7 +42,6 @@
 (declare-function org-element-at-point "org-element" (&optional pom cached-only))
 (declare-function org-link-preview-region "ol" (&optional include-linked refresh beg end))
 (declare-function org-get-tags "org" (&optional epom local))
-(declare-function org-subtree-end-visible-p "org" ())
 (declare-function org-narrow-to-subtree "org" (&optional element))
 (declare-function org-next-visible-heading "org" (arg))
 (declare-function org-at-property-p "org" ())
@@ -445,6 +444,7 @@ Use `\\[org-edit-special]' to edit table.el tables"))
 	      (org-back-to-heading)
 	      (org-cycle))))))))))
 
+(defalias 'org-force-cycle-archived #'org-cycle-force-archived)
 (defun org-cycle-force-archived ()
   "Cycle subtree even if it is archived."
   (interactive nil org-mode)
@@ -602,6 +602,7 @@ Use `\\[org-edit-special]' to edit table.el tables"))
       (unless (org-before-first-heading-p)
 	(run-hook-with-args 'org-cycle-hook 'folded))))))
 
+(defalias 'org-global-cycle #'org-cycle-global)
 ;;;###autoload
 (defun org-cycle-global (&optional arg)
   "Cycle the global visibility.  For details see `org-cycle'.
@@ -677,6 +678,7 @@ With a numeric prefix, show all headlines up to that level."
 		 (org-fold-show-subtree))
 	        (_ nil)))))))))
 
+(defalias 'org-overview #'org-cycle-overview)
 (defun org-cycle-overview ()
   "Switch to overview mode, showing only top-level headlines."
   (interactive nil org-mode)
@@ -698,6 +700,7 @@ With a numeric prefix, show all headlines up to that level."
           (setq regexp (format "^\\*\\{1,%d\\} " level)))
         (org-fold-region last (point) t 'outline)))))
 
+(defalias 'org-content #'org-cycle-content)
 (defun org-cycle-content (&optional arg)
   "Show all headlines in the buffer, like a table of contents.
 With numerical argument ARG, show content up to level ARG."
@@ -717,6 +720,11 @@ With numerical argument ARG, show content up to level ARG."
       (while (re-search-backward regexp nil t)
         (org-fold-region (line-end-position) last t 'outline)
         (setq last (line-end-position 0))))))
+
+(defun org-subtree-end-visible-p ()
+  "Is the end of the current subtree visible?"
+  (pos-visible-in-window-p
+   (save-excursion (org-end-of-subtree t) (point))))
 
 (defvar org-cycle-scroll-position-to-restore nil
   "Temporarily store scroll position to restore.")

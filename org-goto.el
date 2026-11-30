@@ -27,8 +27,8 @@
 (require 'org-macs)
 (org-assert-version)
 
-(require 'org)
 (require 'org-refile)
+(require 'org-mark-ring)
 
 (defvar org-goto-exit-command nil)
 (defvar org-goto-map nil)

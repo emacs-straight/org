@@ -13310,7 +13310,7 @@ The document author (@code{user-full-name}).
 
 @item @samp{CREATOR}
 @cindex @samp{CREATOR}, keyword
-@vindex org-expot-creator-string
+@vindex org-export-creator-string
 Entity responsible for output generation
 (@code{org-export-creator-string}).
 
@@ -15081,7 +15081,7 @@ respecting baselines and ascent.  The @LaTeX{} source for an image is
 available as its alt-text in the HTML document.
 
 @vindex org-html-latex-image-options
-The apperance and inclusion method of @LaTeX{} preview images in HTML
+The appearance and inclusion method of @LaTeX{} preview images in HTML
 exports is governed by the option @code{org-html-latex-image-options}.  In
 particular@comma{} the @samp{:image-dir} key controls the absolute or relative
 path where @LaTeX{} preview images are stored.
@@ -16381,7 +16381,7 @@ set it to @samp{toc}:
 @cindex LaTeX ToC export a la ~org~
 @cindex @samp{org-latex-toc-include-unnumbered}
 If you want the @LaTeX{} exporter to behave like other exporters@comma{}
-customise the variable @code{org-latex-toc-include-unnumbered} and
+customize the variable @code{org-latex-toc-include-unnumbered} and
 set it to @code{t}:
 
 @example
@@ -25931,7 +25931,7 @@ specified time.
 @item
 Gregory Chernov patched support for Lisp forms into table
 calculations and improved XEmacs compatibility@comma{} in particular by
-porting @samp{nouline.el} to XEmacs.
+porting @samp{noutline.el} to XEmacs.
 
 @item
 Sacha Chua suggested copying some linking code from Planner.

@@ -760,8 +760,6 @@ FULL is given.
 Load all extensions listed in `org-modules'.
 
 (fn &optional FORCE)")
-(autoload 'org-clock-persistence-insinuate "org" "\
-Set up hooks for clock persistence.")
 (add-to-list 'customize-package-emacs-version-alist '(Org ("8.0" . "24.4") ("8.1" . "24.4") ("8.2" . "24.4") ("8.2.7" . "24.4") ("8.3" . "26.1") ("9.0" . "26.1") ("9.1" . "26.1") ("9.2" . "27.1") ("9.3" . "27.1") ("9.4" . "27.2") ("9.5" . "28.1") ("9.6" . "29.1") ("9.7" . "30.1") ("9.8" . "31.1")))
 (autoload 'org-run-like-in-org-mode "org" "\
 Run a command, pretending that the current buffer is in Org mode.
@@ -788,38 +786,11 @@ If ZERO is a string, check also this string for a link, and if
 there is one, return it.
 
 (fn BUFFER MARKER &optional NTH ZERO)")
-(autoload 'org-submit-bug-report "org" "\
-Submit a bug report on Org via mail.
-
-Don't hesitate to report any problems or inaccurate documentation.
-
-If you don't have setup sending mail from (X)Emacs, please copy the
-output buffer into your mail program, as it gives us important
-information about your Org version and configuration." t)
-(autoload 'org-submit-feature-request "org" "\
-Submit a feature request to Org mode.
-
-If you don't have setup sending mail from (X)Emacs, please copy the
-output buffer into your mail program, as it gives us important
-information about your Org version and configuration." t)
-(autoload 'org-submit-patch "org" "\
-Submit a patch for Org via mail.
-
-Don't hesitate to submit unfinished patches and do not try too hard
-to follow every possible rule listed in
-https://orgmode.org/worg/org-contribute.html.  Just send what you have
-and we will help you along the way.
-
-If you don't have setup sending mail from (X)Emacs, please copy the
-output buffer into your mail program, as it gives us important
-information about your Org version and configuration." t)
 (autoload 'org-reload "org" "\
 Reload all Org Lisp files.
 With prefix arg UNCOMPILED, load the uncompiled versions.
 
 (fn &optional UNCOMPILED)" t)
-(autoload 'org-customize "org" "\
-Call the customize function with org as argument." t)
 (register-definition-prefixes "org" '("org-"))
 
 
@@ -1145,7 +1116,7 @@ This command is set with the variable `org-archive-default-command'." '(org-mode
 (autoload 'org-archive-subtree-default-with-confirmation "org-archive" "\
 Archive the current subtree with the default command.
 This command is set with the variable `org-archive-default-command'." '(org-mode))
-(register-definition-prefixes "org-archive" '("org-a"))
+(register-definition-prefixes "org-archive" '("org-"))
 
 
 ;;; Generated autoloads from org-attach.el
@@ -1225,7 +1196,7 @@ of the day at point (if any) or the current HH:MM time.
 (fn &optional GOTO KEYS)" t)
 (autoload 'org-capture-import-remember-templates "org-capture" "\
 Set `org-capture-templates' to be similar to `org-remember-templates'." t)
-(register-definition-prefixes "org-capture" '("org-capture-"))
+(register-definition-prefixes "org-capture" '("org-"))
 
 
 ;;; Generated autoloads from org-cdlatex.el
@@ -1259,6 +1230,13 @@ Unconditionally turn on `org-cdlatex-mode'.")
 
 ;;; Generated autoloads from org-clock.el
 
+(autoload 'org-clock-persistence-insinuate "org-clock" "\
+Set up hooks for clock persistence.")
+(autoload 'org-clock-auto-clockout-insinuate "org-clock" "\
+Set up hook for auto clocking out when Emacs is idle.
+See `org-clock-auto-clockout-timer'.
+
+This function is meant to be added to the user configuration.")
 (autoload 'org-clock-modify-effort-estimate "org-clock" "\
 Add to or set the effort estimate of the item currently being clocked.
 VALUE can be a number of minutes, or a string with format hh:mm or mm.
@@ -1506,12 +1484,19 @@ Turn on or update column view in the agenda." '(org-agenda-mode))
 
 ;;; Generated autoloads from org-compat.el
 
- (autoload 'org-latex-preview--format-color "org-latex-preview")
- (autoload 'org-latex-preview--attr-color "org-latex-preview")
- (autoload 'org-latex-preview-compiler-command-map "org-latex-preview")
 (autoload 'org-check-version "org-compat" "\
 Try very hard to provide sensible version strings." nil t)
 (register-definition-prefixes "org-compat" '("org-" "outline-"))
+
+
+;;; Generated autoloads from org-compat-emacs27.el
+
+(register-definition-prefixes "org-compat-emacs27" '("org--set-faces-extend"))
+
+
+;;; Generated autoloads from org-compat-emacs29.el
+
+(register-definition-prefixes "org-compat-emacs29" '("org-buffer-text-pixel-width"))
 
 
 ;;; Generated autoloads from org-crypt.el
@@ -1715,6 +1700,21 @@ with \"H:MM:SS\" format, return `h:mm:ss'.  Otherwise, return
 (register-definition-prefixes "org-duration" '("org-duration-"))
 
 
+;;; Generated autoloads from org-edit.el
+
+(register-definition-prefixes "org-edit" '("org-"))
+
+
+;;; Generated autoloads from org-edit-special.el
+
+(register-definition-prefixes "org-edit-special" '("org-"))
+
+
+;;; Generated autoloads from org-edit-structure.el
+
+(register-definition-prefixes "org-edit-structure" '("org-"))
+
+
 ;;; Generated autoloads from org-element.el
 
 (autoload 'org-element-update-syntax "org-element" "\
@@ -1916,7 +1916,7 @@ Show the raw feed buffer of FEED.
 
 ;;; Generated autoloads from org-fold.el
 
-(register-definition-prefixes "org-fold" '("org-fold-"))
+(register-definition-prefixes "org-fold" '("org-"))
 
 
 ;;; Generated autoloads from org-fold-core.el
@@ -2126,6 +2126,11 @@ disabled.
 (register-definition-prefixes "org-indent-static" '("org-"))
 
 
+;;; Generated autoloads from org-indirect-buffer.el
+
+(register-definition-prefixes "org-indirect-buffer" '("org-"))
+
+
 ;;; Generated autoloads from org-inlinetask.el
 
 (register-definition-prefixes "org-inlinetask" '("org-inlinetask-"))
@@ -2325,7 +2330,7 @@ Where BEG and END are the positions in the buffer, and the LaTeX previewed
 is either the substring between BEG and END or (when provided) VALUE.
 
 (fn PROCESSING-TYPE ENTRIES &optional NUMBERING-OFFSETS LATEX-PREAMBLE)")
-(register-definition-prefixes "org-latex-preview" '("org-latex-preview-"))
+(register-definition-prefixes "org-latex-preview" '("org-"))
 
 
 ;;; Generated autoloads from org-lint.el
@@ -2435,9 +2440,68 @@ Run BODY without active org-element-cache.
 (register-definition-prefixes "org-map" '("org-"))
 
 
+;;; Generated autoloads from org-mark.el
+
+(register-definition-prefixes "org-mark" '("org-mark-"))
+
+
 ;;; Generated autoloads from org-mark-ring.el
 
 (register-definition-prefixes "org-mark-ring" '("org-mark-ring"))
+
+
+;;; Generated autoloads from org-menu.el
+
+(register-definition-prefixes "org-menu" '("org-"))
+
+
+;;; Generated autoloads from org-misc.el
+
+(autoload 'org-submit-bug-report "org-misc" "\
+Submit a bug report on Org via mail.
+
+Don't hesitate to report any problems or inaccurate documentation.
+
+If you don't have setup sending mail from (X)Emacs, please copy the
+output buffer into your mail program, as it gives us important
+information about your Org version and configuration." t)
+(autoload 'org-submit-feature-request "org-misc" "\
+Submit a feature request to Org mode.
+
+If you don't have setup sending mail from (X)Emacs, please copy the
+output buffer into your mail program, as it gives us important
+information about your Org version and configuration." t)
+(autoload 'org-submit-patch "org-misc" "\
+Submit a patch for Org via mail.
+
+Don't hesitate to submit unfinished patches and do not try too hard
+to follow every possible rule listed in
+https://orgmode.org/worg/org-contribute.html.  Just send what you have
+and we will help you along the way.
+
+If you don't have setup sending mail from (X)Emacs, please copy the
+output buffer into your mail program, as it gives us important
+information about your Org version and configuration." t)
+(autoload 'org-customize "org-misc" "\
+Call the customize function with org as argument." t)
+(autoload 'org-browse-news "org-misc" "\
+Browse the news for the latest major release." t)
+(autoload 'org-info "org-misc" "\
+Read documentation for Org in the info system.
+With optional NODE, go directly to that node.
+
+(fn &optional NODE)" t)
+(autoload 'org-evaluate-time-range "org-misc" "\
+Evaluate a time range by computing the difference between start and end.
+Normally the result is just printed in the echo area, but with prefix arg
+TO-BUFFER, the result is inserted just after the date stamp into the buffer.
+If the time range is actually in a table, the result is inserted into the
+next column.
+For time difference computation, a year is assumed to be exactly 365
+days in order to avoid rounding problems.
+
+(fn &optional TO-BUFFER)" '(org-mode))
+(register-definition-prefixes "org-misc" '("org-info-find-node"))
 
 
 ;;; Generated autoloads from org-mobile.el
@@ -2466,6 +2530,11 @@ agenda view showing the flagged items." t)
 ;;; Generated autoloads from org-move.el
 
 (register-definition-prefixes "org-move" '("org-"))
+
+
+;;; Generated autoloads from org-narrow.el
+
+(register-definition-prefixes "org-narrow" '("org-"))
 
 
 ;;; Generated autoloads from org-num.el
@@ -2531,6 +2600,49 @@ disabled.
 (register-definition-prefixes "org-num" '("org-num-"))
 
 
+;;; Generated autoloads from org-obsolete10.0.el
+
+ (autoload 'org-latex-preview--format-color "org-latex-preview")
+ (autoload 'org-latex-preview--attr-color "org-latex-preview")
+ (autoload 'org-latex-preview-compiler-command-map "org-latex-preview")
+(register-definition-prefixes "org-obsolete10.0" '("org-"))
+
+
+;;; Generated autoloads from org-obsolete9.0.el
+
+(register-definition-prefixes "org-obsolete9.0" '("org-"))
+
+
+;;; Generated autoloads from org-obsolete9.1.el
+
+(register-definition-prefixes "org-obsolete9.1" '("org-"))
+
+
+;;; Generated autoloads from org-obsolete9.2.el
+
+(register-definition-prefixes "org-obsolete9.2" '("org-"))
+
+
+;;; Generated autoloads from org-obsolete9.4.el
+
+(register-definition-prefixes "org-obsolete9.4" '("org-"))
+
+
+;;; Generated autoloads from org-obsolete9.6.el
+
+(register-definition-prefixes "org-obsolete9.6" '("org-latex-"))
+
+
+;;; Generated autoloads from org-obsolete9.7.el
+
+(register-definition-prefixes "org-obsolete9.7" '("org-"))
+
+
+;;; Generated autoloads from org-obsolete9.8.el
+
+(register-definition-prefixes "org-obsolete9.8" '("org-"))
+
+
 ;;; Generated autoloads from org-open-file.el
 
 (autoload 'org-open-file "org-open-file" "\
@@ -2567,6 +2679,11 @@ If the file does not exist, throw an error.
 ;;; Generated autoloads from org-persist.el
 
 (register-definition-prefixes "org-persist" '("org-persist-"))
+
+
+;;; Generated autoloads from org-planning.el
+
+(register-definition-prefixes "org-planning" '("org-"))
 
 
 ;;; Generated autoloads from org-plot.el
@@ -3460,6 +3577,11 @@ using three \\[universal-argument] prefix arguments.
 ;;; Generated autoloads from org-timestamp.el
 
 (register-definition-prefixes "org-timestamp" '("org-"))
+
+
+;;; Generated autoloads from org-todo.el
+
+(register-definition-prefixes "org-todo" '("org-"))
 
 
 ;;; Generated autoloads from org-version.el
