@@ -1648,6 +1648,11 @@ block of such type.  FUNC must be able to accept zero arguments.
 (register-definition-prefixes "org-dblock" '("org-"))
 
 
+;;; Generated autoloads from org-diary-lib.el
+
+(register-definition-prefixes "org-diary-lib" '("org-"))
+
+
 ;;; Generated autoloads from org-dnd.el
 
 (register-definition-prefixes "org-dnd" '("org-"))
@@ -2501,6 +2506,15 @@ For time difference computation, a year is assumed to be exactly 365
 days in order to avoid rounding problems.
 
 (fn &optional TO-BUFFER)" '(org-mode))
+(autoload 'org-goto-calendar "org-misc" "\
+Go to the Emacs calendar at the current date.
+If there is a time stamp in the current line, go to that date.
+A prefix ARG can be used to force the current date.
+
+(fn &optional ARG)" t)
+(autoload 'org-date-from-calendar "org-misc" "\
+Insert time stamp corresponding to cursor date in *Calendar* buffer.
+If there is already a time stamp at the cursor position, update it." '(org-mode))
 (register-definition-prefixes "org-misc" '("org-info-find-node"))
 
 
@@ -4192,7 +4206,7 @@ The file is stored under the name chosen in
 `org-icalendar-combined-agenda-file'.
 
 (fn &optional ASYNC)" t)
-(register-definition-prefixes "ox-icalendar" '("org-icalendar-"))
+(register-definition-prefixes "ox-icalendar" '("org-"))
 
 
 ;;; Generated autoloads from ox-koma-letter.el

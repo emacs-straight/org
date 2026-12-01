@@ -307,5 +307,53 @@ days in order to avoid rounding problems."
          (org-table-align))
        (message "Time difference inserted")))))
 
+;;;; Calendar
+
+(declare-function calendar-goto-today "cal-move" ())
+(declare-function calendar-forward-day "cal-move" (arg))
+;;;###autoload
+(defun org-goto-calendar (&optional arg)
+  "Go to the Emacs calendar at the current date.
+If there is a time stamp in the current line, go to that date.
+A prefix ARG can be used to force the current date."
+  (interactive "P")
+  (require 'calendar)
+  (require 'cal-move)
+  (defvar calendar-move-hook)
+  (defvar calendar-view-holidays-initially-flag)
+  (defvar calendar-view-diary-initially-flag)
+  (let ((calendar-move-hook nil)
+        (calendar-view-holidays-initially-flag nil)
+        (calendar-view-diary-initially-flag nil)
+        diff)
+    (when (or (org-at-timestamp-p 'lax)
+	      (org-match-line (concat ".*" org-ts-regexp)))
+      (let ((d1 (time-to-days nil))
+	    (d2 (time-to-days (org-time-string-to-time (match-string 1)))))
+        (setq diff (- d2 d1))))
+    (calendar)
+    (calendar-goto-today)
+    (when (and diff (not arg)) (calendar-forward-day diff))))
+
+(declare-function org-timestamp-change "org-timestamp"
+                  (n &optional what updown suppress-tmp-delay))
+(declare-function org-get-date-from-calendar "org-timestamp" ())
+(declare-function org-insert-timestamp "org-timestamp"
+                  (time &optional with-hm inactive pre post extra))
+;;;###autoload
+(defun org-date-from-calendar ()
+  "Insert time stamp corresponding to cursor date in *Calendar* buffer.
+If there is already a time stamp at the cursor position, update it."
+  (interactive nil org-mode)
+  (if (org-at-timestamp-p 'lax)
+      (org-timestamp-change 0 'calendar)
+    (let ((cal-date (org-get-date-from-calendar)))
+      (org-insert-timestamp
+       (org-encode-time
+        0 0 0
+        (calendar-extract-day cal-date)
+        (calendar-extract-month cal-date)
+        (calendar-extract-year cal-date))))))
+
 (provide 'org-misc)
 ;;; org-misc.el ends here

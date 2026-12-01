@@ -942,15 +942,6 @@ prompted for."
 
 ;;;; Structure editing
 
-(defun org-get-previous-line-level ()
-  "Return the outline depth of the last headline before the current line.
-Returns 0 for the first headline in the buffer, and nil if before the
-first headline."
-  (and (org-current-level)
-       (or (and (/= (line-beginning-position) (point-min))
-		(save-excursion (forward-line -1) (org-current-level)))
-	   0)))
-
 (defun org-level-increment ()
   "Return the number of stars that will be added or removed at a
 time to headlines when structure editing, based on the value of
@@ -1464,31 +1455,6 @@ to read."
 
 ;;;; Completion
 
-(declare-function org-export-backend-options "ox" (cl-x) t)
-(defun org-get-export-keywords ()
-  "Return a list of all currently understood export keywords.
-Export keywords include options, block names, attributes and
-keywords relative to each registered export backend."
-  (let (keywords)
-    (dolist (backend
-	     (bound-and-true-p org-export-registered-backends)
-	     (delq nil keywords))
-      ;; Backend name (for keywords, like #+LATEX:)
-      (push (upcase (symbol-name (org-export-backend-name backend))) keywords)
-      ;; Backend attributes, like #+ATTR_LATEX:
-      (push (format "ATTR_%s" (upcase (symbol-name (org-export-backend-name backend)))) keywords)
-      (dolist (option-entry (org-export-backend-options backend))
-	;; Backend options.
-	(push (nth 1 option-entry) keywords)))))
-
-(defconst org-options-keywords
-  '("ARCHIVE:" "AUTHOR:" "BIBLIOGRAPHY:" "BIND:" "CATEGORY:" "CITE_EXPORT:"
-    "COLUMNS:" "CREATOR:" "DATE:" "DESCRIPTION:" "DRAWERS:" "EMAIL:"
-    "EXCLUDE_TAGS:" "FILETAGS:" "INCLUDE:" "INDEX:" "KEYWORDS:" "LANGUAGE:"
-    "MACRO:" "OPTIONS:" "PROPERTY:" "PRINT_BIBLIOGRAPHY:" "PRIORITIES:"
-    "SELECT_TAGS:" "SEQ_TODO:" "SETUPFILE:" "STARTUP:" "TAGS:" "TITLE:" "TODO:"
-    "TYP_TODO:" "SELECT_TAGS:" "EXCLUDE_TAGS:" "EXPORT_FILE_NAME:"))
-
 (defcustom org-structure-template-alist
   '(("a" . "export ascii")
     ("c" . "center")
@@ -1890,87 +1856,6 @@ don't try to find the delay cookie in the scheduled timestamp."
      ;; go for the default.
      (t tv))))
 
-(defvar org-agenda-current-date)
-(defun org-calendar-holiday ()
-  "List of holidays, for Diary display in Org mode."
-  (require 'holidays)
-  (let ((hl (calendar-check-holidays org-agenda-current-date)))
-    (and hl (mapconcat #'identity hl "; "))))
-
-(defun org-diary-to-ical-string (frombuf)
-  "Get iCalendar entries from diary entries in buffer FROMBUF.
-This uses the icalendar.el library."
-  (let* ((tmpdir temporary-file-directory)
-	 (tmpfile (make-temp-name
-		   (expand-file-name "orgics" tmpdir)))
-	 buf rtn b e)
-    (unwind-protect
-        (with-current-buffer frombuf
-          (if (fboundp 'diary-icalendar-export-region)
-              (diary-icalendar-export-region (point-min) (point-max) tmpfile)
-            ;; Emacs < 31
-            (with-suppressed-warnings ((obsolete icalendar-export-region))
-              (icalendar-export-region (point-min) (point-max) tmpfile)))
-          (setq buf (find-buffer-visiting tmpfile))
-          (set-buffer buf)
-          (goto-char (point-min))
-          (when (re-search-forward "^BEGIN:VEVENT" nil t)
-	    (setq b (match-beginning 0)))
-          (goto-char (point-max))
-          (when (re-search-backward "^END:VEVENT" nil t)
-	    (setq e (match-end 0)))
-          (setq rtn (if (and b e) (concat (buffer-substring b e) "\n") "")))
-      (when (and buf (buffer-live-p buf)) (kill-buffer buf))
-      (delete-file tmpfile))
-    rtn))
-
-(defun org-recenter-calendar (d)
-  "If the calendar is visible, recenter it to date D."
-  (let ((cwin (get-buffer-window calendar-buffer t)))
-    (when cwin
-      (let ((calendar-move-hook nil))
-	(with-selected-window cwin
-	  (calendar-goto-date
-	   (if (listp d) d (calendar-gregorian-from-absolute d))))))))
-
-(defun org-goto-calendar (&optional arg)
-  "Go to the Emacs calendar at the current date.
-If there is a time stamp in the current line, go to that date.
-A prefix ARG can be used to force the current date."
-  (interactive "P")
-  (let ((calendar-move-hook nil)
-	(calendar-view-holidays-initially-flag nil)
-	(calendar-view-diary-initially-flag nil)
-	diff)
-    (when (or (org-at-timestamp-p 'lax)
-	      (org-match-line (concat ".*" org-ts-regexp)))
-      (let ((d1 (time-to-days nil))
-	    (d2 (time-to-days (org-time-string-to-time (match-string 1)))))
-	(setq diff (- d2 d1))))
-    (calendar)
-    (calendar-goto-today)
-    (when (and diff (not arg)) (calendar-forward-day diff))))
-
-(defun org-get-date-from-calendar ()
-  "Return a list (month day year) of date at point in calendar."
-  (with-current-buffer calendar-buffer
-    (save-match-data
-      (calendar-cursor-to-date))))
-
-(defun org-date-from-calendar ()
-  "Insert time stamp corresponding to cursor date in *Calendar* buffer.
-If there is already a time stamp at the cursor position, update it."
-  (interactive nil org-mode)
-  (if (org-at-timestamp-p 'lax)
-      (org-timestamp-change 0 'calendar)
-    (let ((cal-date (org-get-date-from-calendar)))
-      (org-insert-timestamp
-       (org-encode-time
-        0 0 0
-        (calendar-extract-day cal-date)
-        (calendar-extract-month cal-date)
-        (calendar-extract-year cal-date))))))
-
 (defcustom org-agenda-inhibit-startup nil
   "Inhibit startup when preparing agenda buffers.
 When this variable is t, the initialization of the Org agenda
@@ -2104,18 +1989,6 @@ With prefix arg UNCOMPILED, load the uncompiled versions."
 ;;;; Miscellaneous stuff
 
 ;;; Generally useful functions
-
-(defun org-quote-csv-field (s)
-  "Quote field for inclusion in CSV material."
-  (if (string-match "[\",]" s)
-      (concat "\"" (mapconcat #'identity (split-string s "\"") "\"\"") "\"")
-    s))
-
-(defun org-quote-vert (s)
-  "Replace \"|\" with \"\\vert\"."
-  (while (string-match "|" s)
-    (setq s (replace-match "\\vert" t t s)))
-  s)
 
 (defun org-context ()
   "Return a list of contexts of the current cursor position.
