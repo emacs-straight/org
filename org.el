@@ -133,14 +133,11 @@
   "Matches a headline, putting stars and text into groups.
 Stars are put in group 1 and the trimmed body in group 2.")
 
-(declare-function calendar-check-holidays "holidays" (date))
 (declare-function feature-file "loadhist" (feature))
-(declare-function org-add-archive-files "org-archive" (files))
 (declare-function org-agenda-list "org-agenda" (&optional arg start-day span with-hour))
 (declare-function org-attach-dir "org-attach"
 		  (&optional create-if-not-exists-p no-fs-check))
 (declare-function org-babel-tangle-file "ob-tangle" (file &optional target-file lang))
-(declare-function org-clock-update-time-maybe "org-clock" ())
 (declare-function org-tags-view "org-agenda" (&optional todo-only match))
 
 ;; load languages based on value of `org-babel-load-languages'
@@ -158,40 +155,6 @@ Stars are put in group 1 and the trimmed body in group 2.")
 	 (intern (concat "org-babel-execute:" lang)))
 	(fmakunbound
 	 (intern (concat "org-babel-expand-body:" lang)))))))
-
-
-;;;###autoload
-(defun org-babel-load-file (file &optional compile)
-  "Load Emacs Lisp source code blocks in the Org FILE.
-This function exports the source code using `org-babel-tangle'
-and then loads the resulting file using `load-file'.  With
-optional prefix argument COMPILE, the tangled Emacs Lisp file is
-byte-compiled before it is loaded."
-  (interactive "fFile to load: \nP")
-  (let ((tangled-file (concat (file-name-sans-extension file) ".el")))
-    ;; Tangle only if the Elisp file is older than the Org file.
-    ;; Catch the case when the .el file exists while the .org file is missing.
-    (unless (file-exists-p file)
-      (error "File to tangle does not exist: %s" file))
-    (when (file-newer-than-file-p file tangled-file)
-      (org-babel-tangle-file file
-                             tangled-file
-                             (rx string-start
-                                 (or "emacs-lisp" "elisp")
-                                 string-end))
-      ;; Make sure that tangled file modification time is
-      ;; updated even when `org-babel-tangle-file' does not make changes.
-      ;; This avoids re-tangling changed FILE where the changes did
-      ;; not affect the tangled code.
-      (when (file-exists-p tangled-file)
-        (set-file-times tangled-file)))
-    (if compile
-	(progn
-	  (byte-compile-file tangled-file)
-	  (load-file (byte-compile-dest-file tangled-file))
-	  (message "Compiled and loaded %s" tangled-file))
-      (load-file tangled-file)
-      (message "Loaded %s" tangled-file))))
 
 (defcustom org-babel-load-languages '((emacs-lisp . t))
   "Languages which can be evaluated in Org buffers.
@@ -702,29 +665,11 @@ scope."
 	      (const :tag "Agenda Archives" agenda-archives)
 	      (repeat :inline t (file))))
 
-(defun org-set-packages-alist (var val)
-  "Set the packages alist and make sure it has 3 elements per entry."
-  (set-default-toplevel-value var (mapcar (lambda (x)
-		                            (if (and (consp x) (= (length x) 2))
-			                        (list (car x) (nth 1 x) t)
-		                              x))
-		                          val)))
-
-(defun org-get-packages-alist (var)
-  "Get the packages alist and make sure it has 3 elements per entry."
-  (mapcar (lambda (x)
-	    (if (and (consp x) (= (length x) 2))
-		(list (car x) (nth 1 x) t)
-	      x))
-	  (default-value var)))
 
 ;;; Functions and variables from their packages
 ;;  Declared here to avoid compiler warnings
 
 ;; Various packages
-(declare-function calendar-forward-day "cal-move" (arg))
-(declare-function calendar-goto-date "cal-move" (date))
-(declare-function calendar-goto-today "cal-move" ())
 (declare-function org-agenda-copy-local-variable "org-agenda" (var))
 (declare-function org-attach-reveal "org-attach" ())
 (declare-function org-attach-reveal-in-emacs "org-attach" ())
@@ -2110,63 +2055,6 @@ and :keyword."
     (setq clist (nreverse (delq nil clist)))
     clist))
 
-;; Defined in org-agenda.el
-(defvar org-agenda-restrict)
-(defvar org-agenda-restrict-begin)
-(defvar org-agenda-restrict-end)
-(defun org-occur-in-agenda-files (regexp &optional _nlines)
-  "Call `multi-occur' with buffers for all agenda files."
-  (interactive "sOrg-files matching: ")
-  (let* ((files (org-agenda-files))
-	 (tnames (mapcar #'file-truename files))
-	 (extra org-agenda-text-search-extra-files)
-         (narrows nil))
-    (when (and (eq (car extra) 'agenda-archives)
-               (not org-agenda-restrict))
-      (setq extra (cdr extra))
-      (setq files (org-add-archive-files files)))
-    (unless org-agenda-restrict
-      (dolist (f extra)
-        (unless (member (file-truename f) tnames)
-	  (unless (member f files) (setq files (append files (list f))))
-	  (setq tnames (append tnames (list (file-truename f)))))))
-    (multi-occur
-     (mapcar (lambda (x)
-	       (with-current-buffer
-		   ;; FIXME: Why not just (find-file-noselect x)?
-		   ;; Is it to avoid the "revert buffer" prompt?
-		   (or (get-file-buffer x) (find-file-noselect x))
-                 (if (eq (current-buffer) org-agenda-restrict)
-		     (progn
-                       ;; Save the narrowing state.
-                       (push (list (current-buffer) (point-min) (point-max))
-                             narrows)
-                       (widen)
-                       (narrow-to-region org-agenda-restrict-begin
-				         org-agenda-restrict-end))
-		   (widen))
-		 (current-buffer)))
-	     files)
-     regexp)
-    ;; Restore the narrowing.
-    (dolist (narrow narrows)
-      (with-current-buffer (car narrow)
-        (widen)
-        (narrow-to-region (nth 1 narrow) (nth 2 narrow))))))
-
-(add-hook 'occur-mode-find-occurrence-hook
-	  (lambda () (when (derived-mode-p 'org-mode) (org-fold-reveal))))
-
-(defun org-occur-link-in-agenda-files ()
-  "Create a link and search for it in the agendas.
-The link is not stored in `org-stored-links', it is just created
-for the search purpose."
-  (interactive)
-  (let ((link (condition-case nil
-		  (org-store-link nil)
-		(error "Unable to create a link to here"))))
-    (org-occur-in-agenda-files (regexp-quote link))))
-
 (defun org-back-over-empty-lines ()
   "Move backwards over whitespace, to the beginning of the first empty line.
 Returns the number of empty lines passed."
@@ -2342,39 +2230,6 @@ region only contains such lines."
                 (insert ": ")
                 (forward-line)))))))
       (set-marker end nil))))
-
-
-;;; Other stuff
-
-(defvar reftex-docstruct-symbol)
-(defvar org--rds)
-
-(defun org-reftex-citation ()
-  "Use `reftex-citation' to insert a citation into the buffer.
-This looks for a line like
-
-#+BIBLIOGRAPHY: foo plain option:-d
-
-and derives from it that foo.bib is the bibliography file relevant
-for this document.  It then installs the necessary environment for RefTeX
-to work in this buffer and calls `reftex-citation'  to insert a citation
-into the buffer.
-
-Export of such citations to both LaTeX and HTML is handled by the contributed
-package ox-bibtex by Taru Karttunen."
-  (interactive nil org-mode)
-  (let ((reftex-docstruct-symbol 'org--rds)
-	org--rds bib)
-    (org-with-wide-buffer
-     (let ((case-fold-search t)
-	   (re "^[ \t]*#\\+BIBLIOGRAPHY:[ \t]+\\([^ \t\n]+\\)"))
-       (if (not (save-excursion
-		(or (re-search-forward re nil t)
-		    (re-search-backward re nil t))))
-	   (user-error "No bibliography defined in file")
-	 (setq bib (concat (match-string 1) ".bib")
-	       org--rds (list (list 'bib bib))))))
-    (call-interactively #'reftex-citation)))
 
 ;;;; Functions extending outline functionality
 

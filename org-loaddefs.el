@@ -329,6 +329,18 @@ Mark current source block." '(org-mode))
 (register-definition-prefixes "ob-lisp" '("org-babel-"))
 
 
+;;; Generated autoloads from ob-load.el
+
+(autoload 'org-babel-load-file "ob-load" "\
+Load Emacs Lisp source code blocks in the Org FILE.
+This function exports the source code using `org-babel-tangle'
+and then loads the resulting file using `load-file'.  With
+optional prefix argument COMPILE, the tangled Emacs Lisp file is
+byte-compiled before it is loaded.
+
+(fn FILE &optional COMPILE)" t)
+
+
 ;;; Generated autoloads from ob-lob.el
 
 (autoload 'org-babel-lob-execute-maybe "ob-lob" "\
@@ -740,14 +752,6 @@ Dispatch to the appropriate function to store a link to an IRC session.
 Load the languages defined in `org-babel-load-languages'.
 
 (fn SYM VALUE)")
-(autoload 'org-babel-load-file "org" "\
-Load Emacs Lisp source code blocks in the Org FILE.
-This function exports the source code using `org-babel-tangle'
-and then loads the resulting file using `load-file'.  With
-optional prefix argument COMPILE, the tangled Emacs Lisp file is
-byte-compiled before it is loaded.
-
-(fn FILE &optional COMPILE)" t)
 (autoload 'org-version "org" "\
 Show the Org version.
 Interactively, or when MESSAGE is non-nil, show it in echo area.
@@ -2655,6 +2659,18 @@ disabled.
 ;;; Generated autoloads from org-obsolete9.8.el
 
 (register-definition-prefixes "org-obsolete9.8" '("org-"))
+
+
+;;; Generated autoloads from org-occur.el
+
+(autoload 'org-occur-in-agenda-files "org-occur" "\
+Call `multi-occur' with buffers for all agenda files.
+
+(fn REGEXP &optional NLINES)" t)
+(autoload 'org-occur-link-in-agenda-files "org-occur" "\
+Create a link and search for it in the agendas.
+The link is not stored in `org-stored-links', it is just created
+for the search purpose." t)
 
 
 ;;; Generated autoloads from org-open-file.el
