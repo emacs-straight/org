@@ -4583,7 +4583,7 @@ is non-nil then the newly converted file is opened using
 `org-open-file'.
 
 (fn &optional IN-FILE OUT-FMT OPEN)" t)
-(register-definition-prefixes "ox-odt" '("org-odt-"))
+(register-definition-prefixes "ox-odt" '("org-"))
 
 
 ;;; Generated autoloads from ox-org.el

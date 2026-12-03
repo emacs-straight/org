@@ -326,6 +326,9 @@ the following lines anywhere in the buffer:
   :package-version '(Org . "8.0")
   :type 'boolean)
 
+;; FIXME: Org parser depends on the syntax table implicitly.  We may
+;; consider moving this table to Org parser and even defining it
+;; without inheritance to make Org syntax more deterministic.
 (defvar org-mode-syntax-table
   (let ((st (make-syntax-table outline-mode-syntax-table)))
     (modify-syntax-entry ?\" "\"" st)
@@ -335,6 +338,13 @@ the following lines anywhere in the buffer:
     (modify-syntax-entry ?> ")<" st)
     st)
   "Standard syntax table for Org mode buffers.")
+
+(defvar org-mode-tags-syntax-table
+  (let ((st (make-syntax-table org-mode-syntax-table)))
+    (modify-syntax-entry ?@ "w" st)
+    (modify-syntax-entry ?_ "w" st)
+    st)
+  "Syntax table including \"@\" and \"_\" as word constituents.")
 
 (defvar org-display-table nil
   "The display table for Org mode, in case `org-ellipsis' is non-nil.")
@@ -511,6 +521,10 @@ Each element is a list of three items: the startup options (as written
 in the #+STARTUP line), the corresponding variable, and the value to set
 this variable to if the option is found.  An optional fourth element PUSH
 means to push this value onto the list in the variable.")
+
+(defun org-before-change-function (_beg _end)
+  "Every change indicates that a table might need an update."
+  (setq org-table-may-need-update t))
 
 (defun org-set-regexps-and-options (&optional tags-only)
   "Precompute regular expressions used in the current buffer.
