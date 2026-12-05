@@ -772,24 +772,6 @@ Org mode to the values they have in Org mode, and then interactively
 call CMD.
 
 (fn CMD)")
-(autoload 'org-open-at-point-global "org" "\
-Follow a link or a timestamp like Org mode does.
-Pass ARG to `org-link-open-to-string'.
-Also follow links and emails as seen by `thing-at-point'.
-This command can be called in any mode to follow an external
-link or a timestamp that has Org mode syntax.  Its behavior
-is undefined when called on internal links like fuzzy links.
-Raise a user error when there is nothing to follow.
-
-(fn &optional ARG)" t)
-(autoload 'org-offer-links-in-entry "org" "\
-Offer links in the current entry and return the selected link.
-If there is only one link, return it.
-If NTH is an integer, return the NTH link found.
-If ZERO is a string, check also this string for a link, and if
-there is one, return it.
-
-(fn BUFFER MARKER &optional NTH ZERO)")
 (autoload 'org-reload "org" "\
 Reload all Org Lisp files.
 With prefix arg UNCOMPILED, load the uncompiled versions.
@@ -1006,16 +988,6 @@ function from a program - use `org-agenda-get-day-entries' instead.
 Do we have a reason to ignore this TODO entry because it has a time stamp?
 
 (fn &optional END)")
-(autoload 'org-agenda-set-restriction-lock "org-agenda" "\
-Set restriction lock for agenda to current subtree or file.
-When in a restricted subtree, remove it.
-
-The restriction will span over the entire file if TYPE is `file',
-or if TYPE is (4), or if the cursor is before the first headline
-in the file.  Otherwise, only apply the restriction to the current
-subtree.
-
-(fn &optional TYPE)" t)
 (autoload 'org-calendar-goto-agenda "org-agenda" "\
 Compute the Org agenda for the calendar date displayed at the cursor.
 This is a command that has to be installed in `calendar-mode-map'." t)
@@ -1058,6 +1030,16 @@ to override `appt-message-warning-time'.
 
 ;;; Generated autoloads from org-agenda-files.el
 
+(autoload 'org-agenda-set-restriction-lock "org-agenda-files" "\
+Set restriction lock for agenda to current subtree or file.
+When in a restricted subtree, remove it.
+
+The restriction will span over the entire file if TYPE is `file',
+or if TYPE is (4), or if the cursor is before the first headline
+in the file.  Otherwise, only apply the restriction to the current
+subtree.
+
+(fn &optional TYPE)" t)
 (autoload 'org-switchb "org-agenda-files" "\
 Switch between Org buffers.
 
@@ -1160,6 +1142,15 @@ Idea taken from `gnus-dired-attach'.
 ;;; Generated autoloads from org-attach-git.el
 
 (register-definition-prefixes "org-attach-git" '("org-attach-git-"))
+
+
+;;; Generated autoloads from org-bookmark.el
+
+(autoload 'org-bookmark-jump-unhide "org-bookmark" "\
+Unhide the current position, to show the bookmark location.
+
+(fn &rest _)")
+(register-definition-prefixes "org-bookmark" '("org-bookmark-names-plist"))
 
 
 ;;; Generated autoloads from org-capture.el
@@ -1712,6 +1703,59 @@ with \"H:MM:SS\" format, return `h:mm:ss'.  Otherwise, return
 ;;; Generated autoloads from org-edit.el
 
 (register-definition-prefixes "org-edit" '("org-"))
+
+
+;;; Generated autoloads from org-edit-markup.el
+
+(autoload 'org-emphasize "org-edit-markup" "\
+Insert or change an emphasis, i.e. a font like bold or italic.
+If there is an active region, change that region to a new emphasis.
+If there is no region, just insert the marker characters and position
+the cursor between them.
+CHAR should be the marker character.  If it is a space, it means to
+remove the emphasis of the selected region.
+If CHAR is not given (for example in an interactive call) it will be
+prompted for.
+
+(fn &optional CHAR)" '(org-mode))
+(autoload 'org-insert-drawer "org-edit-markup" "\
+Insert a drawer at point.
+
+When optional argument ARG is non-nil, insert a property drawer.
+
+Optional argument DRAWER, when non-nil, is a string representing
+drawer's name.  Otherwise, the user is prompted for a name.
+
+If a region is active, insert the drawer around that region
+instead.
+
+Point is left between drawer's boundaries.
+
+(fn &optional ARG DRAWER)" '(org-mode))
+(autoload 'org-toggle-fixed-width "org-edit-markup" "\
+Toggle fixed-width markup.
+
+Add or remove fixed-width markup on current line, whenever it
+makes sense.  Return an error otherwise.
+
+If a region is active and if it contains only fixed-width areas
+or blank lines, remove all fixed-width markup in it.  If the
+region contains anything else, convert all non-fixed-width lines
+to fixed-width ones.
+
+Blank lines at the end of the region are ignored unless the
+region only contains such lines." '(org-mode))
+(autoload 'org-insert-structure-template "org-edit-markup" "\
+Insert a block structure of the type #+begin_foo/#+end_foo.
+Select a block from `org-structure-template-alist' then type
+either RET, TAB or SPC to write the block type.  With an active
+region, wrap the region in the block.  Otherwise, insert an empty
+block.
+
+When foo is written as FOO, upcase the #+BEGIN/END as well.
+
+(fn TYPE)" t)
+(register-definition-prefixes "org-edit-markup" '("org-"))
 
 
 ;;; Generated autoloads from org-edit-special.el
@@ -2671,6 +2715,70 @@ Call `multi-occur' with buffers for all agenda files.
 Create a link and search for it in the agendas.
 The link is not stored in `org-stored-links', it is just created
 for the search purpose." t)
+
+
+;;; Generated autoloads from org-open-at-point.el
+
+(autoload 'org-find-file-at-mouse "org-open-at-point" "\
+Open file link or URL at mouse.
+
+(fn EV)" '(org-mode))
+(autoload 'org-open-at-mouse "org-open-at-point" "\
+Open file link or URL at mouse.
+See the docstring of `org-open-file' for details.
+
+(fn EV)" '(org-mode))
+(autoload 'org-open-at-point-global "org-open-at-point" "\
+Follow a link or a timestamp like Org mode does.
+Pass ARG to `org-link-open-to-string'.
+Also follow links and emails as seen by `thing-at-point'.
+This command can be called in any mode to follow an external
+link or a timestamp that has Org mode syntax.  Its behavior
+is undefined when called on internal links like fuzzy links.
+Raise a user error when there is nothing to follow.
+
+(fn &optional ARG)" t)
+(autoload 'org-open-at-point "org-open-at-point" "\
+Open thing at point.
+The thing can be a link, citation, timestamp, footnote, src-block or
+tags.
+
+When point is on a link, follow it.  Normally, files will be opened by
+an appropriate application (see `org-file-apps').  If the optional prefix
+argument ARG is non-nil, Emacs will visit the file.  With a double
+prefix argument, try to open outside of Emacs, in the application the
+system uses for this file type.
+
+When point is on a timestamp, open the agenda at the day
+specified.
+
+When point is a footnote definition, move to the first reference
+found.  If it is on a reference, move to the associated
+definition.
+
+When point is on a src-block or inline src-block, open its result.
+
+When point is on a citation, follow it.
+
+When point is on a headline, display a list of every link in the
+entry, so it is possible to pick one, or all, of them.  If point
+is on a tag, call `org-tags-view' instead.
+
+On top of syntactically correct links, this function also tries
+to open links and timestamps in comments, node properties, and
+keywords if point is on something looking like a timestamp or
+a link.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-offer-links-in-entry "org-open-at-point" "\
+Offer links in the current entry and return the selected link.
+If there is only one link, return it.
+If NTH is an integer, return the NTH link found.
+If ZERO is a string, check also this string for a link, and if
+there is one, return it.
+
+(fn BUFFER MARKER &optional NTH ZERO)")
+(register-definition-prefixes "org-open-at-point" '("org-"))
 
 
 ;;; Generated autoloads from org-open-file.el

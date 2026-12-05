@@ -40,6 +40,11 @@
 (declare-function org-clock-update-time-maybe "org-clock")
 (declare-function org-get-heading "org")
 
+(defgroup org-time nil
+  "Options concerning time stamps and deadlines in Org mode."
+  :tag "Org Time"
+  :group 'org)
+
 (defvaralias 'org-time-stamp-rounding-minutes 'org-timestamp-rounding-minutes)
 (defcustom org-timestamp-rounding-minutes '(0 5)
   "Number of minutes to round time stamps to.
@@ -113,9 +118,13 @@ When called from Lisp, the timestamp is inactive if INACTIVE is
 non-nil."
   (interactive "P" org-mode)
   (let* ((ts (cond
-	      ((org-at-date-range-p t)
-	       (match-string (if (< (point) (- (match-beginning 2) 2)) 1 2)))
-	      ((org-at-timestamp-p 'lax) (match-string 0))))
+              ;; Custom 'display' properties like those added by
+              ;; 'org-display-custom-times' are not conducive to
+              ;; minibuffer editing so we strip text properties here.
+              ((org-at-date-range-p t)
+               (match-string-no-properties (if (< (point) (- (match-beginning 2) 2)) 1 2)))
+              ((org-at-timestamp-p 'lax)
+               (match-string-no-properties 0))))
 	 ;; Default time is either the timestamp at point or today.
 	 ;; When entering a range, only the range start is considered.
          (default-time (and ts (org-time-string-to-time ts)))
@@ -423,6 +432,11 @@ When SUPPRESS-TMP-DELAY is non-nil, suppress delays like
 	   (`hour (min (match-end 7) origin))
 	   (`minute (min (1- (match-end 8)) origin))
 	   ((pred integerp) (min (1- (match-end 0)) origin))
+           ;; Point was on a bracket.  However, the timestamp length
+           ;; might have changed, so refer to (match-end 0) for the
+           ;; closing one.
+           (`bracket (if (> origin (match-beginning 0)) (1- (match-end 0))
+                       origin))
 	   ;; Point was right after the timestamp.  However, the
 	   ;; timestamp length might have changed, so refer to
 	   ;; (match-end 0) instead.
