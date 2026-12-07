@@ -42,55 +42,33 @@
 (require 'org-compat)
 (require 'org-keys)
 (require 'org-fold-core)
+(require 'org-element)
+(require 'org-element-context)
+(require 'org-element-timestamp)
+(require 'org-duration)
+(require 'org-mode-common)
+(require 'org-move)
+(require 'org-time)
+(require 'org-indent-static)
+(require 'org-timestamp)
 
 (declare-function calc-eval "calc" (str &optional separator &rest args))
-(declare-function org-delete-backward-char "org" (N))
-(declare-function org-mode "org" ())
-(declare-function org-duration-p "org-duration" (duration))
-(declare-function org-duration-to-minutes "org-duration" (duration &optional canonical))
-(declare-function org-element-at-point "org-element" (&optional pom cached-only))
-(declare-function org-element-contents "org-element-ast" (node))
-(declare-function org-element-extract "org-element-ast" (node))
-(declare-function org-element-interpret-data "org-element" (data))
-(declare-function org-element-lineage "org-element-ast" (blob &optional types with-self))
-(declare-function org-element-macro-interpreter "org-element" (macro ##))
-(declare-function org-element-map "org-element" (data types fun &optional info first-match no-recursion with-affiliated no-undefer))
-(declare-function org-element-property "org-element-ast" (property node))
-(declare-function org-element-end "org-element" (node))
-(declare-function org-element-post-affiliated "org-element" (node))
-(declare-function org-element-type-p "org-element-ast" (node types))
-(declare-function org-entry-get "org" (pom property &optional inherit literal-nil))
 (declare-function org-export-create-backend "ox" (&rest rest) t)
 (declare-function org-export-data-with-backend "ox" (data backend info))
 (declare-function org-export-get-backend "ox" (name))
 (declare-function org-export-table-has-special-column-p "ox" (table))
-(declare-function org-forward-paragraph "org" (&optional arg))
 (declare-function org-id-find "org-id" (id &optional markerp))
-(declare-function org-indent-line "org" ())
-(declare-function org-load-modules-maybe "org" (&optional force))
-(declare-function org-restart-font-lock "org" ())
-(declare-function org-return "org" (&optional indent arg interactive))
-(declare-function org-sort-remove-invisible "org" (s))
-(declare-function org-time-stamp-format "org" (&optional long inactive custom))
-(declare-function org-time-string-to-absolute "org" (s &optional daynr prefer buffer pos))
-(declare-function org-time-string-to-time "org" (s))
-(declare-function org-timestamp-up-day "org" (&optional arg))
+(declare-function org-restart-font-lock "org-font-lock" ())
+(declare-function org-sort-remove-invisible "org-edit-structure" (s))
+(declare-function org-delete-backward-char "org-edit" (N))
+(declare-function org-return "org-edit" (&optional indent arg interactive))
+(declare-function org-entry-get "org-property" (epom property &optional inherit literal-nil))
 
-(defvar constants-unit-system)
-(defvar org-M-RET-may-split-line)
-(defvar org-element-use-cache)
-(defvar org-export-filters-alist)
-(defvar org-finish-function)
 (defvar org-inhibit-highlight-removal)
-(defvar org-inhibit-startup)
-(defvar org-selected-window)
+(defvar org-M-RET-may-split-line)
 (defvar org-self-insert-cluster-for-undo)
 (defvar org-self-insert-command-undo-counter)
-(defvar org-ts-regexp)
-(defvar org-ts-regexp-both)
-(defvar org-ts-regexp-inactive)
-(defvar org-ts-regexp3)
-(defvar org-window-configuration)
+(defvar constants-unit-system)
 (defvar sort-fold-case)
 
 
@@ -750,51 +728,6 @@ Field is restored even in case of abnormal exit."
 	 (goto-char ,line)
 	 (org-table-goto-column ,column)
 	 (set-marker ,line nil)))))
-
-
-;;; Predicates
-
-(defun org-at-TBLFM-p (&optional pos)
-  "Non-nil when point (or POS) is in #+TBLFM line."
-  (save-excursion
-    (goto-char (or pos (point)))
-    (forward-line 0)
-    (and (let ((case-fold-search t)) (looking-at org-TBLFM-regexp))
-	 (org-element-type-p (org-element-at-point) 'table))))
-
-(defun org-at-table-p (&optional table-type)
-  "Non-nil if the cursor is inside an Org table.
-If TABLE-TYPE is non-nil, also check for table.el-type tables."
-  (and (org-match-line (if table-type "[ \t]*[|+]" "[ \t]*|"))
-       (or (not (derived-mode-p 'org-mode))
-	   (let ((e (org-element-lineage (org-element-at-point) 'table t)))
-	     (and e (or table-type
-			(eq 'org (org-element-property :type e))))))))
-
-(defun org-at-table.el-p ()
-  "Non-nil when point is at a table.el table."
-  (and (org-match-line "[ \t]*[|+]")
-       (let ((element (org-element-at-point)))
-	 (and (org-element-type-p element 'table)
-	      (eq (org-element-property :type element) 'table.el)))))
-
-(defun org-at-table-hline-p ()
-  "Non-nil when point is inside a hline in a table.
-Assume point is already in a table."
-  (org-match-line org-table-hline-regexp))
-
-(defun org-table-check-inside-data-field (&optional noerror assume-table)
-  "Non-nil when point is inside a table data field.
-Raise an error otherwise, unless NOERROR is non-nil.  In that
-case, return nil if point is not inside a data field.  When
-optional argument ASSUME-TABLE is non-nil, assume point is within
-a table."
-  (cond ((and (or assume-table (org-at-table-p))
-	      (not (save-excursion (skip-chars-backward " \t") (bolp)))
-	      (not (org-at-table-hline-p))
-	      (not (looking-at-p "[ \t]*$"))))
-	(noerror nil)
-	(t (user-error "Not in table data field"))))
 
 
 ;;; Create, Import, and Convert Tables
@@ -3362,6 +3295,9 @@ Parameters get priority."
 
 (defvar org-table--fedit-source nil
   "Position of the TBLFM line being edited.")
+
+(defvar org-selected-window nil
+  "Used in org-table to store a window configuration.")
 
 ;; FIXME: This is a major-mode that is not defined as such.
 ;; As a result, we cannot use (interactive ... mode)

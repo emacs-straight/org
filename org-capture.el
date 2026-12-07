@@ -51,10 +51,10 @@
 (org-assert-version)
 
 (require 'cl-lib)
-(require 'org)
 (require 'org-refile)
 (require 'org-clock)
 (require 'org-bookmark)
+(require 'org-edit-structure-common)
 
 (declare-function org-at-encrypted-entry-p "org-crypt" ())
 (declare-function org-at-table-p "org-table" (&optional table-type))
@@ -753,6 +753,8 @@ of the day at point (if any) or the current HH:MM time."
   (interactive "P")
   (when (and org-capture-use-agenda-date
 	     (eq major-mode 'org-agenda-mode))
+    (require 'org-agenda)
+    (declare-function org-get-cursor-date "org-agenda" (&optional with-time))
     (setq org-overriding-default-time
 	  (org-get-cursor-date (equal goto 1))))
   (cond

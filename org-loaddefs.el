@@ -748,36 +748,7 @@ Dispatch to the appropriate function to store a link to an IRC session.
 
 ;;; Generated autoloads from org.el
 
-(autoload 'org-babel-do-load-languages "org" "\
-Load the languages defined in `org-babel-load-languages'.
-
-(fn SYM VALUE)")
-(autoload 'org-version "org" "\
-Show the Org version.
-Interactively, or when MESSAGE is non-nil, show it in echo area.
-With prefix argument, or when HERE is non-nil, insert it at point.
-In non-interactive uses, a reduced version string is output unless
-FULL is given.
-
-(fn &optional HERE FULL MESSAGE)" t)
-(autoload 'org-load-modules-maybe "org" "\
-Load all extensions listed in `org-modules'.
-
-(fn &optional FORCE)")
 (add-to-list 'customize-package-emacs-version-alist '(Org ("8.0" . "24.4") ("8.1" . "24.4") ("8.2" . "24.4") ("8.2.7" . "24.4") ("8.3" . "26.1") ("9.0" . "26.1") ("9.1" . "26.1") ("9.2" . "27.1") ("9.3" . "27.1") ("9.4" . "27.2") ("9.5" . "28.1") ("9.6" . "29.1") ("9.7" . "30.1") ("9.8" . "31.1")))
-(autoload 'org-run-like-in-org-mode "org" "\
-Run a command, pretending that the current buffer is in Org mode.
-This will temporarily bind local variables that are typically bound in
-Org mode to the values they have in Org mode, and then interactively
-call CMD.
-
-(fn CMD)")
-(autoload 'org-reload "org" "\
-Reload all Org Lisp files.
-With prefix arg UNCOMPILED, load the uncompiled versions.
-
-(fn &optional UNCOMPILED)" t)
-(register-definition-prefixes "org" '("org-"))
 
 
 ;;; Generated autoloads from org-agenda.el
@@ -956,38 +927,6 @@ of what a project is and how to check if it stuck, customize the variable
 `org-stuck-projects'.
 
 (fn &rest IGNORE)" t)
-(autoload 'org-diary "org-agenda" "\
-Return diary information from org files.
-This function can be used in a \"sexp\" diary entry in the Emacs calendar.
-It accesses org files and extracts information from those files to be
-listed in the diary.  The function accepts arguments specifying what
-items should be listed.  For a list of arguments allowed here, see the
-variable `org-agenda-entry-types'.
-
-The call in the diary file should look like this:
-
-   &%%(org-diary) ~/path/to/some/orgfile.org
-
-Use a separate line for each org file to check.  Or, if you omit the file name,
-all files listed in `org-agenda-files' will be checked automatically:
-
-   &%%(org-diary)
-
-If you don't give any arguments (as in the example above), the default value
-of `org-agenda-entry-types' is used: (:deadline :scheduled :timestamp :sexp).
-So the example above may also be written as
-
-   &%%(org-diary :deadline :timestamp :sexp :scheduled)
-
-The function expects the lisp variables `entry' and `date' to be provided
-by the caller, because this is how the calendar works.  Don't use this
-function from a program - use `org-agenda-get-day-entries' instead.
-
-(fn &rest ARGS)")
-(autoload 'org-agenda-check-for-timestamp-as-reason-to-ignore-todo-item "org-agenda" "\
-Do we have a reason to ignore this TODO entry because it has a time stamp?
-
-(fn &optional END)")
 (autoload 'org-calendar-goto-agenda "org-agenda" "\
 Compute the Org agenda for the calendar date displayed at the cursor.
 This is a command that has to be installed in `calendar-mode-map'." t)
@@ -1028,6 +967,39 @@ to override `appt-message-warning-time'.
 (register-definition-prefixes "org-agenda" '("org-"))
 
 
+;;; Generated autoloads from org-agenda-diary.el
+
+(autoload 'org-diary "org-agenda-diary" "\
+Return diary information from org files.
+This function can be used in a \"sexp\" diary entry in the Emacs calendar.
+It accesses org files and extracts information from those files to be
+listed in the diary.  The function accepts arguments specifying what
+items should be listed.  For a list of arguments allowed here, see the
+variable `org-agenda-entry-types'.
+
+The call in the diary file should look like this:
+
+   &%%(org-diary) ~/path/to/some/orgfile.org
+
+Use a separate line for each org file to check.  Or, if you omit the file name,
+all files listed in `org-agenda-files' will be checked automatically:
+
+   &%%(org-diary)
+
+If you don't give any arguments (as in the example above), the default value
+of `org-agenda-entry-types' is used: (:deadline :scheduled :timestamp :sexp).
+So the example above may also be written as
+
+   &%%(org-diary :deadline :timestamp :sexp :scheduled)
+
+The function expects the lisp variables `entry' and `date' to be provided
+by the caller, because this is how the calendar works.  Don't use this
+function from a program - use `org-agenda-get-day-entries' instead.
+
+(fn &rest ARGS)")
+(register-definition-prefixes "org-agenda-diary" '("org-"))
+
+
 ;;; Generated autoloads from org-agenda-files.el
 
 (autoload 'org-agenda-set-restriction-lock "org-agenda-files" "\
@@ -1053,6 +1025,25 @@ Cycle through the files in `org-agenda-files'.
 If the current buffer visits an agenda file, find the next one in the list.
 If the current buffer does not, find the first agenda file." t)
 (register-definition-prefixes "org-agenda-files" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-global.el
+
+(register-definition-prefixes "org-agenda-global" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-line-format.el
+
+(register-definition-prefixes "org-agenda-line-format" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-search.el
+
+(autoload 'org-agenda-check-for-timestamp-as-reason-to-ignore-todo-item "org-agenda-search" "\
+Do we have a reason to ignore this TODO entry because it has a time stamp?
+
+(fn &optional END)")
+(register-definition-prefixes "org-agenda-search" '("org-"))
 
 
 ;;; Generated autoloads from org-archive.el
@@ -1768,6 +1759,11 @@ When foo is written as FOO, upcase the #+BEGIN/END as well.
 (register-definition-prefixes "org-edit-structure" '("org-"))
 
 
+;;; Generated autoloads from org-edit-structure-common.el
+
+(register-definition-prefixes "org-edit-structure-common" '("org-"))
+
+
 ;;; Generated autoloads from org-element.el
 
 (autoload 'org-element-update-syntax "org-element" "\
@@ -1924,6 +1920,11 @@ This function may modify match data.
 ;;; Generated autoloads from org-element-ast.el
 
 (register-definition-prefixes "org-element-ast" '("org-element-"))
+
+
+;;; Generated autoloads from org-element-context.el
+
+(register-definition-prefixes "org-element-context" '("org-"))
 
 
 ;;; Generated autoloads from org-element-timestamp.el
@@ -2464,6 +2465,32 @@ disabled.
 (register-definition-prefixes "org-list" '("org-"))
 
 
+;;; Generated autoloads from org-load.el
+
+(autoload 'org-version "org-load" "\
+Show the Org version.
+Interactively, or when MESSAGE is non-nil, show it in echo area.
+With prefix argument, or when HERE is non-nil, insert it at point.
+In non-interactive uses, a reduced version string is output unless
+FULL is given.
+
+(fn &optional HERE FULL MESSAGE)" t)
+(autoload 'org-load-modules-maybe "org-load" "\
+Load all extensions listed in `org-modules'.
+
+(fn &optional FORCE)")
+(autoload 'org-babel-do-load-languages "org-load" "\
+Load the languages defined in `org-babel-load-languages'.
+
+(fn SYM VALUE)")
+(autoload 'org-reload "org-load" "\
+Reload all Org Lisp files.
+With prefix arg UNCOMPILED, load the uncompiled versions.
+
+(fn &optional UNCOMPILED)" t)
+(register-definition-prefixes "org-load" '("org-"))
+
+
 ;;; Generated autoloads from org-log-note.el
 
 (register-definition-prefixes "org-log-note" '("org-"))
@@ -2485,6 +2512,13 @@ Run BODY without active org-element-cache.
 
 (fn &rest BODY)" nil t)
 (function-put 'org-element-with-disabled-cache 'lisp-indent-function 0)
+(autoload 'org-run-like-in-org-mode "org-macs" "\
+Run a command, pretending that the current buffer is in Org mode.
+This will temporarily bind local variables that are typically bound in
+Org mode to the values they have in Org mode, and then interactively
+call CMD.
+
+(fn CMD)")
 (register-definition-prefixes "org-macs" '("org-"))
 
 
@@ -2582,6 +2616,11 @@ agenda view showing the flagged items." t)
 ;;; Generated autoloads from org-mode.el
 
 (register-definition-prefixes "org-mode" '("org-"))
+
+
+;;; Generated autoloads from org-mode-common.el
+
+(register-definition-prefixes "org-mode-common" '("org-"))
 
 
 ;;; Generated autoloads from org-mouse.el

@@ -82,6 +82,7 @@
 (require 'org-element)
 (require 'org-macro)
 (require 'org-attach) ; org-attach adds staff to `org-export-before-parsing-functions'
+(require 'org-narrow)
 (require 'tabulated-list)
 
 (declare-function org-src-coderef-format "org-src" (&optional element))
@@ -90,7 +91,6 @@
 (declare-function org-publish-all "ox-publish" (&optional force async))
 (declare-function org-publish-current-file "ox-publish" (&optional force async))
 (declare-function org-publish-current-project "ox-publish" (&optional force async))
-(declare-function org-back-to-heading "org" (&optional invisible-ok))
 
 (defvar org-publish-project-alist)
 (defvar org-table-number-fraction)

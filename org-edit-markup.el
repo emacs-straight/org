@@ -28,6 +28,7 @@
 (org-assert-version)
 
 (require 'org-element)
+(require 'org-element-context)
 
 ;;; In-paragraph markup
 
@@ -85,7 +86,6 @@ prompted for."
 (declare-function org-insert-property-drawer "org-property" ())
 (declare-function org-back-to-heading-or-point-min "org-move" (&optional invisible-ok))
 (declare-function org-reveal "org-fold" (&optional siblings))
-(defvar org-drawer-regexp)
 ;;;###autoload
 (defun org-insert-drawer (&optional arg drawer)
   "Insert a drawer at point.

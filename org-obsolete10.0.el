@@ -299,6 +299,39 @@ images at the same place."
  "Use `org-latex-preview-cache' instead."
  "10.0")
 
+(defvar org-agenda-skip-regexp nil
+  "Regular expression used in skipping subtrees for the agenda.
+This is basically a temporary global variable that can be set and then
+used by user-defined selections using `org-agenda-skip-function'.")
+(make-obsolete-variable 'org-agenda-skip-regexp "Has no effect" "10.0")
+
+(defconst org-plain-time-extension-regexp
+  (concat
+   "\\(\\<[012]?[0-9]"
+   "\\(\\(:\\([0-5][0-9]\\([AaPp][Mm]\\)?\\)\\)\\|\\([AaPp][Mm]\\)\\)\\>\\)"
+   "\\+\\([0-9]+\\)\\(:\\([0-5][0-9]\\)\\)?")
+  "Regular expression to match a time range like 13:30+2:10 = 13:30-15:40.
+Examples:  11:45 or 8am-13:15 or 2:45-2:45pm.  After a match, the following
+groups carry important information:
+0  the full match
+7  hours of duration
+9  minutes of duration")
+(make-obsolete-variable 'org-plain-time-extension-regexp "no longer used" "10.0")
+
+(defconst org-clock-drawer-start-re "^[ \t]*:CLOCK:[ \t]*$"
+  "Regular expression matching the first line of a clock drawer.")
+(make-obsolete-variable 'org-clock-drawer-start-re "no longer used" "10.0")
+
+(defconst org-clock-drawer-end-re "^[ \t]*:END:[ \t]*$"
+  "Regular expression matching the last line of a clock drawer.")
+(make-obsolete-variable 'org-clock-drawer-end-re "no longer used" "10.0")
+
+(defconst org-clock-drawer-re
+  (concat "\\(" org-clock-drawer-start-re "\\)[^z-a]*?\\("
+	  org-clock-drawer-end-re "\\)\n?")
+  "Matches an entire clock drawer.")
+(make-obsolete-variable 'org-clock-drawer-re "no longer used" "10.0")
+
 ;;;; Obsolete functions and macros
 
 (defun org-between-regexps-p (start-re end-re &optional lim-up lim-down)
@@ -838,6 +871,12 @@ the whole buffer."
 	  (pcase-dolist (`(,prop . ,f) tprop)
 	    (put-text-property start end prop (funcall f p))))))))
 (make-obsolete 'org-refresh-property "no longer used" "10.0")
+
+(defvar org-odd-levels-only)
+(defun org-tr-level (n)
+  "Make N odd if required."
+  (if org-odd-levels-only (1+ (/ n 2)) n))
+(make-obsolete 'org-tr-level "no longer used" "10.0")
 
 (provide 'org-obsolete10.0)
 
