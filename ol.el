@@ -33,192 +33,26 @@
 (require 'org-compat)
 (require 'org-macs)
 (require 'org-fold)
+(require 'org-element)
+(require 'org-element-context)
+(require 'org-element-timestamp)
+(require 'org-mode-common)
+(require 'org-property)
+(require 'org-mark-ring)
+(require 'org-src)
 
 (require 'calendar)
 (require 'map)
 (require 'seq)
 
-(defvar clean-buffer-list-kill-buffer-names)
-(defvar org-agenda-buffer-name)
-(defvar org-comment-string)
-(defvar org-highlight-links)
-(defvar org-id-link-to-org-use-id)
-(defvar org-inhibit-startup)
-(defvar org-outline-regexp-bol)
-(defvar org-src-source-file-name)
-(defvar org-ts-regexp)
-(defvar org-link-abbrev-alist)
+(defvar clean-buffer-list-kill-buffer-names) ; midnight.el
+(defvar org-highlight-links) ; org-font-lock.el
 
-(declare-function dired-get-filename "dired" (&optional localp no-error-if-not-filep))
-(declare-function org-back-to-heading "org" (&optional invisible-ok))
-(declare-function org-before-first-heading-p "org" ())
-(declare-function org-element-at-point "org-element" (&optional pom cached-only))
-(declare-function org-element-parse-secondary-string "org-element"
-                  (string restriction &optional parent))
-(declare-function org-element-restriction "org-element" (element))
-(declare-function org-element-cache-refresh "org-element" (pos))
-(declare-function org-element-cache-reset "org-element" (&optional all no-persistence))
-(declare-function org-element-context "org-element" (&optional element))
-(declare-function org-element-lineage "org-element-ast" (datum &optional types with-self))
-(declare-function org-element-link-parser "org-element" ())
-(declare-function org-element-property "org-element-ast" (property node))
-(declare-function org-element-begin "org-element" (node))
-(declare-function org-element-end "org-element" (node))
-(declare-function org-element-type-p "org-element-ast" (node types))
-(declare-function org-element-update-syntax "org-element" ())
-(declare-function org-element-org-data "org-element" ())
-(declare-function org-entry-get "org" (pom property &optional inherit literal-nil))
-(declare-function org-find-property "org" (property &optional value))
-(declare-function org-get-heading "org" (&optional no-tags no-todo no-priority no-comment))
-(declare-function org-id-find-id-file "org-id" (id))
-(declare-function org-insert-heading "org" (&optional arg invisible-ok top))
-(declare-function org-load-modules-maybe "org" (&optional force))
-(declare-function org-mark-ring-push "org" (&optional pos buffer))
-(declare-function org-mode "org" ())
-(declare-function org-occur "org" (regexp &optional keep-previous callback))
-(declare-function org-open-file "org" (path &optional in-emacs line search))
-(declare-function org-cycle-overview "org-cycle" ())
-(declare-function org-restart-font-lock "org" ())
-(declare-function org-run-like-in-org-mode "org" (cmd))
-(declare-function org-src-coderef-format "org-src" (&optional element))
-(declare-function org-src-coderef-regexp "org-src" (fmt &optional label))
-(declare-function org-src-edit-buffer-p "org-src" (&optional buffer))
-(declare-function org-src-source-buffer "org-src" ())
-(declare-function org-src-source-type "org-src" ())
-(declare-function org-time-stamp-format "org" (&optional long inactive custom))
 (declare-function image-flush "image" (spec &optional frame))
-(declare-function org-entry-end-position "org" ())
-(declare-function org-element-contents-begin "org-element" (node))
-(declare-function org-element-contents-end "org-element" (node))
-(declare-function org-property-or-variable-value "org" (var &optional inherit))
+(declare-function org-restart-font-lock "org-font-lock" ())
 
 
 ;;; Customization
-
-(defgroup org-link nil
-  "Options concerning links in Org mode."
-  :tag "Org Link"
-  :group 'org)
-
-(defcustom org-link-parameters nil
-  "Alist of properties that defines all the links in Org mode.
-
-The key in each association is a string of the link type.
-Subsequent optional elements make up a property list for that
-type.
-
-All properties are optional.  However, the most important ones
-are, in this order, `:follow', `:export', and `:store', described
-below.
-
-`:follow'
-
-  Function used to follow the link, when the `org-open-at-point'
-  command runs on it.  It is called with two arguments: the path,
-  as a string, and a universal prefix argument.
-
-  Here, you may use `org-link-open-as-file' helper function for
-  types similar to \"file\".
-
-`:export'
-
-  Function that accepts four arguments:
-  - the path, as a string,
-  - the description as a string, or nil,
-  - the export backend,
-  - the export communication channel, as a plist.
-
-  When nil, export for that type of link is delegated to the
-  backend.
-
-`:store'
-
-  Function responsible for storing the link.  See the function
-  `org-store-link-functions' for a description of the expected
-  arguments.
-
-Additional properties provide more specific control over the
-link.
-
-`:activate-func'
-
-  Function to run at the end of Font Lock activation.  It must
-  accept four arguments:
-  - the buffer position at the start of the link,
-  - the buffer position at its end,
-  - the path, as a string,
-  - a boolean, non-nil when the link has brackets.
-
-`:complete'
-
-  Function that inserts a link with completion.  The function
-  takes one optional prefix argument.
-
-`:insert-description'
-
-  String or function used as a default when prompting users for a
-  link's description.  A string is used as-is, a function is
-  called with two arguments: the link location (a string such as
-  \"~/foobar\", \"id:some-org-id\" or \"https://www.foo.com\")
-  and the description generated by `org-insert-link'.  It should
-  return the description to use (this reflects the behavior of
-  `org-link-make-description-function').  If it returns nil, no
-  default description is used, but no error is thrown (from the
-  user's perspective, this is equivalent to a default description
-  of \"\").
-
-`:display'
-
-  Value for `invisible' text property on the hidden parts of the
-  link.  The most useful value is `full', which will not fold the
-  link in descriptive display.  Default is `org-link'.
-
-`:face'
-
-  Face for the link, or a function returning a face.  The
-  function takes one argument, which is the path.
-
-  The default face is `org-link'.
-
-`:preview'
-
-  Function to run to generate an in-buffer preview for the link.  It
-  must accept three arguments:
-  - an overlay placed from the start to the end of the link
-  - the link path, as a string
-  - the syntax node for the link
-
-  This function must return a non-nil value to indicate success.
-  A return value of nil implies that the preview failed, and the
-  overlay placed on the link will be removed.
-
-`:help-echo'
-
-  String or function used as a value for the `help-echo' text
-  property.  The function is called with one argument, the help
-  string to display, and should return a string.
-
-`:htmlize-link'
-
-  Function or plist for the `htmlize-link' text property.  The
-  function takes no argument.
-
-  Default is (:uri \"type:path\")
-
-`:keymap'
-
-  Active keymap when point is on the link.  Default is
-  `org-mouse-map'.
-
-`:mouse-face'
-
-  Face used when hovering over the link.  Default is
-  `highlight'."
-  :group 'org-link
-  :package-version '(Org . "9.8")
-  :type '(alist :tag "Link display parameters"
-		:value-type plist)
-  :risky t)
 
 (defun org-link--set-link-display (symbol value)
   "Set `org-link-descriptive' (SYMBOL) to VALUE.
@@ -306,18 +140,6 @@ of the link as an argument and returns the description."
   "Options concerning following links in Org mode."
   :tag "Org Follow Link"
   :group 'org-link)
-
-(defcustom org-link-translation-function nil
-  "Function to translate links with different syntax to Org syntax.
-This can be used to translate links created for example by the Planner
-or emacs-wiki packages to Org syntax.
-The function must accept two parameters, a TYPE containing the link
-protocol name like \"rmail\" or \"gnus\" as a string, and the linked path,
-which is everything after the link protocol.  It should return a cons
-with possibly modified values of type and path."
-  :group 'org-link-follow
-  :type '(choice (const nil) (function))
-  :safe #'null)
 
 (defcustom org-link-frame-setup
   '((vm . vm-visit-folder-other-frame)
@@ -531,190 +353,7 @@ links more efficient."
   :type 'boolean
   :safe #'booleanp)
 
-(defcustom org-link-preview-delay 0.05
-  "Idle delay in seconds between link previews when using `org-link-preview'.
-Links are previewed in batches (see
-`org-link-preview-batch-size') spaced out by this delay.  Set
-this to a small number for more immediate previews, but at the
-expense of higher lag."
-  :group 'org-link
-  :package-version '(Org . "9.8")
-  :type 'number
-  :safe #'numberp)
-
-(defcustom org-link-preview-batch-size 6
-  "Number of links that are previewed at once with `org-link-preview'.
-Links are previewed asynchronously, in
-batches spaced out in time (see `org-link-preview-delay').  Set
-this to a large integer for more immediate previews, but at the
-expense of higher lag."
-  :group 'org-link
-  :package-version '(Org . "9.8")
-  :type 'natnum
-  :safe #'natnump)
-
-(defcustom org-link-preview-include-descriptive nil
-  "When non-nil, enable descriptive link previewing in `org-link-preview'.
-When nil, descriptive link previewing can be enabled on a per-call basis
-using `\\[universal-argument]' 1."
-  :group 'org-link
-  :package-version '(Org . "10.0")
-  :type 'boolean
-  :safe #'booleanp)
-
-(defcustom org-display-remote-inline-images 'skip
-  "How to display remote inline images.
-Possible values of this option are:
-
-skip        Don't display remote images.
-download    Always download and display remote images.
-t
-cache       Display remote images, and open them in separate buffers
-            for caching.  Silently update the image buffer when a file
-            change is detected."
-  :group 'org-appearance
-  :package-version '(Org . "9.7")
-  :type '(choice
-	  (const :tag "Ignore remote images" skip)
-	  (const :tag "Always display remote images" download)
-	  (const :tag "Display and silently update remote images" cache))
-  :safe #'symbolp)
-
-(defcustom org-image-max-width 'fill-column
-  "When non-nil, limit the displayed image width.
-This setting only takes effect when `org-image-actual-width' is set to
-t or when #+ATTR* is set to t.
-
-Possible values:
-- `fill-column' :: limit width to `fill-column'
-- `window'      :: limit width to window width
-- integer       :: limit width to number in pixels
-- float         :: limit width to that fraction of window width
-- nil             :: do not limit image width"
-  :group 'org-appearance
-  :package-version '(Org . "9.7")
-  :type '(choice
-          (const :tag "Do not limit image width" nil)
-          (const :tag "Limit to `fill-column'" fill-column)
-          (const :tag "Limit to window width" window)
-          (integer :tag "Limit to a number of pixels")
-          (float :tag "Limit to a fraction of window width"))
-  :safe (lambda (x) (or (numberp x) (member x '(nil 'fill-column 'window)))))
-
-(defcustom org-image-align 'left
-  "How to align images previewed using `org-link-preview-region'.
-
-Only stand-alone image links are affected by this setting.  These
-are links without surrounding text.
-
-Possible values of this option are:
-
-left     Insert image at specified position.
-center   Center image previews.
-right    Right-align image previews."
-  :group 'org-appearance
-  :package-version '(Org . "9.7")
-  :type '(choice
-          (const :tag "Left align (or don\\='t align) image previews" left)
-	  (const :tag "Center image previews" center)
-	  (const :tag "Right align image previews" right))
-  :safe #'symbolp)
-
-(defcustom org-image-actual-width t
-  "When non-nil, use the actual width of images when inlining them.
-
-When set to a number, use imagemagick (when available) to set the
-image's width to this value.
-
-When set to a number in a list, try to get the width from any
-#+ATTR.* keyword if it matches a width specification like
-
-  #+ATTR_HTML: :width 300px
-
-and fall back on that number if none is found.
-
-When set to nil, first try to get the width from #+ATTR_ORG.  If
-that is not found, use the first #+ATTR_xxx :width specification.
-If that is also not found, fall back on the original image width.
-
-Finally, Org mode is quite flexible in the width specifications it
-supports and intelligently interprets width specifications for other
-backends when rendering an image in an org buffer.  This behavior is
-described presently.
-
-1. A floating point value between 0 and 2 is interpreted as the
-   percentage of the text area that should be taken up by the image.
-2. A number followed by a percent sign is divided by 100 and then
-   interpreted as a floating point value.
-3. If a number is followed by other text, extract the number and
-   discard the remaining text.  That number is then interpreted as a
-   floating-point value.  For example,
-
-   #+ATTR_LATEX: :width 0.7\\linewidth
-
-   would be interpreted as 70% of the text width.
-4. If t is provided the original image width is used.  This is useful
-   when you want to specify a width for a backend, but still want to
-   use the original image width in the org buffer.
-
-This requires Emacs >= 24.1, built with imagemagick support."
-  :group 'org-appearance
-  :version "24.4"
-  :package-version '(Org . "8.0")
-  :type '(choice
-	  (const :tag "Use the image width" t)
-	  (integer :tag "Use a number of pixels")
-	  (list :tag "Use #+ATTR* or a number of pixels" (integer))
-	  (const :tag "Use #+ATTR* or don't resize" nil)))
-
 ;;; Public variables
-
-(defconst org-target-regexp (let ((border "[^<>\n\r \t]"))
-			      (format "<<\\(%s\\|%s[^<>\n\r]*%s\\)>>"
-				      border border border))
-  "Regular expression matching a link target.")
-
-(defconst org-radio-target-regexp (format "<%s>" org-target-regexp)
-  "Regular expression matching a radio target.")
-
-(defvar-local org-target-link-regexp nil
-  "Regular expression matching radio targets in plain text.")
-(defconst org-target-link-regexp-limit (ash 2 12)
-  "Maximum allowed length of regexp.
-The number should generally be ~order of magnitude smaller than
-MAX_BUF_SIZE in src/regex-emacs.c.  The number of regexp-emacs.c is
-for processed regexp, which appears to be larger compared to the
-original string length.")
-(defvar-local org-target-link-regexps nil
-  "List of regular expressions matching radio targets in plain text.
-This list is non-nil, when a single regexp would be too long to match
-all the possible targets, exceeding Emacs's regexp length limit.")
-
-(defvar org-link-types-re nil
-  "Matches a link that has a url-like prefix like \"http:\".")
-
-(defvar org-link-angle-re nil
-  "Matches link with angular brackets, spaces are allowed.")
-
-(defvar org-link-plain-re nil
-  "Matches plain link, without spaces.
-Group 1 must contain the link type (i.e. https).
-Group 2 must contain the link path (i.e. //example.com).
-Used by `org-element-link-parser'.")
-
-(defvar org-link-bracket-re nil
-  "Matches a link in double brackets.")
-
-(defvar org-link-any-re nil
-  "Regular expression matching any link.")
-
-(defvar-local org-link-abbrev-alist-local nil
-  "Buffer-local version of `org-link-abbrev-alist', which see.
-The value of this is taken from the LINK keywords.")
-(make-obsolete-variable
- 'org-link-abbrev-alist-local
- "Use (org-element-property :link-abbrevs (org-element-org-data)) instead."
- "10.0")
 
 (defvar org-stored-links nil
   "Contains the links stored with `org-store-link'.")
@@ -810,29 +449,6 @@ a function that will remove said value.")
 (defvar org-link--search-failed nil
   "Non-nil when last link search failed.")
 
-(defvar-local org-link-preview-overlays nil)
-;; Preserve when switching modes or when restarting Org.
-;; If we clear the overlay list and later enable Or mode, the existing
-;; image overlays will never be cleared by `org-link-preview'
-;; and `org-link-preview-clear'.
-(put 'org-link-preview-overlays 'permanent-local t)
-
-(defvar-local org-link-preview--timer nil
-  "Timer for previewing Org links in buffer.
-
-This timer creates previews for specs in
-`org-link-preview--queue'.")
-
-(defvar-local org-link-preview--queue nil
-  "Queue of pending previews for Org links in buffer.
-
-Each element of this queue is a list of the form
-
-\(PREVIEW-FUNC OVERLAY PATH LINK)
-
-where PREVIEW-FUNC places a preview of PATH using OVERLAY.  LINK
-is the Org element being previewed.")
-
 
 ;;; Internal Functions
 
@@ -902,6 +518,7 @@ followed by another \"%[A-F0-9]{2}\" group."
 			  ll)))
 		    org-stored-links))
     (when (featurep 'org-id)
+      (declare-function org-id-find-id-file "org-id" (id))
       (setq b (mapcar (lambda(l)
 			(let ((ll (car l)))
 			  (when (and (string-match "^id:\\(.+\\)$" ll)
@@ -954,7 +571,7 @@ White spaces are not significant."
 
 (defun org-link--context-from-region ()
   "Return context string from active region, or nil."
-  (when (org-region-active-p)
+  (when (use-region-p)
     (let ((context (buffer-substring (region-beginning) (region-end))))
       (when (and (wholenump org-link-context-for-files)
 		 (> org-link-context-for-files 0))
@@ -1107,234 +724,7 @@ of `org-link-default-file-link-description'."
      (search-string (cons (format "%s::%s" link search-string) (org-link--file-link-description path)))
      (t (cons link (org-link--file-link-description path))))))
 
-(defun org-link-preview--get-overlays (&optional beg end)
-  "Return link preview overlays between BEG and END."
-  (let* ((beg (or beg (point-min)))
-         (end (or end (point-max)))
-         (overlays (overlays-in beg end))
-         result)
-    (dolist (ov overlays result)
-      (when (memq ov org-link-preview-overlays)
-        (push ov result)))))
-
-(defun org-link-preview--remove-overlay (ov after _beg _end &optional _len)
-  "Remove link-preview overlay OV if a corresponding region is modified.
-
-AFTER is true when this function is called post-change."
-  (when (and ov after)
-    (setq org-link-preview-overlays (delq ov org-link-preview-overlays))
-    ;; Clear image from cache to avoid image not updating upon
-    ;; changing on disk.  See Emacs bug#59902.
-    (when-let* ((disp (overlay-get ov 'display))
-                ((if (fboundp 'imagep)
-                     (imagep disp)
-                   (eq 'image (car-safe disp)))))
-      (image-flush disp))
-    (delete-overlay ov)))
-
-
-
-;;;; Utilities for image preview display
-
-;; For without-x builds.
-(declare-function image-flush "image" (spec &optional frame))
-
-(defun org--create-inline-image (file width)
-  "Create image located at FILE, or return nil.
-WIDTH is the width of the image.  The image may not be created
-according to the value of `org-display-remote-inline-images'."
-  (let* ((remote? (file-remote-p file))
-	 (file-or-data
-	  (pcase org-display-remote-inline-images
-	    ((guard (not remote?)) file)
-	    (`download (with-temp-buffer
-			 (set-buffer-multibyte nil)
-			 (insert-file-contents-literally file)
-			 (buffer-string)))
-	    ((or `cache `t)
-             (let ((revert-without-query '(".")))
-	       (with-current-buffer (find-file-noselect file)
-		 (buffer-string))))
-	    (`skip nil)
-	    (other
-	     (message "Invalid value of `org-display-remote-inline-images': %S"
-		      other)
-	     nil))))
-    (when file-or-data
-      (create-image file-or-data
-		    (and (image-type-available-p 'imagemagick)
-			 width
-			 'imagemagick)
-		    remote?
-		    :width width
-                    :max-width
-                    (pcase org-image-max-width
-                      (`fill-column (* fill-column (frame-char-width (selected-frame))))
-                      (`window (window-width nil t))
-                      ((pred integerp) org-image-max-width)
-                      ((pred floatp) (floor (* org-image-max-width (window-width nil t))))
-                      (`nil nil)
-                      (_ (error "Unsupported value of `org-image-max-width': %S"
-                                org-image-max-width)))
-                    :scale 1))))
-
-(declare-function org-export-read-attribute "ox"
-                  (attribute element &optional property))
-(defvar visual-fill-column-width) ; Silence compiler warning
-(defun org-display-inline-image--width (link)
-  "Determine the display width of the image LINK, in pixels.
-- When `org-image-actual-width' is t, the image's pixel width is used.
-- When `org-image-actual-width' is a number, that value will is used.
-- When `org-image-actual-width' is nil or a list, :width attribute of
-  #+attr_org or the first #+attr_...  (if it exists) is used to set the
-  image width.  A width of X% is divided by 100.  If the value is a
-  float between 0 and 2, it interpreted as that proportion of the text
-  width in the buffer.
-
-  If no :width attribute is given and `org-image-actual-width' is a
-  list with a number as the car, then that number is used as the
-  default value."
-  ;; Apply `org-image-actual-width' specifications.
-  ;; Support subtree-level property "ORG-IMAGE-ACTUAL-WIDTH" specified
-  ;; width.
-  (let ((org-image-actual-width (org-property-or-variable-value 'org-image-actual-width)))
-    (cond
-     ((eq org-image-actual-width t) nil)
-     ((listp org-image-actual-width)
-      (require 'ox)
-      (let* ((par (org-element-lineage link 'paragraph))
-             ;; Try to find an attribute providing a :width.
-             ;; #+ATTR_ORG: :width ...
-             (attr-width (org-export-read-attribute :attr_org par :width))
-             (width-unreadable?
-              (lambda (value)
-                (or (not (stringp value))
-                    (unless (string= value "t")
-                      (or (not (string-match
-                              (rx bos (opt "+")
-                                  (or
-                                   ;; Number of pixels
-                                   ;; must be a lone number, not
-                                   ;; things like 4in
-                                   (seq (1+ (in "0-9")) (? "px") eos)
-                                   ;; Numbers ending with %
-                                   (seq (1+ (in "0-9.")) (group-n 1 "%"))
-                                   ;; Fractions
-                                   (seq (0+ (in "0-9")) "." (1+ (in "0-9")))))
-                              value))
-                          (let ((number (string-to-number value)))
-                            (and (floatp number)
-                                 (not (match-string 1 value)) ; X%
-                                 (not (<= 0.0 number 2.0)))))))))
-             ;; #+ATTR_BACKEND: :width ...
-             (attr-other
-              (catch :found
-                (org-element-properties-map
-                 (lambda (prop _)
-                   (when (and
-                          (not (eq prop :attr_org))
-                          (string-match-p "^:attr_" (symbol-name prop))
-                          (not (funcall width-unreadable? (org-export-read-attribute prop par :width))))
-                     (throw :found prop)))
-                 par)))
-             (attr-width
-              (if (not (funcall width-unreadable? attr-width))
-                  attr-width
-                ;; When #+attr_org: does not have readable :width
-                (and attr-other
-                     (org-export-read-attribute attr-other par :width))))
-             (width
-              (cond
-               ;; Treat :width t as if `org-image-actual-width' were t.
-               ((string= attr-width "t") nil)
-               ;; Fallback to `org-image-actual-width' if no interprable width is given.
-               ((funcall width-unreadable? attr-width)
-                (car org-image-actual-width))
-               ;; Convert numeric widths to numbers, converting percentages.
-               ((string-match-p "\\`[[+]?[0-9.]+%" attr-width)
-                (/ (string-to-number attr-width) 100.0))
-               (t (string-to-number attr-width)))))
-        (if (and (floatp width) (<= 0.0 width 2.0))
-            ;; A float in [0,2] should be interpereted as this portion of
-            ;; the text width in the window.  This works well with cases like
-            ;; #+attr_latex: :width 0.X\{line,page,column,etc.}width,
-            ;; as the "0.X" is pulled out as a float.  We use 2 as the upper
-            ;; bound as cases such as 1.2\linewidth are feasible.
-            (round (* width
-                      (window-pixel-width)
-                      (/ (or (and (bound-and-true-p visual-fill-column-mode)
-                                  (or visual-fill-column-width auto-fill-function))
-                             (when auto-fill-function fill-column)
-                             (- (window-text-width) (line-number-display-width)))
-                         (float (window-total-width)))))
-          width)))
-     ((numberp org-image-actual-width)
-      org-image-actual-width)
-     (t nil))))
-
-(defun org-image--align (link)
-  "Determine the alignment of the image LINK.
-LINK is a link object.
-
-In decreasing order of priority, this is controlled:
-- Per image by the value of `:center' or `:align' in the
-affiliated keyword `#+attr_org'.
-- By the `#+attr_html' or `#+attr_latex` keywords with valid
-  `:center' or `:align' values.
-- Globally by the user option `org-image-align'.
-
-The result is either nil or one of the strings \"left\",
-\"center\" or \"right\".
-
-\"center\" will cause the image preview to be centered, \"right\"
-will cause it to be right-aligned.  A value of \"left\" or nil
-implies no special alignment."
-  (let ((par (org-element-lineage link 'paragraph)))
-    ;; Only align when image is not surrounded by paragraph text:
-    (when (and par ; when image is not in paragraph, but in table/headline/etc, do not align
-               (= (org-element-begin link)
-                  (save-excursion
-                    (goto-char (org-element-contents-begin par))
-                    (skip-chars-forward "\t ")
-                    (point)))           ;account for leading space
-                                        ;before link
-               (<= (- (org-element-contents-end par)
-                     (org-element-end link))
-                  1))                  ;account for trailing newline
-                                        ;at end of paragraph
-      (save-match-data
-        ;; Look for a valid ":center t" or ":align left|center|right"
-        ;; attribute.
-        ;;
-        ;; An attr_org keyword has the highest priority, with
-        ;; any attr.* next.  Choosing between these is
-        ;; unspecified.
-        (let ((center-re ":\\(center\\)[[:space:]]+t\\b")
-              (align-re ":align[[:space:]]+\\(left\\|center\\|right\\)\\b")
-              attr-align)
-          (catch 'exit
-            (org-element-properties-mapc
-             (lambda (propname propval)
-               (when (and propval
-                          (string-match-p ":attr.*" (symbol-name propname)))
-                 (setq propval (car-safe propval))
-                 (when (or (string-match center-re propval)
-                           (string-match align-re propval))
-                   (setq attr-align (match-string 1 propval))
-                   (when (eq propname :attr_org)
-                     (throw 'exit t)))))
-             par))
-          (if attr-align
-              (when (member attr-align '("center" "right")) attr-align)
-            ;; No image-specific keyword, check global alignment property
-            (when (memq org-image-align '(center right))
-              (symbol-name org-image-align))))))))
-
 ;;; Public API
-
-(defun org-link-types ()
-  "Return a list of known link types."
-  (mapcar #'car org-link-parameters))
 
 (defun org-link-get-parameter (type key)
   "Get TYPE link property for KEY.
@@ -1361,61 +751,6 @@ PARAMETERS should be keyword value pairs.  See
 ;; See https://orgmode.org/list/a123389c-8f86-4836-a4fe-1e3f4281d33b@app.fastmail.com
 (gv-define-setter org-link-get-parameter (value type key)
   `(org-link-set-parameters ,type ,key ,value))
-
-(defun org-link-make-regexps ()
-  "Update the link regular expressions.
-This should be called after the variable `org-link-parameters' has changed."
-  (let ((types-re (regexp-opt (org-link-types) t)))
-    (setq org-link-types-re
-	  (concat "\\`" types-re ":")
-	  org-link-angle-re
-	  (format "<%s:\\([^>\n]*\\(?:\n[ \t]*[^> \t\n][^>\n]*\\)*\\)>"
-		  types-re)
-	  org-link-plain-re
-          (let* ((non-space-bracket "[^][ \t\n()<>]")
-	         (parenthesis
-		  `(seq (any "<([")
-		        (0+ (or (regex ,non-space-bracket)
-			        (seq (any "<([")
-				     (0+ (regex ,non-space-bracket))
-				     (any "])>"))))
-		        (any "])>"))))
-	    ;; Heuristics for an URL link inspired by
-	    ;; https://daringfireball.net/2010/07/improved_regex_for_matching_urls
-	    (rx-to-string
-	     `(seq word-start
-                   ;; Link type: match group 1.
-		   (regexp ,types-re)
-		   ":"
-                   ;; Link path: match group 2.
-                   (group
-		    (1+ (or (regex ,non-space-bracket)
-			    ,parenthesis))
-		    (or (regexp "[^[:punct:][:space:]\n]")
-                        ;; Allow "-" punctuation, as an exception
-                        ;; See https://list.orgmode.org/orgmode/87sexh9ddv.fsf@ice9.digital/
-                        ;; This is also in line with the heuristics
-                        ;; above - it also does not include "-"
-                        ;; punctuation.
-                        ?-
-		        ?/
-		        ,parenthesis)))))
-          org-link-bracket-re
-          (rx (seq "[["
-	           ;; URI part: match group 1.
-	           (group
-	            (one-or-more
-                     (or (not (any "[]\\"))
-			 (and "\\" (zero-or-more "\\\\") (any "[]"))
-			 (and (one-or-more "\\") (not (any "[]"))))))
-		   "]"
-		   ;; Description (optional): match group 2.
-		   (opt "[" (group (+? anything)) "]")
-		   "]"))
-	  org-link-any-re
-	  (concat "\\(" org-link-bracket-re "\\)\\|\\("
-		  org-link-angle-re "\\)\\|\\("
-		  org-link-plain-re "\\)"))))
 
 (defun org-link-complete-file (&optional arg)
   "Create a file link using completion.
@@ -1522,24 +857,6 @@ characters that should be escaped."
 E.g. \"%C3%B6\" becomes the German o-Umlaut."
   (replace-regexp-in-string "\\(%[0-9A-Za-z]\\{2\\}\\)+"
 			    #'org-link--decode-compound s t t))
-
-(defun org-link-escape (link)
-  "Backslash-escape sensitive characters in string LINK."
-  (replace-regexp-in-string
-   (rx (seq (group (zero-or-more "\\")) (group (or string-end (any "[]")))))
-   (lambda (m)
-     (concat (match-string 1 m)
-	     (match-string 1 m)
-	     (and (/= (match-beginning 2) (match-end 2)) "\\")))
-   link nil t 1))
-
-(defun org-link-unescape (link)
-  "Remove escaping backslash characters from string LINK."
-  (replace-regexp-in-string
-   (rx (group (one-or-more "\\")) (or string-end (any "[]")))
-   (lambda (_)
-     (concat (make-string (/ (- (match-end 1) (match-beginning 1)) 2) ?\\)))
-   link nil t 1))
 
 (defun org-link-get-description (link &optional default-description)
   "Return description for LINK.
@@ -1884,8 +1201,14 @@ respects buffer narrowing."
 	  (error "No match for coderef: %s" coderef))))
      ((string-match "\\`/\\(.*\\)/\\'" normalized)
       ;; Look for a regular expression.
-      (funcall (if (derived-mode-p 'org-mode) #'org-occur #'org-do-occur)
-	       (match-string 1 s)))
+      (funcall
+       (if (derived-mode-p 'org-mode)
+           (progn
+             (require 'org-sparse-tree)
+             (declare-function org-occur "org-sparse-tree")
+             #'org-occur)
+         #'org-do-occur)
+       (match-string 1 s)))
      ;; From here, we handle fuzzy links.
      ;;
      ;; Look for targets, only if not in a headline search.
@@ -1946,6 +1269,8 @@ respects buffer narrowing."
           (widen))
         (goto-char new-heading-position)
         (unless (bolp) (newline))
+        (require 'org-edit-structure)
+        (declare-function org-insert-heading "org-edit-structure" (&optional arg invisible-ok level))
         (org-insert-heading nil t new-heading-level)
         (insert (if starred (substring s 1) s) "\n")
         (forward-line -1)))
@@ -2128,256 +1453,6 @@ If there is no description, use the link target."
   (unless (equal (substring s -1) ">") (setq s (concat s ">")))
   s)
 
-;;;###autoload
-(defun org-link-preview (&optional arg beg end)
-  "Toggle display of link previews in the buffer.
-
-When region BEG..END is active, preview links in the
-region.
-
-When point is at a link, display a preview for that link only.
-Otherwise, display previews for links in current entry.
-
-With numeric prefix ARG 1, also preview links with description in
-the active region, at point or in the current section.
-
-With prefix ARG `\\[universal-argument]', clear link previews at
-point or in the current entry.
-
-With prefix ARG `\\[universal-argument] \\[universal-argument]',
- display link previews in the accessible portion of the
- buffer.  With numeric prefix ARG 11, do the same, but include
- links with descriptions.
-
-With prefix ARG `\\[universal-argument] \\[universal-argument] \\[universal-argument]',
-hide all link previews in the accessible portion of the buffer.
-
-This command is designed for interactive use.  From Elisp, you can
-also use `org-link-preview-region'."
-  (interactive (cons current-prefix-arg
-                     (when (use-region-p)
-                       (list (region-beginning) (region-end))))
-               org-mode)
-  (let* ((include-linked
-          (or (cond
-               ((member arg '(nil (4) (16)) ) nil)
-               ((member arg '(1 11)) 'include-linked)
-               (t 'include-linked))
-              org-link-preview-include-descriptive))
-         (interactive? (called-interactively-p 'any))
-         (toggle-previews
-          (lambda (&optional beg end scope remove)
-            (let* ((beg (or beg (point-min)))
-                   (end (or end (point-max)))
-                   (old (org-link-preview--get-overlays beg end))
-                   (scope (or scope (format "%d:%d" beg end))))
-              (if remove
-                  (progn
-                    (org-link-preview-clear beg end)
-                    (when interactive?
-                      (message
-                       "[%s] Inline link previews turned off (removed %d images)"
-                       scope (length old))))
-	        (org-link-preview-region include-linked t beg end)
-                (when interactive?
-                  (let ((new (org-link-preview--get-overlays beg end)))
-                    (message
-                     (if new
-		         (format "[%s] Displaying %d images inline %s"
-			         scope (length new)
-                                 (if include-linked "(including images with description)"
-                                   ""))
-                       (if (equal scope "buffer")
-		           (format "[%s] No images to display inline" scope)
-                         (format
-                          (substitute-command-keys
-                           "[%s] No images to display inline.  Use `\\[universal-argument] \\[universal-argument]' or 11 argument to preview the whole buffer")
-                          scope)))))))))))
-    (cond
-     ;; Region selected :: display previews in region.
-     ((and beg end)
-      (funcall toggle-previews beg end "region"
-               (and (equal arg '(4)) 'remove)))
-     ;; C-u argument: clear image at point or in entry
-     ((equal arg '(4))
-      (if-let* ((ov (cdr (get-char-property-and-overlay
-                         (point) 'org-image-overlay))))
-          ;; clear link preview at point
-          (funcall toggle-previews
-                   (overlay-start ov) (overlay-end ov)
-                   "preview at point" 'remove)
-        ;; Clear link previews in entry
-        (funcall toggle-previews
-                 (if (org-before-first-heading-p) (point-min)
-                   (save-excursion
-                     (org-with-limited-levels (org-back-to-heading t) (point))))
-                 (org-with-limited-levels (org-entry-end-position))
-                 "current section" 'remove)))
-     ;; C-u C-u or C-11 argument :: display images in the whole buffer.
-     ((member arg '(11 (16))) (funcall toggle-previews nil nil "buffer"))
-     ;; C-u C-u C-u argument :: unconditionally hide images in the buffer.
-     ((equal arg '(64)) (funcall toggle-previews nil nil "buffer" 'remove))
-     ;; Argument nil or 1, no region selected :: display images in
-     ;; current section or image link at point.
-     ((and (member arg '(nil 1)) (null beg) (null end))
-      (let ((context (org-element-context)))
-        ;; toggle display of inline image link at point.
-        (if (org-element-type-p context 'link)
-            (let* ((ov (cdr-safe (get-char-property-and-overlay
-                                  (point) 'org-image-overlay)))
-                   (remove? (and ov (memq ov org-link-preview-overlays)
-                                 'remove)))
-              (funcall toggle-previews
-                       (org-element-begin context)
-                       (org-element-end context)
-                       "image at point" remove?))
-          (let ((beg (if (org-before-first-heading-p) (point-min)
-	               (save-excursion
-	                 (org-with-limited-levels (org-back-to-heading t) (point)))))
-                (end (org-with-limited-levels (org-entry-end-position))))
-            (funcall toggle-previews beg end "current section")))))
-     ;; Any other non-nil argument.
-     ((not (null arg)) (funcall toggle-previews beg end "region")))))
-
-;;;###autoload
-(defun org-link-preview-refresh ()
-  "Assure display of link previews in buffer and refresh them."
-  (interactive nil org-mode)
-  (org-link-preview-region nil t (point-min) (point-max)))
-
-(defun org-link-preview-region (&optional include-linked refresh beg end)
-  "Display link previews.
-
-A previewable link type is one that has a `:preview' link
-parameter, see `org-link-parameters'.
-
-By default, a file link or attachment is previewable if it
-follows either of these conventions:
-
-  1. Its path is a file with an extension matching return value
-     from `image-file-name-regexp' and it has no contents.
-
-  2. Its description consists in a single link of the previous
-     type.  In this case, that link must be a well-formed plain
-     or angle link, i.e., it must have an explicit \"file\" or
-     \"attachment\" type.
-
-File links are equipped with the keymap `image-map'.
-
-When optional argument INCLUDE-LINKED is non-nil, links with a
-text description part will also be inlined.  This can be nice for
-a quick look at those images, but it does not reflect what
-exported files will look like.
-
-When optional argument REFRESH is non-nil, refresh existing
-images between BEG and END.  This will create new image displays
-only if necessary.
-
-BEG and END define the considered part.  They default to the
-buffer boundaries with possible narrowing."
-  (interactive "P" org-mode)
-  (when refresh (org-link-preview-clear beg end))
-  (org-with-point-at (or beg (point-min))
-    (let ((case-fold-search t)
-          preview-queue)
-      ;; Collect links to preview
-      (while (re-search-forward org-link-any-re end t)
-        (forward-char -1)               ;ensure we are on the link
-        (when-let*
-            ((link (org-element-lineage (org-element-context) 'link t))
-             (path (or
-                    ;; Link without description or link with description
-                    ;; that is requested to be previewed anyway.
-                    (and (or (or org-link-preview-include-descriptive include-linked)
-                             (not (org-element-contents-begin link)))
-                         (org-element-property :path link))
-                    ;; Special case: link with description where
-                    ;; description is itself a sole link
-                    (and (org-element-contents-begin link)
-                         (setq link
-                               (org-with-point-at (org-element-contents-begin link)
-                                 (org-element-put-property
-                                  (org-element-link-parser) :parent link)))
-                         (org-element-type-p link 'link)
-                         (equal (org-element-end link)
-                                (org-element-contents-end
-                                 (org-element-parent link)))
-                         (org-element-property :path link))))
-             (linktype (org-element-property :type link))
-             (preview-func (org-link-get-parameter linktype :preview)))
-          ;; Create an overlay to hold the preview
-          (let ((ov (or (cdr-safe (get-char-property-and-overlay
-                                   (org-element-begin link) 'org-image-overlay))
-                        (make-overlay
-                         (org-element-begin link)
-                         (progn
-		           (goto-char
-		            (org-element-end link))
-		           (unless (eolp) (skip-chars-backward " \t"))
-		           (point))))))
-            (overlay-put ov 'modification-hooks
-                         (list 'org-link-preview--remove-overlay))
-            (push ov org-link-preview-overlays)
-            (push (list preview-func ov path link) preview-queue))))
-      ;; Collect previews in buffer-local LIFO preview queue
-      (setq org-link-preview--queue
-            (nconc (nreverse preview-queue) org-link-preview--queue))
-      ;; Run preview possibly asynchronously
-      (when org-link-preview--queue
-        (org-link-preview--process-queue (current-buffer))))))
-
-(defun org-link-preview--process-queue (org-buffer)
-  "Preview pending Org link previews in ORG-BUFFER.
-
-Previews are generated from the specs in
-`org-link-preview--queue', which see."
-  (and (buffer-live-p org-buffer)
-       (with-current-buffer org-buffer
-         (cl-loop
-          for spec in org-link-preview--queue
-          for ov = (cadr spec)    ;SPEC is (preview-func ov path link)
-          for count from org-link-preview-batch-size above 0
-          do (pop org-link-preview--queue)
-          if (overlay-buffer ov) do
-          (if (apply spec)
-              (overlay-put ov 'org-image-overlay t)
-            ;; Preview was unsuccessful, delete overlay
-            (delete-overlay ov)
-            (setq org-link-preview-overlays
-                  (delq ov org-link-preview-overlays)))
-          else do (cl-incf count) end
-          finally do
-          (setq org-link-preview--timer
-                (and org-link-preview--queue
-                     (run-with-idle-timer
-                      (time-add (or (current-idle-time) 0)
-                                org-link-preview-delay)
-                      nil #'org-link-preview--process-queue org-buffer)))))))
-
-(defun org-link-preview-clear (&optional beg end)
-  "Clear link previews in region BEG to END."
-  (interactive (and (use-region-p) (list (region-beginning) (region-end)))
-               org-mode)
-  (let* ((beg (or beg (point-min)))
-         (end (or end (point-max)))
-         (overlays (overlays-in beg end)))
-    (dolist (ov overlays)
-      (when (memq ov org-link-preview-overlays)
-        ;; Remove pending preview tasks between BEG and END
-        (when-let* ((spec (cl-find ov org-link-preview--queue
-                                   :key #'cadr)))
-          (setq org-link-preview--queue (delq spec org-link-preview--queue)))
-        ;; Remove placed overlays between BEG and END
-        (when-let* ((image (overlay-get ov 'display)))
-          (when (if (fboundp 'imagep) (imagep image) (eq 'image (car-safe image)))
-            (image-flush image)))
-        (setq org-link-preview-overlays (delq ov org-link-preview-overlays))
-        (delete-overlay ov)))
-    ;; Clear removed overlays.
-    (dolist (ov org-link-preview-overlays)
-      (unless (overlay-buffer ov)
-        (setq org-link-preview-overlays (delq ov org-link-preview-overlays))))))
-
 (defun org-link-frame-setup-function (link-type)
   "Return the frame setup function for the link type LINK-TYPE.
 This signals an error if the value of the key LINK-TYPE in
@@ -2410,46 +1485,10 @@ PATH is the sexp to evaluate, as a string."
 (org-link-set-parameters "elisp" :follow #'org-link--open-elisp)
 
 ;;;; "file" link type
+(declare-function org-link-preview-file "org-link-preview" (ov path link))
 (org-link-set-parameters "file"
                          :complete #'org-link-complete-file
                          :preview #'org-link-preview-file)
-
-(defun org-link-preview-file (ov path link)
-  "Display image file PATH in overlay OV for LINK.
-
-LINK is the Org element being previewed.
-
-Equip each image with the keymap `image-map'.
-
-This is intended to be used as the `:preview' link property of
-file links, see `org-link-parameters'."
-  (when (display-graphic-p)
-    (require 'image)
-    (when-let* ((file-full (expand-file-name path))
-                (file (substitute-in-file-name file-full))
-                ((string-match-p (image-file-name-regexp) file))
-                ((file-exists-p file)))
-      (let* ((width (org-display-inline-image--width link))
-	     (align (org-image--align link))
-             (image (org--create-inline-image file width)))
-        (when image            ; Add image to overlay
-	  ;; See bug#59902.  We cannot rely
-          ;; on Emacs to update image if the file
-          ;; has changed.
-          (image-flush image)
-	  (overlay-put ov 'display image)
-	  (overlay-put ov 'face 'default)
-	  (overlay-put ov 'keymap image-map)
-          (when align
-            (overlay-put
-             ov 'before-string
-             (propertize
-              " " 'face 'default
-              'display
-              (pcase align
-                ("center" `(space :align-to (- center (0.5 . ,image))))
-                ("right"  `(space :align-to (- right ,image)))))))
-          t)))))
 
 ;;;; "help" link type
 (defun org-link--open-help (path _)
@@ -2645,7 +1684,7 @@ if at a heading with a CUSTOM_ID property or an element with a
 NAME."
   (interactive "P\np")
   (org-load-modules-maybe)
-  (if (and (equal arg '(64)) (org-region-active-p))
+  (if (and (equal arg '(64)) (use-region-p))
       (save-excursion
 	(let ((end (region-end)))
 	  (goto-char (region-beginning))
@@ -2740,6 +1779,7 @@ NAME."
 
        ;; In dired, store a link to the file of the current line
        ((derived-mode-p 'dired-mode)
+        (declare-function dired-get-filename "dired" (&optional localp no-error-if-not-filep))
 	(let ((file (dired-get-filename nil t)))
 	  (setq file (if file
 			 (abbreviate-file-name
@@ -2762,10 +1802,10 @@ NAME."
        ;; buffers
        ((and (buffer-file-name (buffer-base-buffer)) (derived-mode-p 'org-mode))
 	(org-with-limited-levels
-	   ;; Just link to current headline.
-           (let ((here (org-link--file-link-to-here)))
-             (setq link (car here))
-             (setq desc (cdr here)))))
+	 ;; Just link to current headline.
+         (let ((here (org-link--file-link-to-here)))
+           (setq link (car here))
+           (setq desc (cdr here)))))
 
        ;; Buffer linked to file, but not an org-mode buffer.
        ((buffer-file-name (buffer-base-buffer))
@@ -2875,7 +1915,7 @@ non-interactively, don't allow editing the default description."
   (interactive "P" org-mode)
   (let* ((wcf (current-window-configuration))
 	 (origbuf (current-buffer))
-	 (region (when (org-region-active-p)
+	 (region (when (use-region-p)
 		   (buffer-substring (region-beginning) (region-end))))
 	 (remove (and region (list (region-beginning) (region-end))))
 	 (desc region)
@@ -3033,39 +2073,8 @@ This command can be called in any mode to insert a link in Org syntax."
   (org-load-modules-maybe)
   (org-run-like-in-org-mode 'org-insert-link))
 
-(defun org--re-list-search-forward (regexp-list &optional bound noerror count)
-  "Like `re-search-forward', but REGEXP-LIST is a list of regexps.
-BOUND, NOERROR, and COUNT are passed to `re-search-forward'."
-  (let (result (min-found most-positive-fixnum)
-               (pos-found nil)
-               (min-found-data nil)
-               (tail regexp-list))
-    (while tail
-      (setq result (save-excursion (re-search-forward (pop tail) bound t count)))
-      (when (and result (< result min-found))
-        (setq min-found result
-              pos-found (match-end 0)
-              min-found-data (match-data))))
-    (if (= most-positive-fixnum min-found)
-        (pcase noerror
-          (`t nil)
-          (_ (re-search-forward (car regexp-list) bound noerror count)))
-      (set-match-data min-found-data)
-      (goto-char pos-found))))
-
-(defun org--re-list-looking-at (regexp-list &optional inhibit-modify)
-  "Like `looking-at', but REGEXP-LIST is a list of regexps.
-INHIBIT-MODIFY is passed to `looking-at'."
-  (catch :found
-    (while regexp-list
-      (when
-          (if inhibit-modify
-              (looking-at-p (pop regexp-list))
-            ;; FIXME: In Emacs <29, `looking-at' does not accept
-            ;; optional INHIBIT-MODIFY argument.
-            (looking-at (pop regexp-list)))
-        (throw :found t)))))
-
+;; FIXME: Eventually, we should keep the target regexp updated
+;; automatically, via org-element-cache mechanisms.
 ;;;###autoload
 (defun org-update-radio-target-regexp ()
   "Find all radio targets in this file and update the regular expression.
@@ -3150,11 +2159,6 @@ Also refresh fontification if needed."
       ;; Re fontify buffer.
       (when (memq 'radio org-highlight-links)
 	(org-restart-font-lock)))))
-
-
-;;; Initialize Regexps
-
-(org-link-make-regexps)
 
 (provide 'ol)
 

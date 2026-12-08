@@ -540,35 +540,6 @@ ARG is the prefix argument received when calling interactively the function.
 
 ;;; Generated autoloads from ol.el
 
-(autoload 'org-link-preview "ol" "\
-Toggle display of link previews in the buffer.
-
-When region BEG..END is active, preview links in the
-region.
-
-When point is at a link, display a preview for that link only.
-Otherwise, display previews for links in current entry.
-
-With numeric prefix ARG 1, also preview links with description in
-the active region, at point or in the current section.
-
-With prefix ARG `\\[universal-argument]', clear link previews at
-point or in the current entry.
-
-With prefix ARG `\\[universal-argument] \\[universal-argument]',
- display link previews in the accessible portion of the
- buffer.  With numeric prefix ARG 11, do the same, but include
- links with descriptions.
-
-With prefix ARG `\\[universal-argument] \\[universal-argument] \\[universal-argument]',
-hide all link previews in the accessible portion of the buffer.
-
-This command is designed for interactive use.  From Elisp, you can
-also use `org-link-preview-region'.
-
-(fn &optional ARG BEG END)" '(org-mode))
-(autoload 'org-link-preview-refresh "ol" "\
-Assure display of link previews in buffer and refresh them." '(org-mode))
 (autoload 'org-next-link "ol" "\
 Move forward to the next link.
 If the link is in hidden text, expose it.  When SEARCH-BACKWARD
@@ -2387,6 +2358,51 @@ is either the substring between BEG and END or (when provided) VALUE.
 (register-definition-prefixes "org-latex-preview" '("org-"))
 
 
+;;; Generated autoloads from org-link-preview.el
+
+(autoload 'org-link-preview "org-link-preview" "\
+Toggle display of link previews in the buffer.
+
+When region BEG..END is active, preview links in the
+region.
+
+When point is at a link, display a preview for that link only.
+Otherwise, display previews for links in current entry.
+
+With numeric prefix ARG 1, also preview links with description in
+the active region, at point or in the current section.
+
+With prefix ARG `\\[universal-argument]', clear link previews at
+point or in the current entry.
+
+With prefix ARG `\\[universal-argument] \\[universal-argument]',
+ display link previews in the accessible portion of the
+ buffer.  With numeric prefix ARG 11, do the same, but include
+ links with descriptions.
+
+With prefix ARG `\\[universal-argument] \\[universal-argument] \\[universal-argument]',
+hide all link previews in the accessible portion of the buffer.
+
+This command is designed for interactive use.  From Elisp, you can
+also use `org-link-preview-region'.
+
+(fn &optional ARG BEG END)" '(org-mode))
+(autoload 'org-link-preview-refresh "org-link-preview" "\
+Assure display of link previews in buffer and refresh them." '(org-mode))
+(autoload 'org-link-preview-file "org-link-preview" "\
+Display image file PATH in overlay OV for LINK.
+
+LINK is the Org element being previewed.
+
+Equip each image with the keymap `image-map'.
+
+This is intended to be used as the `:preview' link property of
+file links, see `org-link-parameters'.
+
+(fn OV PATH LINK)")
+(register-definition-prefixes "org-link-preview" '("org-"))
+
+
 ;;; Generated autoloads from org-lint.el
 
 (autoload 'org-lint-add-checker "org-lint" "\
@@ -2699,6 +2715,11 @@ disabled.
 
 (fn &optional ARG)" t)
 (register-definition-prefixes "org-num" '("org-num-"))
+
+
+;;; Generated autoloads from org-obsolete-helpers.el
+
+(register-definition-prefixes "org-obsolete-helpers" '("org--check-org-structure-template-alist"))
 
 
 ;;; Generated autoloads from org-obsolete10.0.el

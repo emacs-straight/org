@@ -332,6 +332,14 @@ groups carry important information:
   "Matches an entire clock drawer.")
 (make-obsolete-variable 'org-clock-drawer-re "no longer used" "10.0")
 
+(defvar-local org-link-abbrev-alist-local nil
+  "Buffer-local version of `org-link-abbrev-alist', which see.
+The value of this is taken from the LINK keywords.")
+(make-obsolete-variable
+ 'org-link-abbrev-alist-local
+ "Use (org-element-property :link-abbrevs (org-element-org-data)) instead."
+ "10.0")
+
 ;;;; Obsolete functions and macros
 
 (defun org-between-regexps-p (start-re end-re &optional lim-up lim-down)
@@ -877,6 +885,29 @@ the whole buffer."
   "Make N odd if required."
   (if org-odd-levels-only (1+ (/ n 2)) n))
 (make-obsolete 'org-tr-level "no longer used" "10.0")
+
+(defvar org-ignore-region nil
+  "Non-nil means temporarily disable the active region.")
+(make-obsolete-variable 'org-ignore-region "bind `transient-mark-mode' to nil instead" "10.0")
+
+(defun org-region-active-p ()
+  "Non-nil when the region active.
+Unlike to `use-region-p', this function also checks
+`org-ignore-region'."
+  (and (not org-ignore-region) (use-region-p)))
+(make-obsolete 'org-region-active-p "use `use-region-p' + ``transient-mark-mode'' instead" "10.0")
+
+(defun org-cursor-to-region-beginning ()
+  (when (and (use-region-p)
+             (> (point) (region-beginning)))
+    (exchange-point-and-mark)))
+(make-obsolete 'org-cursor-to-region-beginning "no longer used" "10.0")
+
+(defun org-in-invisibility-spec-p (arg)
+  "Is ARG a member of `buffer-invisibility-spec'?"
+  (when (consp buffer-invisibility-spec)
+    (member arg buffer-invisibility-spec)))
+(make-obsolete-variable 'org-in-invisibility-spec-p "no longer used" "10.0")
 
 (provide 'org-obsolete10.0)
 

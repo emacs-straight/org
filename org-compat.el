@@ -83,61 +83,7 @@
 (defvar org-agenda-restriction-lock-overlay)
 
 
-;;; Miscellaneous functions
-
-(defun org--check-org-structure-template-alist (checklist)
-  "Check whether structure template alist CHECKLIST is set up correctly.
-CHECKLIST is a symbol holding the template alist.
-In particular, check if the Org 9.2 format is used as opposed to
-previous format."
-  (let ((elm (cl-remove-if-not
-              (lambda (x) (listp (cdr x)))
-	      (symbol-value checklist))))
-    (when elm
-      (org-display-warning
-       (format "
-Please update the entries of `%s'.
-
-In Org 9.2 the format was changed from something like
-
-    (\"s\" \"#+BEGIN_SRC ?\\n#+END_SRC\")
-
-to something like
-
-    (\"s\" . \"src\")
-
-Please refer to the documentation of `org-structure-template-alist'.
-
-The following entries must be updated:
-
-%s"
-	       checklist
-	       (pp-to-string elm))))))
-
-
-;;; Region compatibility
-
-(defvar org-ignore-region nil
-  "Non-nil means temporarily disable the active region.")
-
-(defun org-region-active-p ()
-  "Non-nil when the region active.
-Unlike to `use-region-p', this function also checks
-`org-ignore-region'."
-  (and (not org-ignore-region) (use-region-p)))
-
-(defun org-cursor-to-region-beginning ()
-  (when (and (org-region-active-p)
-             (> (point) (region-beginning)))
-    (exchange-point-and-mark)))
-
-
 ;;; Invisibility compatibility
-
-(defun org-in-invisibility-spec-p (arg)
-  "Is ARG a member of `buffer-invisibility-spec'?"
-  (when (consp buffer-invisibility-spec)
-    (member arg buffer-invisibility-spec)))
 
 (defun org-move-to-column (column &optional force _buffer)
   "Move to column COLUMN.
