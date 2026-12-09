@@ -37,6 +37,8 @@
 (require 'org-table)
 (require 'org-footnote)
 (require 'org-src)
+(require 'org-mode-common)
+(require 'org-flyspell)
 
 (defvar org-ellipsis)
 (defvar org-table-may-need-update)
@@ -47,7 +49,6 @@
 (defvar org-group-tags)
 (defvar org-tag-groups-alist)
 
-(defvar org-archive-tag)
 (defvar org-closed-string)
 (defvar org-scheduled-string)
 (defvar org-deadline-string)

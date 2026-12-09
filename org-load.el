@@ -46,7 +46,26 @@
 
 ;;; Org mode version
 
-(require 'org-compat)
+(require 'org-macs)
+
+;;;###autoload
+(defmacro org-check-version ()
+  "Try very hard to provide sensible version strings."
+  (let* ((org-dir        (org-find-library-dir "org"))
+         (org-version.el (concat org-dir "org-version.el"))
+         (org-fixup.el   (concat org-dir "../mk/org-fixup.el")))
+    (if (require 'org-version org-version.el 'noerror)
+        '(progn
+           (autoload 'org-release     "org-version.el")
+           (autoload 'org-git-version "org-version.el"))
+      (if (require 'org-fixup org-fixup.el 'noerror)
+          '(org-fixup)
+        ;; provide fallback definitions and complain
+        (warn "Could not define org version correctly.  Check installation!")
+        '(progn
+           (defun org-release () "N/A")
+           (defun org-git-version () "N/A !!check installation!!"))))))
+
 (org-check-version)
 
 ;;;###autoload
@@ -438,6 +457,18 @@ With prefix arg UNCOMPILED, load the uncompiled versions."
 	(message "Some error occurred while reloading Org feature%s\n%s\nPlease check *Messages*!\n%s"
 		 (if (> (length load-misses) 1) "s" "") load-misses (org-version nil 'full))
       (message "Successfully reloaded Org\n%s" (org-version nil 'full)))))
+
+(eval-after-load 'calendar '(require 'org-calendar))
+(eval-after-load 'flyspell '(require 'org-flyspell))
+(eval-after-load 'speedbar '(require 'org-speedbar))
+(eval-after-load 'ecb '(require 'org-ecb))
+
+;; Make "session.el" ignore our circular variable.
+;; This is integration with an old third-party package session.el
+;; https://emacs-session.sourceforge.net/news.html
+(defvar session-globals-exclude)
+(eval-after-load 'session
+  '(add-to-list 'session-globals-exclude 'org-mark-ring))
 
 (provide 'org-load)
 

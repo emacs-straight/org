@@ -898,6 +898,12 @@ of what a project is and how to check if it stuck, customize the variable
 `org-stuck-projects'.
 
 (fn &rest IGNORE)" t)
+(autoload 'org-agenda-diary-entry "org-agenda" "\
+Make a diary entry, like the `i' command from the calendar.
+All the standard commands work: block, weekly etc.
+When `org-agenda-diary-file' points to a file,
+`org-agenda-diary-entry-in-org-file' is called instead to create
+entries in that Org file." '(org-agenda-mode))
 (autoload 'org-calendar-goto-agenda "org-agenda" "\
 Compute the Org agenda for the calendar date displayed at the cursor.
 This is a command that has to be installed in `calendar-mode-map'." t)
@@ -1113,6 +1119,11 @@ Unhide the current position, to show the bookmark location.
 
 (fn &rest _)")
 (register-definition-prefixes "org-bookmark" '("org-bookmark-names-plist"))
+
+
+;;; Generated autoloads from org-calendar.el
+
+(register-definition-prefixes "org-calendar" '("org-"))
 
 
 ;;; Generated autoloads from org-capture.el
@@ -1441,8 +1452,6 @@ Turn on or update column view in the agenda." '(org-agenda-mode))
 
 ;;; Generated autoloads from org-compat.el
 
-(autoload 'org-check-version "org-compat" "\
-Try very hard to provide sensible version strings." nil t)
 (register-definition-prefixes "org-compat" '("org-" "outline-"))
 
 
@@ -1660,6 +1669,11 @@ with \"H:MM:SS\" format, return `h:mm:ss'.  Otherwise, return
 
 (fn TIMES)")
 (register-definition-prefixes "org-duration" '("org-duration-"))
+
+
+;;; Generated autoloads from org-ecb.el
+
+(register-definition-prefixes "org-ecb" '("org--ecb-show-context"))
 
 
 ;;; Generated autoloads from org-edit.el
@@ -1939,6 +1953,11 @@ Show the raw feed buffer of FEED.
 (register-definition-prefixes "org-fill" '("org-"))
 
 
+;;; Generated autoloads from org-flyspell.el
+
+(register-definition-prefixes "org-flyspell" '("org-"))
+
+
 ;;; Generated autoloads from org-fold.el
 
 (register-definition-prefixes "org-fold" '("org-"))
@@ -2114,6 +2133,11 @@ non-nil.
 
 (fn &optional INTERACTIVE?)")
 (register-definition-prefixes "org-id" '("org-id-"))
+
+
+;;; Generated autoloads from org-imenu.el
+
+(register-definition-prefixes "org-imenu" '("org-"))
 
 
 ;;; Generated autoloads from org-indent.el
@@ -2483,6 +2507,8 @@ disabled.
 
 ;;; Generated autoloads from org-load.el
 
+(autoload 'org-check-version "org-load" "\
+Try very hard to provide sensible version strings." nil t)
 (autoload 'org-version "org-load" "\
 Show the Org version.
 Interactively, or when MESSAGE is non-nil, show it in echo area.
@@ -2631,6 +2657,26 @@ agenda view showing the flagged items." t)
 
 ;;; Generated autoloads from org-mode.el
 
+(autoload 'org-mode "org-mode" "\
+Outline-based notes management and organizer, alias
+\"Carsten's outline-mode for keeping track of everything.\"
+
+Org mode develops organizational tasks around a NOTES file which
+contains information about projects as plain text.  Org mode is
+implemented on top of Outline mode, which is ideal to keep the content
+of large files well structured.  It supports ToDo items, deadlines and
+time stamps, which magically appear in the diary listing of the Emacs
+calendar.  Tables are easily created with a built-in table editor.
+Plain text URL-like links connect to websites, emails (VM), Usenet
+messages (Gnus), BBDB entries, and any files related to the project.
+For printing and sharing of notes, an Org file (or a part of it)
+can be exported as a structured ASCII or HTML file.
+
+The following commands are available:
+
+\\{org-mode-map}
+
+(fn)" t)
 (register-definition-prefixes "org-mode" '("org-"))
 
 
@@ -2981,6 +3027,11 @@ prefix argument (\\`C-u C-u C-u C-c C-w').
 ;;; Generated autoloads from org-sparse-tree.el
 
 (register-definition-prefixes "org-sparse-tree" '("org-"))
+
+
+;;; Generated autoloads from org-speedbar.el
+
+(register-definition-prefixes "org-speedbar" '("org-speedbar-"))
 
 
 ;;; Generated autoloads from org-src.el

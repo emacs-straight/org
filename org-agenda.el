@@ -64,6 +64,7 @@
 (require 'org-agenda-diary)
 (require 'org-edit-structure-common)
 (require 'org-indirect-buffer)
+(require 'org-mode-common)
 
 
 (declare-function diary-add-to-list "diary-lib"
@@ -7349,6 +7350,7 @@ a timestamp can be added there."
     (when org-adapt-indentation (indent-to-column col)))
   (org-fold-show-set-visibility 'lineage))
 
+;;;###autoload
 (defun org-agenda-diary-entry ()
   "Make a diary entry, like the `i' command from the calendar.
 All the standard commands work: block, weekly etc.
