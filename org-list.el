@@ -83,6 +83,7 @@
 (require 'org-macs)
 (require 'org-compat)
 (require 'org-fold-core)
+(require 'org-mode-common)
 
 (defvar org-footnote-definition-re)
 (defvar org-M-RET-may-split-line)
@@ -92,15 +93,11 @@
 (defvar org-clock-string)
 (defvar org-closed-string)
 (defvar org-deadline-string)
-(defvar org-done-keywords)
 (defvar org-drawer-regexp)
 (defvar org-element-all-objects)
-(defvar org-inhibit-startup)
-(defvar org-loop-over-headlines-in-active-region)
 (defvar org-odd-levels-only)
 (defvar org-outline-regexp-bol)
 (defvar org-scheduled-string)
-(defvar org-todo-line-regexp)
 (defvar org-ts-regexp)
 (defvar org-ts-regexp-both)
 
@@ -2367,6 +2364,7 @@ is an integer, 0 means `-', 1 means `+' etc.  If WHICH is
   (unless (derived-mode-p 'org-mode)
     (user-error "Cannot turn this mode outside org-mode buffers")))
 
+;;;###autoload
 (defun org-toggle-radio-button (&optional arg)
   "Toggle off all checkboxes and toggle on the one at point."
   (interactive "P" org-mode)
@@ -2410,6 +2408,7 @@ is an integer, 0 means `-', 1 means `+' etc.  If WHICH is
 	      (and (re-search-backward regexp begin t)
 		   (not (string-equal "nil" (match-string 1)))))))))))
 
+;;;###autoload
 (defun org-toggle-checkbox (&optional toggle-presence)
   "Toggle the checkbox in the current line.
 
@@ -3349,6 +3348,7 @@ Point is left at list's end."
 	(when (and (not (looking-at "[ \t]*$")) (looking-at org-list-end-re))
 	  (replace-match ""))))))
 
+;;;###autoload
 (defun org-list-make-subtree ()
   "Convert the plain list at point into a subtree."
   (interactive nil org-mode)

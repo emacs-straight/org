@@ -30,6 +30,7 @@
 
 (require 'org-move)
 (require 'org-element-context)
+(require 'org-mode-common)
 
 (declare-function org-agenda-change-all-lines "org-agenda")
 (declare-function org-agenda-files "org-agenda" (&optional unrestricted archives))
@@ -39,7 +40,6 @@
 (declare-function org-todo "org-todo" (&optional arg))
 (declare-function org-get-todo-face "org-font-lock" (kwd))
 (defvar org-tag-groups-alist-for-agenda)
-(defvar org-loop-over-headlines-in-active-region)
 (defvar org-trust-scanner-tags)
 (defvar org-scanner-tags)
 
@@ -442,6 +442,7 @@ a string, summarizing TAGS, as a list of strings."
 
 (defvar org-inhibit-startup)
 (declare-function org-agenda-redo "org-agenda")
+;;;###autoload
 (defun org-toggle-tags-groups ()
   "Toggle support for group tags.
 Support for group tags is controlled by the option
@@ -630,6 +631,7 @@ This function is intended to be a value of `org-tags-sort-function'."
 (defvar org-add-colon-after-tag-completion nil)  ;; dynamically scoped param
 (defvar org-tags-overlay (make-overlay 1 1))
 (delete-overlay org-tags-overlay)
+;;;###autoload
 (defun org-set-tags-command (&optional arg)
   "Set the tags for the current visible entry.
 
@@ -745,7 +747,7 @@ This function assumes point is on a headline."
 	   ;; boundary, it can be inadvertently sucked into
 	   ;; invisibility.
 	   (unless (org-invisible-p (line-beginning-position))
-	     (org-fold-region (point) (line-end-position) nil 'outline))))
+	     (org-fold-core-region (point) (line-end-position) nil 'outline))))
        ;; Align tags, if any.
        (when (and tags org-auto-align-tags) (org-align-tags))
        (when tags-change? (run-hooks 'org-after-tags-change-hook))))))

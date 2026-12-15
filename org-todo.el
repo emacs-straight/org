@@ -30,15 +30,8 @@
 (declare-function org-agenda-todo-yesterday "org-agenda")
 (require 'org-time)
 (require 'org-compat)
-(defvar org-loop-over-headlines-in-active-region)
+(require 'org-mode-common)
 (require 'org-map)
-(defvar org-todo-kwd-alist)
-(defvar org-todo-keywords-1)
-(defvar org-done-keywords)
-(defvar org-todo-heads)
-(defvar org-todo-key-trigger)
-(defvar org-todo-sets)
-(defvar org-closed-keep-when-no-todo)
 (require 'org-log-note)
 (declare-function org-clock-out-if-current "org-clock")
 (require 'org-time)
@@ -487,6 +480,7 @@ enough to shift date past today.  Continue? "
 (defvar org-state nil)
 ;; FIXME: We should refactor this and similar dynamically scoped blocker flags.
 (defvar org-blocked-by-checkboxes nil) ; dynamically scoped
+;;;###autoload
 (defun org-todo (&optional arg)
   "Change the TODO state of an item.
 
@@ -734,7 +728,7 @@ When called through Elisp, arg is also interpreted in the following way:
                 (setq org-log-repeat dolog))
 	      (org-auto-repeat-maybe org-state))
 	    ;; Fixup cursor location if close to the keyword.
-	    (when (and (outline-on-heading-p)
+	    (when (and (org-at-heading-p t)
 		       (not (bolp))
 		       (save-excursion
                          (forward-line 0)
@@ -837,6 +831,7 @@ string to select a different tag for this task."
 	  (const :tag "Track with ORDERED tag" t)
 	  (string :tag "Use other tag")))
 
+;;;###autoload
 (defun org-toggle-ordered-property ()
   "Toggle the ORDERED property of the current entry.
 For better visibility, you can track the value of this property with a tag.
@@ -899,6 +894,7 @@ changes because there are unchecked boxes in this entry."
 		 :from 'todo
 		 :to 'done)))))
 
+;;;###autoload
 (defun org-update-statistics-cookies (all)
   "Update the statistics cookie, either from TODO or from checkboxes.
 This should be called with the cursor in a line with a statistics

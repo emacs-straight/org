@@ -27,7 +27,7 @@
 
 (require 'org-element)
 (require 'org-element-context)
-(require 'org-fold)
+(require 'org-fold-core)
 (require 'outline)
 
 (defvar org-logbook-drawer-re)
@@ -71,6 +71,7 @@ This may also be a cons cell where the behavior for `C-a' and
 			(const :tag "on: before tags first" t)
 			(const :tag "reversed: after tags first" reversed)))))
 
+;;;###autoload
 (defun org-beginning-of-line (&optional n)
   "Go to the beginning of the current visible line.
 
@@ -135,6 +136,7 @@ With argument N not nil or 1, move forward N - 1 lines first."
      ;; No special context.  Point is already at beginning of line.
      (t nil))))
 
+;;;###autoload
 (defun org-end-of-line (&optional n)
   "Go to the end of the line, but before ellipsis, if any.
 
@@ -198,6 +200,7 @@ With argument N not nil or 1, move forward N - 1 lines first."
 	  (end-of-line))))
      (t (end-of-line)))))
 
+;;;###autoload
 (defun org-backward-sentence (&optional _arg)
   "Go to beginning of sentence, or beginning of table field.
 This will call `backward-sentence' or `org-table-beginning-of-field',
@@ -221,6 +224,7 @@ depending on context."
 			    (org-element-contents-end element)))
 	(call-interactively #'backward-sentence)))))
 
+;;;###autoload
 (defun org-forward-sentence (&optional _arg)
   "Go to end of sentence, or end of table field.
 This will call `forward-sentence' or `org-table-end-of-field',
@@ -391,7 +395,7 @@ If there is no such heading, return nil."
   (let ((opoint (point))
 	(level (funcall outline-level)))
     (outline-previous-heading)
-    (when (and (/= (point) opoint) (outline-on-heading-p t))
+    (when (and (/= (point) opoint) (org-at-heading-p))
       (while (and (> (funcall outline-level) level)
 		  (not (bobp)))
 	(outline-previous-heading))
@@ -480,6 +484,7 @@ properties, clocking lines, logbook drawers, and blank lines."
       (setq line-pos (1- line-pos)))
     is-invisible))
 
+;;;###autoload
 (defun org-forward-heading-same-level (arg &optional invisible-ok)
   "Move forward to the ARG'th subheading at same level as this one.
 Stop at the first and last subheadings of a superior heading.
@@ -514,12 +519,14 @@ non-nil it will also look at invisible ones."
 	(goto-char result))
       (forward-line 0))))
 
+;;;###autoload
 (defun org-backward-heading-same-level (arg &optional invisible-ok)
   "Move backward to the ARG'th subheading at same level as this one.
 Stop at the first and last subheadings of a superior heading."
   (interactive "p" org-mode)
   (org-forward-heading-same-level (if arg (- arg) -1) invisible-ok))
 
+;;;###autoload
 (defun org-next-visible-heading (arg)
   "Move to the next visible heading line.
 With ARG, repeats or can move backward if negative."
@@ -531,24 +538,26 @@ With ARG, repeats or can move backward if negative."
     (while (and (< arg 0) (re-search-backward regexp nil :move))
       (unless (bobp)
 	(when (org-invisible-p nil t)
-	  (goto-char (org-fold-previous-visibility-change))
+	  (goto-char (org-fold-core-previous-visibility-change))
           (unless (looking-at-p regexp)
             (re-search-backward regexp nil :mode))))
       (cl-incf arg))
     (while (and (> arg 0) (re-search-forward regexp nil :move))
       (when (org-invisible-p nil t)
-	(goto-char (org-fold-next-visibility-change))
+	(goto-char (org-fold-core-next-visibility-change))
         (skip-chars-forward " \t\n")
 	(end-of-line))
       (cl-decf arg))
     (if (> arg 0) (goto-char (point-max)) (forward-line 0))))
 
+;;;###autoload
 (defun org-previous-visible-heading (arg)
   "Move to the previous visible heading.
 With ARG, repeats or can move forward if negative."
   (interactive "p" org-mode)
   (org-next-visible-heading (- arg)))
 
+;;;###autoload
 (defun org-forward-paragraph (&optional arg)
   "Move forward by a paragraph, or equivalent, unit.
 
@@ -573,6 +582,7 @@ It also provides the following special moves for convenience:
     ;; Return moves left.
     arg))
 
+;;;###autoload
 (defun org-backward-paragraph (&optional arg)
   "Move backward by a paragraph, or equivalent, unit.
 
@@ -691,7 +701,7 @@ See `org-forward-paragraph'."
      ((eobp) nil)
      ;; When inside a folded part, move out of it.
      ((when (org-invisible-p nil t)
-        (goto-char (cdr (org-fold-get-region-at-point)))
+        (goto-char (cdr (org-fold-core-get-region-at-point)))
         (forward-line)
         t))
      (t
@@ -706,7 +716,7 @@ See `org-forward-paragraph'."
 	  (org--forward-paragraph-once))
 	 ;; If the element is folded, skip it altogether.
          ((when (org-with-point-at post-affiliated (org-invisible-p (line-end-position) t))
-            (goto-char (cdr (org-fold-get-region-at-point
+            (goto-char (cdr (org-fold-core-get-region-at-point
 			     nil
 			     (org-with-point-at post-affiliated
 			       (line-end-position)))))
@@ -764,7 +774,7 @@ See `org-backward-paragraph'."
       (goto-char (point-min)))
      ;; When inside a folded part, move out of it.
      ((when (org-invisible-p (1- (point)) t)
-        (goto-char (1- (car (org-fold-get-region-at-point nil (1- (point))))))
+        (goto-char (1- (car (org-fold-core-get-region-at-point nil (1- (point))))))
 	(org--backward-paragraph-once)
 	t))
      (t
@@ -846,6 +856,7 @@ See `org-backward-paragraph'."
 	 (t
 	  (funcall reach begin))))))))
 
+;;;###autoload
 (defun org-forward-element ()
   "Move forward by one element.
 Move to the next element at the same level, when possible."
@@ -866,6 +877,7 @@ Move to the next element at the same level, when possible."
 		 ((integer-or-marker-p end) (goto-char end))
 		 (t (message "No element at point")))))))
 
+;;;###autoload
 (defun org-backward-element ()
   "Move backward by one element.
 Move to the previous element at the same level, when possible."
@@ -899,6 +911,7 @@ Move to the previous element at the same level, when possible."
 			       (<= (org-element-end prev) beg))
 		     (goto-char (org-element-begin prev)))))))))))
 
+;;;###autoload
 (defun org-up-element ()
   "Move to upper element."
   (interactive nil org-mode)
@@ -916,6 +929,7 @@ Move to the previous element at the same level, when possible."
 	    (user-error "No surrounding element")
 	  (org-with-limited-levels (org-back-to-heading)))))))
 
+;;;###autoload
 (defun org-down-element ()
   "Move to inner element."
   (interactive nil org-mode)
@@ -931,6 +945,7 @@ Move to the previous element at the same level, when possible."
 		     (user-error "No content for this element"))))
      (t (user-error "No inner element")))))
 
+;;;###autoload
 (defun org-next-block (arg &optional backward block-regexp)
   "Jump to the next block.
 
@@ -968,10 +983,14 @@ Throw an error if no block is found."
 	  (cl-decf count))))
     (if (= count 0)
 	(prog1 (goto-char (org-element-post-affiliated last-element))
-	  (save-match-data (org-fold-show-context)))
+	  (save-match-data
+          (require 'org-fold)
+          (declare-function org-fold-show-context "org-fold" (&optional key))
+          (org-fold-show-context)))
       (goto-char origin)
       (user-error "No %s code blocks" (if backward "previous" "further")))))
 
+;;;###autoload
 (defun org-previous-block (arg &optional block-regexp)
   "Jump to the previous block.
 With a prefix argument ARG, jump backward ARG many source blocks.

@@ -33,12 +33,7 @@
 
 (require 'cl-lib)
 (require 'org-property)
-(defvar org-loop-over-headlines-in-active-region)
-(defvar org-todo-keywords-1)
-(defvar org-todo-kwd-alist)
-(defvar org-done-keywords)
-(defvar org-todo-regexp)
-(defvar org-todo-line-regexp)
+(require 'org-mode-common)
 (require 'org-map)
 (require 'org-edit-structure)
 (require 'org-narrow)
@@ -527,7 +522,7 @@ direct children of this heading."
 		   (concat "in file: " (abbreviate-file-name afile)))))))
     (org-fold-reveal)
     (if (looking-at "^[ \t]*$")
-	(outline-next-visible-heading 1))))
+	(org-next-visible-heading 1))))
 
 ;;;###autoload
 (defun org-archive-to-archive-sibling ()
@@ -605,7 +600,7 @@ Archiving time is retained in the ARCHIVE_TIME node property."
 	(goto-char pos)))
     (org-fold-reveal)
     (if (looking-at "^[ \t]*$")
-	(outline-next-visible-heading 1))))
+	(org-next-visible-heading 1))))
 
 (defun org-archive-all-done (&optional tag)
   "Archive sublevels of the current tree without open TODO items.

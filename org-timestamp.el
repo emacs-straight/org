@@ -35,6 +35,7 @@
 (require 'org-time)
 (require 'org-read-date)
 (require 'org-move)
+(require 'org-timestamp-common)
 
 (declare-function org-clock-update-time-maybe "org-clock")
 
@@ -42,38 +43,6 @@
   "Options concerning time stamps and deadlines in Org mode."
   :tag "Org Time"
   :group 'org)
-
-(defvaralias 'org-time-stamp-rounding-minutes 'org-timestamp-rounding-minutes)
-(defcustom org-timestamp-rounding-minutes '(0 5)
-  "Number of minutes to round time stamps to.
-\\<org-mode-map>\
-These are two values, the first applies when first creating a time stamp.
-The second applies when changing it with the commands `S-up' and `S-down'.
-When changing the time stamp, this means that it will change in steps
-of N minutes, as given by the second value.
-
-When a setting is 0 or 1, insert the time unmodified.  Useful rounding
-numbers should be factors of 60, so for example 5, 10, 15.
-
-When this is larger than 1, you can still force an exact time stamp by using
-a double prefix argument to a time stamp command like \
-`\\[org-timestamp]' or `\\[org-timestamp-inactive],
-and by using a prefix arg to `S-up/down' to specify the exact number
-of minutes to shift."
-  :group 'org-time
-  :get (lambda (var) ; Make sure both elements are there
-	 (if (integerp (default-value var))
-	     (list (default-value var) 5)
-	   (default-value var)))
-  :type '(list
-	  (integer :tag "when inserting times")
-	  (integer :tag "when modifying times")))
-
-;; Normalize old customizations of this variable.
-(when (integerp org-time-stamp-rounding-minutes)
-  (setq org-time-stamp-rounding-minutes
-	(list org-time-stamp-rounding-minutes
-	      org-time-stamp-rounding-minutes)))
 
 (defcustom org-edit-timestamp-down-means-later nil
   "Non-nil means S-down will increase the time in a time stamp.
@@ -96,6 +65,7 @@ moved to the new date."
 (defvar org-end-time-was-given) ; dynamically scoped parameter
 
 (defalias 'org-time-stamp #'org-timestamp)
+;;;###autoload
 (defun org-timestamp (arg &optional inactive)
   "Prompt for a date/time and insert a time stamp.
 
@@ -173,6 +143,7 @@ non-nil."
 
 ;; FIXME: can we use this for something else, like computing time differences?
 (defalias 'org-time-stamp-inactive #'org-timestamp-inactive)
+;;;###autoload
 (defun org-timestamp-inactive (&optional arg)
   "Insert an inactive time stamp.
 
@@ -287,7 +258,12 @@ With prefix ARG, change that many days."
       (calendar-cursor-to-date))))
 
 (defvar org-clock-history)                     ; defined in org-clock.el
-(defvar org-clock-adjust-closest nil)          ; defined in org-clock.el
+
+(defvar org-clock-adjust-closest nil
+  "When non-nil, `org-timestamp-change' adjusts the recent clock.
+The clock is taken from `org-clock-history'.
+This is a dynamically scoped variable.")
+
 (defun org-timestamp-change (n &optional what updown suppress-tmp-delay)
   "Change the date in the time stamp at point.
 
@@ -473,6 +449,8 @@ When SUPPRESS-TMP-DELAY is non-nil, suppress delays like
 		  (message "No clock to adjust")
 		(save-excursion
 		  (org-goto-marker-or-bmk clfixpos)
+                  (require 'org-fold)
+                  (declare-function org-fold-show-subtree "org-fold" ())
 		  (org-fold-show-subtree)
 		  (when (re-search-forward clrgx nil t)
 		    (goto-char (match-beginning 1))

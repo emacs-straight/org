@@ -989,6 +989,23 @@ in the file.  Otherwise, only apply the restriction to the current
 subtree.
 
 (fn &optional TYPE)" t)
+(autoload 'org-agenda-remove-restriction-lock "org-agenda-files" "\
+Remove agenda restriction lock.
+
+(fn &optional NOUPDATE)" t)
+(autoload 'org-agenda-file-to-front "org-agenda-files" "\
+Move/add the current file to the top of the agenda file list.
+If the file is not present in the list, it is added to the front.  If it is
+present, it is moved there.  With optional argument TO-END, add/move to the
+end of the list.
+
+(fn &optional TO-END)" '(org-mode))
+(autoload 'org-remove-file "org-agenda-files" "\
+Remove current file from the list of files in variable `org-agenda-files'.
+These are the files which are being checked for agenda entries.
+Optional argument FILE means use this file instead of the current.
+
+(fn &optional FILE)" '(org-mode))
 (autoload 'org-switchb "org-agenda-files" "\
 Switch between Org buffers.
 
@@ -1447,12 +1464,15 @@ Turn on or update column view in the agenda." '(org-agenda-mode))
 
 ;;; Generated autoloads from org-comment.el
 
+(autoload 'org-toggle-comment "org-comment" "\
+Change the COMMENT state of an entry." '(org-mode))
+(autoload 'org-comment-dwim "org-comment" "\
+Call the comment command you mean.
+Call `org-toggle-comment' if on a heading, otherwise call
+`comment-dwim'.
+
+(fn ARG)" '(org-mode))
 (register-definition-prefixes "org-comment" '("org-"))
-
-
-;;; Generated autoloads from org-compat.el
-
-(register-definition-prefixes "org-compat" '("org-" "outline-"))
 
 
 ;;; Generated autoloads from org-compat-emacs27.el
@@ -1538,6 +1558,8 @@ is non-nil, this function acts as if called with prefix argument (`\\[universal-
 same as `S-TAB') also when called without prefix argument.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-cycle-force-archived "org-cycle" "\
+Cycle subtree even if it is archived." '(org-mode))
 (autoload 'org-cycle-global "org-cycle" "\
 Cycle the global visibility.  For details see `org-cycle'.
 With `\\[universal-argument]' prefix ARG, switch to startup visibility.
@@ -1611,6 +1633,19 @@ TYPE is a string.  FUNC is the function creating the dynamic
 block of such type.  FUNC must be able to accept zero arguments.
 
 (fn TYPE FUNC)")
+(autoload 'org-dynamic-block-insert-dblock "org-dblock" "\
+Insert a dynamic block of type TYPE.
+When used interactively, select the dynamic block types among
+defined types, per `org-dynamic-block-define'.  If INTERACTIVE-P
+is non-nil, call the dynamic block function interactively.
+
+(fn TYPE &optional INTERACTIVE-P)" '(org-mode))
+(autoload 'org-dblock-update "org-dblock" "\
+User command for updating dynamic blocks.
+Update the dynamic block at point.  With prefix ARG, update all dynamic
+blocks in the buffer.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-dblock" '("org-"))
 
 
@@ -1678,6 +1713,136 @@ with \"H:MM:SS\" format, return `h:mm:ss'.  Otherwise, return
 
 ;;; Generated autoloads from org-edit.el
 
+(autoload 'org-force-self-insert "org-edit" "\
+Needed to enforce self-insert under remapping.
+
+(fn N)" '(org-mode))
+(autoload 'org-self-insert-command "org-edit" "\
+Like `self-insert-command', use `overwrite-mode' for whitespace in tables.
+If the cursor is in a table looking at whitespace, the whitespace is
+overwritten, and the table is not marked as requiring realignment.
+
+(fn N)" '(org-mode))
+(autoload 'org-delete-backward-char "org-edit" "\
+Like `delete-backward-char', insert whitespace at field end in tables.
+When deleting backwards, in tables this function will insert whitespace in
+front of the next \"|\" separator, to keep the table aligned.  The table will
+still be marked for re-alignment if the field did fill the entire column,
+because, in this case the deletion might narrow the column.
+
+(fn N)" '(org-mode))
+(autoload 'org-delete-char "org-edit" "\
+Like `delete-char', but insert whitespace at field end in tables.
+When deleting characters, in tables this function will insert whitespace in
+front of the next \"|\" separator, to keep the table aligned.  The table will
+still be marked for re-alignment if the field did fill the entire column,
+because, in this case the deletion might narrow the column.
+
+(fn N)" '(org-mode))
+(autoload 'org-transpose-words "org-edit" "\
+Transpose words for Org.
+This uses the `org-mode-transpose-word-syntax-table' syntax
+table, which interprets characters in `org-emphasis-alist' as
+word constituents." '(org-mode))
+(autoload 'org-delete-indentation "org-edit" "\
+Join current line to previous and fix whitespace at join.
+
+If previous line is a headline add to headline title.  Otherwise
+the function calls `delete-indentation'.
+
+If there is a region (BEG END), then join the lines in that region.
+
+With a non-nil prefix ARG, join the line with the following one,
+ignoring region.
+
+(fn &optional ARG BEG END)" '(org-mode))
+(autoload 'org-open-line "org-edit" "\
+Insert a new row in tables, call `open-line' elsewhere.
+If `org-special-ctrl-o' is nil, just call `open-line' everywhere.
+As a special case, when a document starts with a table, allow
+calling `open-line' on the very first character.
+
+(fn N)" '(org-mode))
+(autoload 'org-return "org-edit" "\
+Goto next table row or insert a newline.
+
+Calls `org-table-next-row' or `newline', depending on context.
+
+When optional INDENT argument is non-nil, call
+`newline-and-indent' with ARG, otherwise call `newline' with ARG
+and INTERACTIVE.
+
+When `org-return-follows-link' is non-nil and point is on
+a timestamp, a link or a citation, call `org-open-at-point'.
+However, it will not happen if point is in a table or on a \"dead\"
+object (e.g., within a comment).  In these case, you need to use
+`org-open-at-point' directly.
+
+(fn &optional INDENT ARG INTERACTIVE)" '(org-mode))
+(autoload 'org-return-and-maybe-indent "org-edit" "\
+Goto next table row, or insert a newline, maybe indented.
+Call `org-table-next-row' or `org-return', depending on context.
+See the individual commands for more information.
+
+When inserting a newline, if `org-adapt-indentation' is t:
+indent the line if `electric-indent-mode' is disabled, don't
+indent it if it is enabled." '(org-mode))
+(autoload 'org-kill-line "org-edit" "\
+Kill line, to tags or end of line.
+
+The behavior of this command depends on the user options
+`org-special-ctrl-k' and `org-ctrl-k-protect-subtree' (which
+see).
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-transpose-element "org-edit" "\
+Transpose current and previous elements, keeping blank lines between.
+Point is moved after both elements." '(org-mode))
+(autoload 'org-yank "org-edit" "\
+Yank.  If the kill is a subtree, treat it specially.
+This command will look at the current kill and check if is a single
+subtree, or a series of subtrees[1].  If it passes the test, and if the
+cursor is at the beginning of a line or after the stars of a currently
+empty headline, then the yank is handled specially.  How exactly depends
+on the value of the following variables.
+
+`org-yank-folded-subtrees'
+    By default, this variable is non-nil, which results in
+    subtree(s) being folded after insertion, except if doing so
+    would swallow text after the yanked text.
+
+`org-yank-adjusted-subtrees'
+    When non-nil (the default value is nil), the subtree will be
+    promoted or demoted in order to fit into the local outline tree
+    structure, which means that the level will be adjusted so that it
+    becomes the smaller one of the two *visible* surrounding headings.
+
+Any prefix to this command will cause `yank' to be called directly with
+no special treatment.  In particular, a simple `\\[universal-argument]' prefix will just
+plainly yank the text as it is.
+
+[1] The test checks if the first non-white line is a heading
+    and if there are no other headings with fewer stars.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-copy-visible "org-edit" "\
+Copy the visible parts of the region.
+
+(fn BEG END)" '(org-mode))
+(autoload 'org-copy-special "org-edit" "\
+Copy region in table or copy current subtree.
+Calls `org-table-copy-region' or `org-copy-subtree', depending on
+context.  See the individual commands for more information." '(org-mode))
+(autoload 'org-cut-special "org-edit" "\
+Cut region in table or cut current subtree.
+Calls `org-table-cut-region' or `org-cut-subtree', depending on
+context.  See the individual commands for more information." '(org-mode))
+(autoload 'org-paste-special "org-edit" "\
+Paste rectangular region into table, or paste subtree relative to level.
+Calls `org-table-paste-rectangle' or `org-paste-subtree', depending on context.
+See the individual commands for more information.
+
+(fn ARG)" '(org-mode))
 (register-definition-prefixes "org-edit" '("org-"))
 
 
@@ -1736,11 +1901,391 @@ When foo is written as FOO, upcase the #+BEGIN/END as well.
 
 ;;; Generated autoloads from org-edit-special.el
 
+(autoload 'org-shifttab "org-edit-special" "\
+Global visibility cycling or move to previous table field.
+Call `org-table-previous-field' within a table.
+When ARG is nil, cycle globally through visibility states.
+When ARG is a numeric prefix, show contents of this level.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftmetaleft "org-edit-special" "\
+Promote subtree or delete table column.
+Calls `org-promote-subtree', `org-outdent-item-tree', or
+`org-table-delete-column', depending on context.  See the
+individual commands for more information.
+
+This function runs the functions in `org-shiftmetaleft-hook' one
+by one as a first step, and exits immediately if a function from
+the hook returns non-nil.  In the absence of a specific context,
+the function also runs `org-shiftmetaleft-final-hook' using the
+same logic." '(org-mode))
+(autoload 'org-shiftmetaright "org-edit-special" "\
+Demote subtree or insert table column.
+Calls `org-demote-subtree', `org-indent-item-tree', or
+`org-table-insert-column', depending on context.  See the
+individual commands for more information.
+
+This function runs the functions in `org-shiftmetaright-hook' one
+by one as a first step, and exits immediately if a function from
+the hook returns non-nil.  In the absence of a specific context,
+the function also runs `org-shiftmetaright-final-hook' using the
+same logic." '(org-mode))
+(autoload 'org-shiftmetaup "org-edit-special" "\
+Drag the line at point up.
+In a table, kill the current row.
+On a clock timestamp, update the value of the timestamp like `S-<up>'
+but also adjust the previous clocked item in the clock history.
+Everywhere else, drag the line at point up.
+
+This function runs the functions in `org-shiftmetaup-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function also runs `org-shiftmetaup-final-hook' using the same
+logic.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftmetadown "org-edit-special" "\
+Drag the line at point down.
+In a table, insert an empty row at the current line.
+On a clock timestamp, update the value of the timestamp like `S-<down>'
+but also adjust the previous clocked item in the clock history.
+Everywhere else, drag the line at point down.
+
+This function runs the functions in `org-shiftmetadown-hook' one
+by one as a first step, and exits immediately if a function from
+the hook returns non-nil.  In the absence of a specific context,
+the function also runs `org-shiftmetadown-final-hook' using the
+same logic.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-metaleft "org-edit-special" "\
+Promote heading, list item at point or move table column left.
+
+Calls `org-do-promote', `org-outdent-item' or `org-table-move-column',
+depending on context.  With no specific context, calls the Emacs
+default `backward-word'.  See the individual commands for more
+information.
+
+This function runs the functions in `org-metaleft-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function runs `org-metaleft-final-hook' using the same logic.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-metaright "org-edit-special" "\
+Demote heading, list item at point or move table column right.
+
+In front of a drawer or a block keyword, indent it correctly.
+
+Calls `org-do-demote', `org-indent-item', `org-table-move-column',
+`org-indent-drawer' or `org-indent-block' depending on context.
+With no specific context, calls the Emacs default `forward-word'.
+See the individual commands for more information.
+
+This function runs the functions in `org-metaright-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function runs `org-metaright-final-hook' using the same logic.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-metaup "org-edit-special" "\
+Move subtree up or move table row up.
+Calls `org-move-subtree-up' or `org-table-move-row' or
+`org-move-item-up', depending on context.  Everywhere else, move
+backward the element at point.  See the individual commands for
+more information.
+
+This function runs the functions in `org-metaup-hook' one by one
+as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function runs `org-metaup-final-hook' using the same logic.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-metadown "org-edit-special" "\
+Move subtree down or move table row down.
+Calls `org-move-subtree-down' or `org-table-move-row' or
+`org-move-item-down', depending on context.  Everywhere else,
+move forward the element at point.  See the individual commands
+for more information.
+
+This function runs the functions in `org-metadown-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function runs `org-metadown-final-hook' using the same logic.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftup "org-edit-special" "\
+Act on current element according to context.
+Call `org-timestamp-up' or `org-priority-up', or
+`org-previous-item', or `org-table-move-cell-up'.  See the
+individual commands for more information.
+
+This function runs the functions in `org-shiftup-hook' one by one
+as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function also runs `org-shiftup-final-hook' using the same logic.
+
+If none of the previous steps succeed and
+`org-support-shift-select' is non-nil, the function runs
+`shift-select-mode' associated command.  See that variable for
+more information.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftdown "org-edit-special" "\
+Act on current element according to context.
+Call `org-timestamp-down' or `org-priority-down', or
+`org-next-item', or `org-table-move-cell-down'.  See the
+individual commands for more information.
+
+This function runs the functions in `org-shiftdown-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function also runs `org-shiftdown-final-hook' using the same
+logic.
+
+If none of the previous steps succeed and
+`org-support-shift-select' is non-nil, the function runs
+`shift-select-mode' associated command.  See that variable for
+more information.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftright "org-edit-special" "\
+Act on the current element according to context.
+This does one of the following:
+
+- switch a timestamp at point one day into the future
+- on a headline, switch to the next TODO keyword
+- on an item, switch entire list to the next bullet type
+- on a property line, switch to the next allowed value
+- on a clocktable definition line, move time block into the future
+- in a table, move a single cell right
+
+This function runs the functions in `org-shiftright-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function runs `org-shiftright-final-hook' using the same logic.
+
+If none of the above succeeds and `org-support-shift-select' is
+non-nil, runs `shift-select-mode' specific command.  See that
+variable for more information.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftleft "org-edit-special" "\
+Act on current element according to context.
+This does one of the following:
+
+- switch a timestamp at point one day into the past
+- on a headline, switch to the previous TODO keyword.
+- on an item, switch entire list to the previous bullet type
+- on a property line, switch to the previous allowed value
+- on a clocktable definition line, move time block into the past
+- in a table, move a single cell left
+
+This function runs the functions in `org-shiftleft-hook' one by
+one as a first step, and exits immediately if a function from the
+hook returns non-nil.  In the absence of a specific context, the
+function runs `org-shiftleft-final-hook' using the same logic.
+
+If none of the above succeeds and `org-support-shift-select' is
+non-nil, runs `shift-select-mode' specific command.  See that
+variable for more information.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-shiftcontrolright "org-edit-special" "\
+Switch to next TODO set." '(org-mode))
+(autoload 'org-shiftcontrolleft "org-edit-special" "\
+Switch to previous TODO set." '(org-mode))
+(autoload 'org-shiftcontrolup "org-edit-special" "\
+Change timestamps synchronously up in CLOCK log lines.
+Optional argument N tells to change by that many units.
+
+(fn &optional N)" '(org-mode))
+(autoload 'org-shiftcontroldown "org-edit-special" "\
+Change timestamps synchronously down in CLOCK log lines.
+Optional argument N tells to change by that many units.
+
+(fn &optional N)" '(org-mode))
+(autoload 'org-ctrl-c-ret "org-edit-special" "\
+Call `org-table-hline-and-move' or `org-insert-heading'." '(org-mode))
+(autoload 'org-edit-special "org-edit-special" "\
+Call a special editor for the element at point.
+When at a table, call the formula editor with `org-table-edit-formulas'.
+When at table.el table, edit it in dedicated buffer.
+When in a source code block, call `org-edit-src-code'; with prefix
+  argument, switch to session buffer.
+When in an example block, call `org-edit-src-code'.
+When in an inline code block, call `org-edit-inline-src-code'.
+When in a fixed-width region, call `org-edit-fixed-width-region'.
+When in an export block, call `org-edit-export-block'.
+When in a comment block, call `org-edit-comment-block'.
+When in a LaTeX environment, call `org-edit-latex-environment'.
+When at an INCLUDE, SETUPFILE or BIBLIOGRAPHY keyword, visit the included file.
+When at a footnote reference, call `org-edit-footnote-reference'.
+When at a planning line call, `org-deadline' and/or `org-schedule'.
+When at an active timestamp, call `org-timestamp'.
+When at an inactive timestamp, call `org-timestamp-inactive'.
+On a link, call `ffap' to visit the link at point.
+Otherwise, return a user error.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-ctrl-c-ctrl-c "org-edit-special" "\
+Set tags in headline, or update according to changed information at point.
+
+This command does many different things, depending on context:
+
+- If column view is active, in agenda or org buffers, quit it.
+
+- If there are highlights, remove them.
+
+- If a function in `org-ctrl-c-ctrl-c-hook' recognizes this location,
+  this is what we do.
+
+- If the cursor is on a statistics cookie, update it.
+
+- If the cursor is in a headline, in an agenda or an org buffer,
+  prompt for tags and insert them into the current line, aligned
+  to `org-tags-column'.  When called with prefix arg, realign all
+  tags in the current buffer.
+
+- If the cursor is in one of the special #+KEYWORD lines, this
+  triggers scanning the buffer for these lines and updating the
+  information.
+
+- If the cursor is inside a table, realign the table.  This command
+  works even if the automatic table editor has been turned off.
+
+- If the cursor is on a #+TBLFM line, re-apply the formulas to
+  the entire table.
+
+- If the cursor is at a footnote reference or definition, jump to
+  the corresponding definition or references, respectively.
+
+- If the cursor is a the beginning of a dynamic block, update it.
+
+- If the current buffer is a capture buffer, close note and file it.
+
+- If the cursor is on a <<<target>>>, update radio targets and
+  corresponding links in this buffer.
+
+- If the cursor is on a numbered item in a plain list, renumber the
+  ordered list.
+
+- If the cursor is on a checkbox, toggle it.
+
+- If the cursor is on a code block, evaluate it.  The variable
+  `org-confirm-babel-evaluate' can be used to control prompting
+  before code block evaluation, by default every code block
+  evaluation requires confirmation.  Code block evaluation can be
+  inhibited by setting `org-babel-no-eval-on-ctrl-c-ctrl-c'.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-kill-note-or-show-branches "org-edit-special" "\
+Abort storing current note, or show just branches." t)
+(autoload 'org-ctrl-c-tab "org-edit-special" "\
+Toggle columns width in a table, or show children.
+Call `org-table-toggle-column-width' if point is in a table.
+Otherwise provide a compact view of the children.  ARG is the
+level to hide.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-ctrl-c-star "org-edit-special" "\
+Compute table, or change heading status of lines.
+Calls `org-table-recalculate' or `org-toggle-heading',
+depending on context." '(org-mode))
+(autoload 'org-ctrl-c-minus "org-edit-special" "\
+Insert separator line in table or modify bullet status of line.
+Also turns a plain line or a region of lines into list items.
+Calls `org-table-insert-hline', `org-toggle-item', or
+`org-cycle-list-bullet', depending on context." '(org-mode))
+(autoload 'org-meta-return "org-edit-special" "\
+Insert a new heading or wrap a region in a table.
+Calls `org-insert-heading', `org-insert-item' or
+`org-table-wrap-region', depending on context.  When called with
+an argument, unconditionally call `org-insert-heading'.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-edit-special" '("org-"))
 
 
 ;;; Generated autoloads from org-edit-structure.el
 
+(autoload 'org-insert-heading-respect-content "org-edit-structure" "\
+Insert heading with `org-insert-heading-respect-content' set to t.
+
+(fn &optional INVISIBLE-OK)" '(org-mode))
+(autoload 'org-insert-todo-heading-respect-content "org-edit-structure" "\
+Call `org-insert-todo-heading', inserting after current subtree.
+ARG is passed to `org-insert-todo-heading'.
+This command temporarily sets `org-insert-heading-respect-content' to t.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-insert-todo-heading "org-edit-structure" "\
+Insert a new heading with the same level and TODO state as current heading.
+
+If the heading has no TODO state, or if the state is DONE, use
+the first state (TODO by default).  Also with `\\[universal-argument]'
+prefix, force first state.  With a `\\[universal-argument]
+\\[universal-argument]' prefix, force inserting at the end of the
+parent subtree.
+
+When called at a plain list item, insert a new item with an
+unchecked check box.
+
+(fn ARG &optional FORCE-HEADING)" '(org-mode))
+(autoload 'org-promote-subtree "org-edit-structure" "\
+Promote the entire subtree.
+See also `org-promote'." '(org-mode))
+(autoload 'org-demote-subtree "org-edit-structure" "\
+Demote the entire subtree.
+See `org-demote' and `org-promote'." '(org-mode))
+(autoload 'org-cut-subtree "org-edit-structure" "\
+Cut the current subtree into the clipboard.
+With prefix arg N, cut this many sequential subtrees.
+This is a short-hand for marking the subtree and then cutting it.
+
+(fn &optional N)" '(org-mode))
+(autoload 'org-clone-subtree-with-time-shift "org-edit-structure" "\
+Clone the task (subtree) at point N times.
+The clones will be inserted as siblings.
+
+In interactive use, the user will be prompted for the number of
+clones to be produced.  If the entry has a timestamp, the user
+will also be prompted for a time shift, which may be a repeater
+as used in time stamps, for example `+3d'.  To disable this,
+you can call the function with a universal prefix argument.
+
+When a valid repeater is given and the entry contains any time
+stamps, the clones will become a sequence in time, with time
+stamps in the subtree shifted for each clone produced.  If SHIFT
+is nil or the empty string, time stamps will be left alone.  The
+ID property of the original subtree is removed.
+
+In each clone, all the CLOCK entries will be removed.  This
+prevents Org from considering that the clocked times overlap.
+
+If the original subtree did contain time stamps with a repeater,
+the following will happen:
+- the repeater will be removed in each clone
+- an additional clone will be produced, with the current, unshifted
+  date(s) in the entry.
+- the original entry will be placed *after* all the clones, with
+  repeater intact.
+- the start days in the repeater in the original entry will be shifted
+  to past the last clone.
+In this way you can spell out a number of instances of a repeating task,
+and still retain the repeater to cover future instances of the task.
+
+As described above, N+1 clones are produced when the original
+subtree has a repeater.  Setting N to 0, then, can be used to
+remove the repeater from a subtree and create a shifted clone
+with the original repeater.
+
+(fn N &optional SHIFT)" '(org-mode))
+(autoload 'org-sort "org-edit-structure" "\
+Call `org-sort-entries', `org-table-sort-lines' or `org-sort-list'.
+Optional argument WITH-CASE means sort case-sensitively.
+
+(fn &optional WITH-CASE)" '(org-mode))
 (register-definition-prefixes "org-edit-structure" '("org-"))
 
 
@@ -1950,6 +2495,28 @@ Show the raw feed buffer of FEED.
 
 ;;; Generated autoloads from org-fill.el
 
+(autoload 'org-fill-paragraph "org-fill" "\
+Fill element at point, when applicable.
+
+This function only applies to comment blocks, comments, example
+blocks and paragraphs.  Also, as a special case, re-align table
+when point is at one.
+
+For convenience, when point is at a plain list, an item or
+a footnote definition, try to fill the first paragraph within.
+
+If JUSTIFY is non-nil (interactively, with prefix argument),
+justify as well.  If `sentence-end-double-space' is non-nil, then
+period followed by one space does not end a sentence, so don't
+break a line there.  The variable `fill-column' controls the
+width for filling.
+
+The REGION argument is non-nil if called interactively; in that
+case, if Transient Mark mode is enabled and the mark is active,
+fill each of the elements in the active region, instead of just
+filling the current element.
+
+(fn &optional JUSTIFY REGION)" '(org-mode))
 (register-definition-prefixes "org-fill" '("org-"))
 
 
@@ -1960,6 +2527,35 @@ Show the raw feed buffer of FEED.
 
 ;;; Generated autoloads from org-fold.el
 
+(autoload 'org-fold-show-all "org-fold" "\
+Show all contents in the visible part of the buffer.
+By default, the function expands headings, blocks and drawers.
+When optional argument TYPES is a list of symbols among `blocks',
+`drawers' and `headings', to only expand one specific type.
+
+(fn &optional TYPES)" '(org-mode))
+(autoload 'org-fold-show-children "org-fold" "\
+Show all direct subheadings of this heading.
+Prefix arg LEVEL is how many levels below the current level should be
+shown.  If direct subheadings are deeper than LEVEL, they are still
+displayed.
+
+(fn &optional LEVEL)" '(org-mode))
+(autoload 'org-fold-show-subtree "org-fold" "\
+Show everything after this heading at deeper levels." '(org-mode))
+(autoload 'org-fold-reveal "org-fold" "\
+Show current entry, hierarchy above it, and the following headline.
+
+This can be used to show a consistent set of context around
+locations exposed with `org-fold-show-context'.
+
+With optional argument SIBLINGS, on each level of the hierarchy all
+siblings are shown.  This repairs the tree structure to what it would
+look like when opened with hierarchical calls to `org-cycle'.
+
+With a \\[universal-argument] \\[universal-argument] prefix, go to the parent and show the entire tree.
+
+(fn &optional SIBLINGS)" '(org-mode))
 (register-definition-prefixes "org-fold" '("org-"))
 
 
@@ -1970,6 +2566,10 @@ Show the raw feed buffer of FEED.
 
 ;;; Generated autoloads from org-font-lock.el
 
+(autoload 'org-toggle-timestamp-overlays "org-font-lock" "\
+Toggle the use of custom time stamp formats." '(org-mode))
+(autoload 'org-toggle-pretty-entities "org-font-lock" "\
+Toggle the composition display of entities as UTF8 characters." '(org-mode))
 (register-definition-prefixes "org-font-lock" '("org-"))
 
 
@@ -2177,6 +2777,22 @@ disabled.
 
 ;;; Generated autoloads from org-indirect-buffer.el
 
+(autoload 'org-tree-to-indirect-buffer "org-indirect-buffer" "\
+Create indirect buffer and narrow it to current subtree.
+
+With a numerical prefix ARG, go up to this level and then take that tree.
+If ARG is negative, go up that many levels.
+
+If `org-indirect-buffer-display' is not `new-frame', the command removes the
+indirect buffer previously made with this command, to avoid proliferation of
+indirect buffers.  However, when you call the command with a `\\[universal-argument]' prefix, or
+when `org-indirect-buffer-display' is `new-frame', the last buffer is kept
+so that you can work with several indirect buffers at the same time.  If
+`org-indirect-buffer-display' is `dedicated-frame', the `\\[universal-argument]' prefix also
+requests that a new frame be made for the new buffer, so that the dedicated
+frame is not changed.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-indirect-buffer" '("org-"))
 
 
@@ -2502,6 +3118,27 @@ The mode's hook is called both when the mode is enabled and when it is
 disabled.
 
 (fn &optional ARG)" t)
+(autoload 'org-toggle-radio-button "org-list" "\
+Toggle off all checkboxes and toggle on the one at point.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-toggle-checkbox "org-list" "\
+Toggle the checkbox in the current line.
+
+With prefix argument TOGGLE-PRESENCE, add or remove checkboxes.
+With a double prefix argument, set the checkbox to \"[-]\".
+
+When there is an active region, toggle status or presence of the
+first checkbox there, and make every item inside have the same
+status or presence, respectively.
+
+If point is on a headline, apply this to all checkbox items in
+the text below the heading, taking as reference the first item in
+subtree, ignoring planning line and any drawer following it.
+
+(fn &optional TOGGLE-PRESENCE)" '(org-mode))
+(autoload 'org-list-make-subtree "org-list" "\
+Convert the plain list at point into a subtree." '(org-mode))
 (register-definition-prefixes "org-list" '("org-"))
 
 
@@ -2535,6 +3172,9 @@ With prefix arg UNCOMPILED, load the uncompiled versions.
 
 ;;; Generated autoloads from org-log-note.el
 
+(autoload 'org-add-note "org-log-note" "\
+Add a note to the current entry.
+This is done in the same way as adding a state change note." '(org-mode))
 (register-definition-prefixes "org-log-note" '("org-"))
 
 
@@ -2571,11 +3211,37 @@ call CMD.
 
 ;;; Generated autoloads from org-mark.el
 
-(register-definition-prefixes "org-mark" '("org-mark-"))
+(autoload 'org-mark-element "org-mark" "\
+Put point at beginning of this element, mark at end.
+
+Interactively, if this command is repeated or (in Transient Mark
+mode) if the mark is active, it marks the next element after the
+ones already marked." t)
+(autoload 'org-mark-subtree "org-mark" "\
+Mark the current subtree.
+This puts point at the start of the current subtree, and mark at
+the end.  If a numeric prefix UP is given, move up into the
+hierarchy of headlines by UP levels before marking the subtree.
+
+(fn &optional UP)" '(org-mode))
 
 
 ;;; Generated autoloads from org-mark-ring.el
 
+(autoload 'org-mark-ring-push "org-mark-ring" "\
+Put the current position into the mark ring and rotate it.
+Also push position into the Emacs mark ring.  If optional
+argument POS and BUFFER are not nil, mark this location instead.
+
+(fn &optional POS BUFFER)" t)
+(autoload 'org-mark-ring-goto "org-mark-ring" "\
+Jump to the previous position in the mark ring.
+With prefix arg N, jump back that many stored positions.  When
+called several times in succession, walk through the entire ring.
+Org mode commands jumping to a different position in the current file,
+or to another Org file, automatically push the old position onto the ring.
+
+(fn &optional N)" t)
 (register-definition-prefixes "org-mark-ring" '("org-mark-ring"))
 
 
@@ -2620,6 +3286,11 @@ Read documentation for Org in the info system.
 With optional NODE, go directly to that node.
 
 (fn &optional NODE)" t)
+(autoload 'org-info-find-node "org-misc" "\
+Find Info documentation NODENAME or Org documentation according context.
+Started from `gnus-info-find-node'.
+
+(fn &optional NODENAME)" t)
 (autoload 'org-evaluate-time-range "org-misc" "\
 Evaluate a time range by computing the difference between start and end.
 Normally the result is just printed in the echo area, but with prefix arg
@@ -2639,7 +3310,18 @@ A prefix ARG can be used to force the current date.
 (autoload 'org-date-from-calendar "org-misc" "\
 Insert time stamp corresponding to cursor date in *Calendar* buffer.
 If there is already a time stamp at the cursor position, update it." '(org-mode))
-(register-definition-prefixes "org-misc" '("org-info-find-node"))
+(autoload 'org-increase-number-at-point "org-misc" "\
+Increment the number at point.
+With an optional prefix numeric argument INC, increment using
+this numeric value.
+
+(fn &optional INC)" '(org-mode))
+(autoload 'org-decrease-number-at-point "org-misc" "\
+Decrement the number at point.
+With an optional prefix numeric argument INC, decrement using
+this numeric value.
+
+(fn &optional INC)" '(org-mode))
 
 
 ;;; Generated autoloads from org-mobile.el
@@ -2692,12 +3374,153 @@ The following commands are available:
 
 ;;; Generated autoloads from org-move.el
 
+(autoload 'org-beginning-of-line "org-move" "\
+Go to the beginning of the current visible line.
+
+If this is a headline, and `org-special-ctrl-a/e' is not nil or
+symbol `reversed', on the first attempt move to where the
+headline text starts, and only move to beginning of line when the
+cursor is already before the start of the text of the headline.
+
+If `org-special-ctrl-a/e' is symbol `reversed' then go to the
+start of the text on the second attempt.
+
+With argument N not nil or 1, move forward N - 1 lines first.
+
+(fn &optional N)" '(org-mode))
+(autoload 'org-end-of-line "org-move" "\
+Go to the end of the line, but before ellipsis, if any.
+
+If this is a headline, and `org-special-ctrl-a/e' is not nil or
+symbol `reversed', ignore tags on the first attempt, and only
+move to after the tags when the cursor is already beyond the end
+of the headline.
+
+If `org-special-ctrl-a/e' is symbol `reversed' then ignore tags
+on the second attempt.
+
+With argument N not nil or 1, move forward N - 1 lines first.
+
+(fn &optional N)" '(org-mode))
+(autoload 'org-backward-sentence "org-move" "\
+Go to beginning of sentence, or beginning of table field.
+This will call `backward-sentence' or `org-table-beginning-of-field',
+depending on context.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-forward-sentence "org-move" "\
+Go to end of sentence, or end of table field.
+This will call `forward-sentence' or `org-table-end-of-field',
+depending on context.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-forward-heading-same-level "org-move" "\
+Move forward to the ARG'th subheading at same level as this one.
+Stop at the first and last subheadings of a superior heading.
+Normally this only looks at visible headings, but when INVISIBLE-OK is
+non-nil it will also look at invisible ones.
+
+(fn ARG &optional INVISIBLE-OK)" '(org-mode))
+(autoload 'org-backward-heading-same-level "org-move" "\
+Move backward to the ARG'th subheading at same level as this one.
+Stop at the first and last subheadings of a superior heading.
+
+(fn ARG &optional INVISIBLE-OK)" '(org-mode))
+(autoload 'org-next-visible-heading "org-move" "\
+Move to the next visible heading line.
+With ARG, repeats or can move backward if negative.
+
+(fn ARG)" '(org-mode))
+(autoload 'org-previous-visible-heading "org-move" "\
+Move to the previous visible heading.
+With ARG, repeats or can move forward if negative.
+
+(fn ARG)" '(org-mode))
+(autoload 'org-forward-paragraph "org-move" "\
+Move forward by a paragraph, or equivalent, unit.
+
+With argument ARG, do it ARG times;
+a negative argument ARG = -N means move backward N paragraphs.
+
+The function moves point between two structural
+elements (paragraphs, tables, lists, etc.).
+
+It also provides the following special moves for convenience:
+
+  - on a table or a property drawer, move to its beginning;
+  - on comment, example, export, source and verse blocks, stop
+    at blank lines;
+  - skip consecutive clocks, diary S-exps, and keywords.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-backward-paragraph "org-move" "\
+Move backward by a paragraph, or equivalent, unit.
+
+With argument ARG, do it ARG times;
+a negative argument ARG = -N means move forward N paragraphs.
+
+The function moves point between two structural
+elements (paragraphs, tables, lists, etc.).
+
+It also provides the following special moves for convenience:
+
+  - on a table or a property drawer, move to its beginning;
+  - on comment, example, export, source and verse blocks, stop
+    at blank lines;
+  - skip consecutive clocks, diary S-exps, and keywords.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-forward-element "org-move" "\
+Move forward by one element.
+Move to the next element at the same level, when possible." '(org-mode))
+(autoload 'org-backward-element "org-move" "\
+Move backward by one element.
+Move to the previous element at the same level, when possible." '(org-mode))
+(autoload 'org-up-element "org-move" "\
+Move to upper element." '(org-mode))
+(autoload 'org-down-element "org-move" "\
+Move to inner element." '(org-mode))
+(autoload 'org-next-block "org-move" "\
+Jump to the next block.
+
+With a prefix argument ARG, jump forward ARG many blocks.
+
+When BACKWARD is non-nil, jump to the previous block.
+
+When BLOCK-REGEXP is non-nil, use this regexp to find blocks.
+Match data is set according to this regexp when the function
+returns.
+
+Return point at beginning of the opening line of found block.
+Throw an error if no block is found.
+
+(fn ARG &optional BACKWARD BLOCK-REGEXP)" '(org-mode))
+(autoload 'org-previous-block "org-move" "\
+Jump to the previous block.
+With a prefix argument ARG, jump backward ARG many source blocks.
+When BLOCK-REGEXP is non-nil, use this regexp to find blocks.
+
+(fn ARG &optional BLOCK-REGEXP)" '(org-mode))
 (register-definition-prefixes "org-move" '("org-"))
 
 
 ;;; Generated autoloads from org-narrow.el
 
-(register-definition-prefixes "org-narrow" '("org-"))
+(autoload 'org-narrow-to-subtree "org-narrow" "\
+Narrow buffer to the current subtree.
+Use the command `\\[widen]' to see the whole buffer again.
+With optional argument ELEMENT narrow to subtree around ELEMENT.
+
+(fn &optional ELEMENT)" t)
+(autoload 'org-toggle-narrow-to-subtree "org-narrow" "\
+Narrow to the subtree at point or widen a narrowed buffer.
+Use the command `\\[widen]' to see the whole buffer again." t)
+(autoload 'org-narrow-to-block "org-narrow" "\
+Narrow buffer to the current block.
+Use the command `\\[widen]' to see the whole buffer again." t)
+(autoload 'org-narrow-to-element "org-narrow" "\
+Narrow buffer to current element.
+Use the command `\\[widen]' to see the whole buffer again." '(org-mode))
 
 
 ;;; Generated autoloads from org-num.el
@@ -2773,7 +3596,7 @@ disabled.
  (autoload 'org-latex-preview--format-color "org-latex-preview")
  (autoload 'org-latex-preview--attr-color "org-latex-preview")
  (autoload 'org-latex-preview-compiler-command-map "org-latex-preview")
-(register-definition-prefixes "org-obsolete10.0" '("org-"))
+(register-definition-prefixes "org-obsolete10.0" '("org-" "outline-"))
 
 
 ;;; Generated autoloads from org-obsolete9.0.el
@@ -2927,6 +3750,30 @@ If the file does not exist, throw an error.
 
 ;;; Generated autoloads from org-planning.el
 
+(autoload 'org-deadline "org-planning" "\
+Insert a \"DEADLINE:\" string with a timestamp to make a deadline.
+
+When called interactively, this command pops up the Emacs calendar to let
+the user select a date.
+
+With one universal prefix argument, remove any deadline from the item.
+With two universal prefix arguments, prompt for a warning delay.
+With argument TIME, set the deadline at the corresponding date.  TIME
+can either be an Org date like \"2011-07-24\" or a delta like \"+2d\".
+
+(fn ARG &optional TIME)" '(org-mode))
+(autoload 'org-schedule "org-planning" "\
+Insert a \"SCHEDULED:\" string with a timestamp to schedule an item.
+
+When called interactively, this command pops up the Emacs calendar to let
+the user select a date.
+
+With one universal prefix argument, remove any scheduling date from the item.
+With two universal prefix arguments, prompt for a delay cookie.
+With argument TIME, scheduled at the corresponding date.  TIME can
+either be an Org date like \"2011-07-24\" or a delta like \"+2d\".
+
+(fn ARG &optional TIME)" '(org-mode))
 (register-definition-prefixes "org-planning" '("org-"))
 
 
@@ -2943,11 +3790,69 @@ line directly before or after the table.
 
 ;;; Generated autoloads from org-priority.el
 
+(autoload 'org-priority "org-priority" "\
+Change the priority of an item.
+
+When called interactively with a `\\[universal-argument]' prefix,
+show the priority in the minibuffer instead of changing it.
+
+When called programmatically, ACTION can be `set', `up', `down', `remove', an
+uppercase alphabetic character A through Z, or an integer 0 through 64,
+inclusive.  If a lower-case character is passed as ACTION or entered via
+interactive prompt, it will automatically be converted to uppercase.
+
+(fn &optional ACTION)" '(org-mode))
 (register-definition-prefixes "org-priority" '("org-"))
 
 
 ;;; Generated autoloads from org-property.el
 
+(autoload 'org-inc-effort "org-property" "\
+Increment the value of the effort property in the current entry." '(org-mode))
+(autoload 'org-set-effort "org-property" "\
+Set the effort property of the current entry.
+If INCREMENT is non-nil, set the property to the next allowed
+value.  Otherwise, if optional argument VALUE is provided, use
+it.  Eventually, prompt for the new value if none of the previous
+variables is set.
+
+(fn &optional INCREMENT VALUE)" '(org-mode))
+(autoload 'org-entry-put "org-property" "\
+Set PROPERTY to VALUE for entry at EPOM.
+
+EPOM is an element, marker, or buffer position.
+
+If the value is nil, it is converted to the empty string.  If it
+is not a string, an error is raised.  Also raise an error on
+invalid property names.
+
+PROPERTY can be any regular property (see
+`org-special-properties').  It can also be \"TODO\",
+\"PRIORITY\", \"SCHEDULED\" and \"DEADLINE\".
+
+For the last two properties, VALUE may have any of the special
+values \"earlier\" and \"later\".  The function then increases or
+decreases scheduled or deadline date by one day.
+
+(fn EPOM PROPERTY VALUE)")
+(autoload 'org-set-property-and-value "org-property" "\
+Allow setting [PROPERTY]: [value] direction from prompt.
+When use-default, don't even ask, just use the last
+\"[PROPERTY]: [value]\" string from the history.
+
+(fn USE-LAST)" '(org-mode))
+(autoload 'org-set-property "org-property" "\
+In the current entry, set PROPERTY to VALUE.
+
+When called interactively, this will prompt for a property name, offering
+completion on existing and default properties.  And then it will prompt
+for a value, offering completion either on allowed values (via an inherited
+xxx_ALL property) or on existing values in other instances of this property
+in the current file.
+
+Throw an error when trying to set a property with an invalid name.
+
+(fn PROPERTY VALUE)" '(org-mode))
 (register-definition-prefixes "org-property" '("org-"))
 
 
@@ -3026,6 +3931,36 @@ prefix argument (\\`C-u C-u C-u C-c C-w').
 
 ;;; Generated autoloads from org-sparse-tree.el
 
+(autoload 'org-match-sparse-tree "org-sparse-tree" "\
+Create a sparse tree according to tags string MATCH.
+
+MATCH is a string with match syntax.  It can contain a selection
+of tags (\"+work+urgent-boss\"), properties (\"LEVEL>3\"), and
+TODO keywords (\"TODO=\\\"WAITING\\\"\") or a combination of
+those.  See the manual for details.
+
+If optional argument TODO-ONLY is non-nil, only select lines that are
+also TODO tasks.  START-LEVEL can be a string with asterisks, reducing
+the scope to headlines matching this string.
+
+(fn &optional TODO-ONLY MATCH START-LEVEL)" '(org-mode))
+(autoload 'org-sparse-tree "org-sparse-tree" "\
+Create a sparse tree, prompt for the details.
+This command can create sparse trees.  You first need to select the type
+of match used to create the tree:
+
+t      Show all TODO entries.
+T      Show entries with a specific TODO keyword.
+m      Show entries selected by a tags/property match.
+p      Enter a property name and its value (both with completion on existing
+       names/values) and show entries with that property.
+r      Show entries matching a regular expression (`/' can be used as well).
+b      Show deadlines and scheduled items before a date.
+a      Show deadlines and scheduled items after a date.
+d      Show deadlines due within `org-deadline-warning-days'.
+D      Show deadlines and scheduled items between a date range.
+
+(fn &optional ARG TYPE)" '(org-mode))
 (register-definition-prefixes "org-sparse-tree" '("org-"))
 
 
@@ -3739,6 +4674,26 @@ which will prompt for the width.
 
 ;;; Generated autoloads from org-tags.el
 
+(autoload 'org-toggle-tags-groups "org-tags" "\
+Toggle support for group tags.
+Support for group tags is controlled by the option
+`org-group-tags', which is non-nil by default." t)
+(autoload 'org-set-tags-command "org-tags" "\
+Set the tags for the current visible entry.
+
+When called with `\\[universal-argument]' prefix argument ARG, realign all tags
+in the current buffer.
+
+When called with `\\[universal-argument] \\[universal-argument]' prefix argument, unconditionally do not
+offer the fast tag selection interface.
+
+If a region is active, set tags in the region according to the
+setting of `org-loop-over-headlines-in-active-region'.
+
+This function is for interactive use only;
+in Lisp code use `org-set-tags' instead.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-tags" '("org-"))
 
 
@@ -3825,11 +4780,100 @@ using three \\[universal-argument] prefix arguments.
 
 ;;; Generated autoloads from org-timestamp.el
 
+(autoload 'org-timestamp "org-timestamp" "\
+Prompt for a date/time and insert a time stamp.
+
+If the user specifies a time like HH:MM or if this command is
+called with at least one prefix argument, the time stamp contains
+the date and the time.  Otherwise, only the date is included.
+
+All parts of a date not specified by the user are filled in from
+the timestamp at point, if any, or the current date/time
+otherwise.
+
+If there is already a timestamp at the cursor, it is replaced.
+
+With two universal prefix arguments, insert an active timestamp
+with the current time without prompting the user.
+
+When called from Lisp, the timestamp is inactive if INACTIVE is
+non-nil.
+
+(fn ARG &optional INACTIVE)" '(org-mode))
+(autoload 'org-timestamp-inactive "org-timestamp" "\
+Insert an inactive time stamp.
+
+An inactive time stamp is enclosed in square brackets instead of
+angle brackets.  It is inactive in the sense that it does not
+trigger agenda entries.  So these are more for recording a
+certain time/date.
+
+If the user specifies a time like HH:MM or if this command is called with
+at least one prefix argument, the time stamp contains the date and the time.
+Otherwise, only the date is included.
+
+When called with two universal prefix arguments, insert an inactive time stamp
+with the current time without prompting the user.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-timestamp" '("org-"))
+
+
+;;; Generated autoloads from org-timestamp-common.el
+
+(register-definition-prefixes "org-timestamp-common" '("org-time"))
 
 
 ;;; Generated autoloads from org-todo.el
 
+(autoload 'org-todo "org-todo" "\
+Change the TODO state of an item.
+
+The state of an item is given by a keyword at the start of the heading,
+like
+     *** TODO Write paper
+     *** DONE Call mom
+
+The different keywords are specified in the variable `org-todo-keywords'.
+By default the available states are \"TODO\" and \"DONE\".  So, for this
+example: when the item starts with TODO, it is changed to DONE.
+When it starts with DONE, the DONE is removed.  And when neither TODO nor
+DONE are present, add TODO at the beginning of the heading.
+You can set up single-character keys to fast-select the new state.  See the
+`org-todo-keywords' and `org-use-fast-todo-selection' for details.
+
+With `\\[universal-argument]' prefix ARG, force logging the state change and take a
+logging note.
+With a `\\[universal-argument] \\[universal-argument]' prefix, switch to the next set of TODO keywords (nextset).
+Another way to achieve this is `S-C-<right>'.
+With a `\\[universal-argument] \\[universal-argument] \\[universal-argument]' prefix, circumvent any state blocking.
+With numeric prefix arg, switch to the Nth state.
+
+With a numeric prefix arg of 0, inhibit note taking for the change.
+With a numeric prefix arg of -1, cancel repeater to allow marking as DONE.
+
+When called through Elisp, arg is also interpreted in the following way:
+`none'        -> empty state
+\"\"            -> switch to empty state
+`done'        -> switch to DONE
+`nextset'     -> switch to the next set of keywords
+`previousset' -> switch to the previous set of keywords
+\"WAITING\"     -> switch to the specified keyword, but only if it
+                 really is a member of `org-todo-keywords'.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-toggle-ordered-property "org-todo" "\
+Toggle the ORDERED property of the current entry.
+For better visibility, you can track the value of this property with a tag.
+See variable `org-track-ordered-property-with-tag'." '(org-mode))
+(autoload 'org-update-statistics-cookies "org-todo" "\
+Update the statistics cookie, either from TODO or from checkboxes.
+This should be called with the cursor in a line with a statistics
+cookie.  When called with a \\[universal-argument] prefix, update all
+statistics cookies in the accessible portion of the buffer, i.e.,
+respect narrowing.
+
+(fn ALL)" '(org-mode))
 (register-definition-prefixes "org-todo" '("org-"))
 
 

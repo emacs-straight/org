@@ -39,19 +39,14 @@
 (require 'org-src)
 (require 'org-mode-common)
 (require 'org-flyspell)
+(require 'oc)
+(require 'org-mode-common)
 
 (defvar org-ellipsis)
 (defvar org-table-may-need-update)
 
-(defvar org-todo-regexp)
-(defvar org-not-done-keywords)
-(defvar org-done-keywords)
 (defvar org-group-tags)
-(defvar org-tag-groups-alist)
 
-(defvar org-closed-string)
-(defvar org-scheduled-string)
-(defvar org-deadline-string)
 (defvar org-heading-keyword-regexp-format)
 
 (declare-function outline-next-heading "outline")
@@ -775,6 +770,7 @@ See also the `org-block' face."
 				   'font-lock-multiline t))))))
 
 (defalias 'org-toggle-time-stamp-overlays #'org-toggle-timestamp-overlays)
+;;;###autoload
 (defun org-toggle-timestamp-overlays ()
   "Toggle the use of custom time stamp formats."
   (interactive nil org-mode)
@@ -1145,6 +1141,7 @@ needs to be inserted at a specific position in the font-lock sequence.")
 		#'org-fontify-extend-region)
     nil))
 
+;;;###autoload
 (defun org-toggle-pretty-entities ()
   "Toggle the composition display of entities as UTF8 characters."
   (interactive nil org-mode)
