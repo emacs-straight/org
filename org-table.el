@@ -938,10 +938,10 @@ applies a recipe that works for simple tables."
 	  ;; insert a hline before first
 	  (goto-char beg)
 	  (org-table-insert-hline 'above)
-	  (forward-line -2)
 	  ;; insert a hline after each line
-	  (while (progn (forward-line 2) (< (point) end))
-	    (org-table-insert-hline))
+          (while (< (point) end)
+            (org-table-insert-hline)
+            (forward-line 2))
 	  (goto-char beg)
 	  (setq end (move-marker end (org-table-end)))
 	  ;; replace "+" at beginning and ending of hlines
@@ -1633,7 +1633,8 @@ With prefix ARG, insert below the current line."
 With prefix ABOVE, insert above the current line."
   (interactive "P" org-mode)
   (unless (org-at-table-p) (user-error "Not at a table"))
-  (when (eobp) (save-excursion (insert "\n")))
+  (unless above
+    (save-excursion (end-of-line) (when (eobp) (insert "\n"))))
   (unless (string-match-p "|[ \t]*$" (org-current-line-string))
     (org-table-align))
   (org-table-with-shrunk-columns
