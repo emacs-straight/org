@@ -2737,7 +2737,11 @@ non-nil.
 
 ;;; Generated autoloads from org-imenu.el
 
-(register-definition-prefixes "org-imenu" '("org-"))
+(autoload 'org-imenu-get-tree "org-imenu" "\
+Produce the index for Imenu.")
+(autoload 'org-imenu-reveal "org-imenu" "\
+When in Org mode, reveal point after imenu jump.")
+(register-definition-prefixes "org-imenu" '("org-imenu-"))
 
 
 ;;; Generated autoloads from org-indent.el
@@ -3243,11 +3247,6 @@ or to another Org file, automatically push the old position onto the ring.
 
 (fn &optional N)" t)
 (register-definition-prefixes "org-mark-ring" '("org-mark-ring"))
-
-
-;;; Generated autoloads from org-menu.el
-
-(register-definition-prefixes "org-menu" '("org-"))
 
 
 ;;; Generated autoloads from org-misc.el
