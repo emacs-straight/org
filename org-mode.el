@@ -19,7 +19,7 @@
 
 ;;; Commentary:
 
-;; This library contains Org major mode decalration.
+;; This library contains Org major mode declaration.
 
 ;;; Code:
 
@@ -29,26 +29,16 @@
 (require 'org-load)
 
 (require 'outline)
+(require 'thingatpt)
+(require 'pcomplete)
 (require 'org-element)
 (require 'org-mode-common)
-(require 'ol)
-(require 'org-tags)
-(require 'org-property)
-(require 'org-table)
-(require 'org-priority)
-(require 'org-font-lock)
+(require 'org-tags-common)
 (require 'org-macro)
-(require 'org-fill)
-(require 'org-comment)
-(require 'org-pcomplete)
-(require 'org-dnd)
-(require 'thingatpt)
-
-(declare-function org-num-mode "org-num")
-(declare-function org-indent-mode "org-indent")
-(declare-function org-beamer-mode "ox-beamer")
-(declare-function org-latex-preview "org-latex-preview")
-(declare-function org-agenda-files "org-agenda-files" (&optional unrestricted archives))
+(require 'org-property)
+(require 'org-table-align)
+(require 'org-faces)
+(require 'org-font-lock)
 
 (defvar org-enforce-todo-dependencies)
 (defvar org-enforce-todo-checkbox-dependencies)
@@ -70,19 +60,6 @@ line enforcing Org mode will be inserted into the buffer, if this option
 has been set."
   :group 'org-startup
   :type 'boolean)
-
-(defcustom org-ellipsis nil
-  "The ellipsis to use in the Org mode outline.
-
-When nil, just use the standard three dots.  When a non-empty string,
-use that string instead.
-
-The change affects only Org mode (which will then use its own display table).
-Changing this requires executing `\\[org-mode]' in a buffer to become
-effective.  It cannot be set as a local variable."
-  :group 'org-startup
-  :type '(choice (const :tag "Default" nil)
-		 (string :tag "String" :value "...#")))
 
 (defcustom org-support-shift-select nil
   "Non-nil means make shift-cursor commands select text when possible.
@@ -145,6 +122,12 @@ timestamps as well."
   "Options concerning the general structure of Org files."
   :tag "Org Structure"
   :group 'org)
+
+(defcustom org-table-header-line-p nil
+  "Activate `org-table-header-line-mode' by default?"
+  :type 'boolean
+  :package-version '(Org . "9.4")
+  :group 'org-table)
 
 (defcustom org-startup-folded 'showeverything
   "Initial folding state of headings when entering Org mode.
@@ -301,20 +284,6 @@ the following lines anywhere in the buffer:
   "The display table for Org mode, in case `org-ellipsis' is non-nil.")
 
 ;;; Variables for pre-computed regular expressions, all buffer local
-
-(defconst org-heading-keyword-regexp-format
-  "^\\(\\*+\\)\\(?: +%s\\)\\(?: +\\(.*?\\)\\)?[ \t]*$"
-  "`format' string for a regexp matching a headline with some keyword.
-This regexp will match the headline of any node which has the
-exact keyword that is put into the format.  The keyword isn't in
-any group by default, but the stars and the body are.")
-
-(defconst org-heading-keyword-maybe-regexp-format
-  "^\\(\\*+\\)\\(?: +%s\\)?\\(?: +\\(.*?\\)\\)?[ \t]*$"
-  "`format' string for a regexp matching a headline, possibly with some keyword.
-This regexp can match any headline with the specified keyword, or
-without a keyword.  The keyword isn't in any group by default,
-but the stars and the body are.")
 
 (defconst org-startup-options
   '(("fold" org-startup-folded fold)
@@ -699,6 +668,59 @@ Respect keys that are already there."
       (org-backward-sentence)
     (org-forward-sentence)))
 
+(defun org-setup-comments-handling ()
+  "Setup comments in Org mode."
+  (setq-local comment-use-syntax nil)
+  (setq-local comment-start "# ")
+  (setq-local comment-start-skip "^\\s-*#\\(?: \\|$\\)")
+  (setq-local comment-insert-comment-function #'org-insert-comment)
+  (setq-local comment-region-function #'org-comment-or-uncomment-region)
+  (setq-local uncomment-region-function #'org-comment-or-uncomment-region))
+
+(defun org-setup-filling ()
+  "Setup filling in Org mode."
+  ;; Prevent auto-fill from inserting unwanted new items.
+  (setq-local fill-nobreak-predicate
+              (org-uniquify
+               (append fill-nobreak-predicate
+                       '(org-fill-line-break-nobreak-p
+                         org-fill-n-macro-as-item-nobreak-p
+                         org-fill-paragraph-with-timestamp-nobreak-p))))
+  (let ((paragraph-ending (substring org-element-paragraph-separate 1)))
+    (setq-local paragraph-start paragraph-ending)
+    (setq-local paragraph-separate paragraph-ending))
+  (setq-local fill-paragraph-function 'org-fill-paragraph)
+  (setq-local fill-forward-paragraph-function
+              (lambda (&optional arg)
+                (let ((org--single-lines-list-is-paragraph nil))
+                  (org-forward-paragraph arg))))
+  (setq-local auto-fill-inhibit-regexp nil)
+  (setq-local adaptive-fill-function #'org-adaptive-fill-function)
+  (setq-local normal-auto-fill-function #'org-auto-fill-function)
+  (setq-local comment-line-break-function #'org-comment-line-break-function))
+
+(defun org-setup-yank-dnd-handlers ()
+  "Setup the `yank-media' and DND handlers for buffer."
+  (let ((handler (if (>= emacs-major-version 30)
+                     #'org--dnd-multi-local-file-handler
+                   #'org--dnd-local-file-handler)))
+    (setq-local dnd-protocol-alist
+                (append
+                 (list (cons "^file:///" handler)
+                       (cons "^file:/[^/]" handler)
+                       (cons "^file:[^/]" handler))
+                 dnd-protocol-alist)))
+  (when (fboundp 'yank-media-handler)
+    (yank-media-handler "image/.*" #'org--image-yank-media-handler)
+    ;; Looks like different DEs go for different handler names,
+    ;; https://larsee.com/blog/2019/05/clipboard-files/.
+    (yank-media-handler "x/special-\\(?:gnome\\|KDE\\|mate\\)-files"
+                        #'org--copied-files-yank-media-handler)
+    (yank-media-handler "application/x-libreoffice-tsvc"
+                        #'org--libreoffice-table-handler))
+  (when (boundp 'x-dnd-direct-save-function)
+    (setq-local x-dnd-direct-save-function #'org--dnd-xds-function)))
+
 (defun org-occur-reveal-occurrence ()
   "Reveal folded text found by Occur in Org mode."
   (when (derived-mode-p 'org-mode) (org-fold-reveal)))
@@ -750,6 +772,9 @@ This function ignores inlinetasks.  It is meant to be used as
 
 (defun org-install-agenda-files-menu ()
   "Install agenda file menu."
+  (require 'org-agenda-files)
+  (declare-function org-agenda-files "org-agenda-files"
+                    (&optional unrestricted archives))
   (let ((bl (buffer-list)))
     (save-excursion
       (while bl
@@ -830,21 +855,14 @@ The following commands are available:
      (current-buffer)
      'match-hash :read-related t))
   (org-set-regexps-and-options)
+  (unless org-display-table (setq org-display-table (make-display-table)))
   (add-to-invisibility-spec '(org-link))
   (add-to-invisibility-spec '(org-emphasis))
   (add-to-invisibility-spec '(org-raise))
-  (org-fold-initialize (or (and (stringp org-ellipsis) (not (equal "" org-ellipsis)) org-ellipsis)
-                           "..."))
+  (org-fold-initialize)
+  (setq buffer-display-table org-display-table)
   (make-local-variable 'org-link-descriptive)
   (when (eq org-fold-core-style 'overlays) (add-to-invisibility-spec '(org-hide-block . t)))
-  (when (and (stringp org-ellipsis) (not (equal "" org-ellipsis)))
-    (unless org-display-table
-      (setq org-display-table (make-display-table)))
-    (set-display-table-slot
-     org-display-table 4
-     (vconcat (mapcar (lambda (c) (make-glyph-code c 'org-ellipsis))
-		      org-ellipsis)))
-    (setq buffer-display-table org-display-table))
   (org-set-font-lock-defaults)
   (when (and org-tag-faces (not org-tags-special-faces-re))
     ;; tag faces set outside customize.... force initialization.

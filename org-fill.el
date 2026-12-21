@@ -43,27 +43,6 @@
 (require 'org-element-context)
 (defvar org-mode-transpose-word-syntax-table)
 
-(defun org-setup-filling ()
-  ;; Prevent auto-fill from inserting unwanted new items.
-  (setq-local fill-nobreak-predicate
-              (org-uniquify
-               (append fill-nobreak-predicate
-                       '(org-fill-line-break-nobreak-p
-                         org-fill-n-macro-as-item-nobreak-p
-                         org-fill-paragraph-with-timestamp-nobreak-p))))
-  (let ((paragraph-ending (substring org-element-paragraph-separate 1)))
-    (setq-local paragraph-start paragraph-ending)
-    (setq-local paragraph-separate paragraph-ending))
-  (setq-local fill-paragraph-function 'org-fill-paragraph)
-  (setq-local fill-forward-paragraph-function
-              (lambda (&optional arg)
-                (let ((org--single-lines-list-is-paragraph nil))
-                  (org-forward-paragraph arg))))
-  (setq-local auto-fill-inhibit-regexp nil)
-  (setq-local adaptive-fill-function 'org-adaptive-fill-function)
-  (setq-local normal-auto-fill-function 'org-auto-fill-function)
-  (setq-local comment-line-break-function 'org-comment-line-break-function))
-
 (defun org-fill-line-break-nobreak-p ()
   "Non-nil when a new line at point would create an Org line break."
   (save-excursion
@@ -100,6 +79,7 @@ beginning of the line."
     ;; `fill-match-adaptive-prefix' matches at point.
     (let (adaptive-fill-function) (fill-match-adaptive-prefix))))
 
+;;;###autoload
 (defun org-adaptive-fill-function ()
   "Compute a fill prefix for the current line.
 Return fill prefix, as a string, or nil if current line isn't
@@ -176,7 +156,6 @@ width for filling.
 
 For convenience, when point is at a plain list, an item or
 a footnote definition, try to fill the first paragraph within."
-  (declare-function org-table-align "org-table" ())
   (declare-function org-edit-src-exit "org-src" ())
   (declare-function org-edit-src-code "org-src" (&optional code edit-buffer-name))
   (declare-function org-babel-where-is-src-block-head "ob-core" (&optional src-block))
@@ -204,14 +183,15 @@ a footnote definition, try to fill the first paragraph within."
             (funcall-interactively #'fill-paragraph justify 'region))))
 	;; Align Org tables, leave table.el tables as-is.
 	(table-row
-         (require 'org-table)
+         (require 'org-table-align)
+         (declare-function org-table-align "org-table-align" ())
          (org-table-align)
          t)
 	(table
 	 (when (eq (org-element-property :type element) 'org)
 	   (save-excursion
 	     (goto-char (org-element-post-affiliated element))
-             (require 'org-table)
+             (require 'org-table-align)
 	     (org-table-align)))
 	 t)
 	(paragraph
@@ -348,6 +328,7 @@ filling the current element."
     ;; Return non-nil.
     t))
 
+;;;###autoload
 (defun org-auto-fill-function ()
   "Auto-fill function."
   ;; Check if auto-filling is meaningful.
@@ -359,6 +340,7 @@ filling the current element."
 	     (adaptive-fill-mode (not (equal fill-prefix ""))))
 	(when fill-prefix (do-auto-fill))))))
 
+;;;###autoload
 (defun org-comment-line-break-function (&optional soft)
   "Break line at point and indent, continuing comment if within one.
 The inserted newline is marked hard if variable

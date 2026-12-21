@@ -29,27 +29,17 @@
 (org-assert-version)
 
 (require 'org-keys)
-(require 'ol)
-(require 'org-fold)
-(require 'org-faces)
-(require 'org-element-timestamp)
+(require 'ol-core)
+(require 'org-mode-common)
+(require 'org-tags-common)
 (require 'org-element-context)
-(require 'org-table)
+(require 'org-element-timestamp)
+(require 'oc)
+(require 'org-faces)
 (require 'org-footnote)
 (require 'org-src)
-(require 'org-mode-common)
-(require 'org-flyspell)
-(require 'oc)
-(require 'org-mode-common)
-
-(defvar org-ellipsis)
-(defvar org-table-may-need-update)
-
-(defvar org-group-tags)
-
-(defvar org-heading-keyword-regexp-format)
-
-(declare-function outline-next-heading "outline")
+(require 'org-table-core)
+(require 'org-time)
 
 (defgroup org-appearance nil
   "Settings for Org mode appearance."
@@ -202,6 +192,31 @@ in the Org buffer so that the change takes effect."
 	      (const :tag "Tags" tag)
 	      (const :tag "Timestamps" date)
 	      (const :tag "Footnotes" footnote)))
+
+(defun org-link--set-link-display (symbol value)
+  "Set `org-link-descriptive' (SYMBOL) to VALUE.
+Also, ensure that links are updated in current buffer.
+
+This function is intended to be used as a :set function."
+  (set symbol value)
+  (dolist (buf (org-buffer-list))
+    (with-current-buffer buf
+      (org-restart-font-lock))))
+
+(defcustom org-link-descriptive t
+  "Non-nil means Org displays descriptive links.
+
+E.g. [[https://orgmode.org][Org website]] is displayed as
+\"Org Website\", hiding the link itself and just displaying its
+description.  When set to nil, Org displays the full links
+literally.
+
+You can interactively set the value of this variable by calling
+`org-toggle-link-display' or from the \"Org > Hyperlinks\" menu."
+  :group 'org-link
+  :set #'org-link--set-link-display
+  :type 'boolean
+  :safe #'booleanp)
 
 (defcustom org-highlight-latex-and-related nil
   "Non-nil means highlight LaTeX related syntax in the buffer.
@@ -389,6 +404,12 @@ Currently supported types (symbols) are:
   `link': bracket links, with non-nil `org-link-descriptive'.
 
   `raise': sub/superscripts.")
+
+(defun org-remove-flyspell-overlays-in (beg end)
+  "Remove flyspell overlays in region BEG..END."
+  (and (bound-and-true-p flyspell-mode)
+       (fboundp 'flyspell-delete-region-overlays)
+       (flyspell-delete-region-overlays beg end)))
 
 (defun org-do-emphasis-faces (limit)
   "Run through the buffer and emphasize strings."
@@ -945,12 +966,6 @@ highlighting was done, nil otherwise."
 	      (throw 'found t)))))
 	nil))))
 
-(defun org-restart-font-lock ()
-  "Restart `font-lock-mode', to force refontification."
-  (when font-lock-mode
-    (font-lock-mode -1)
-    (font-lock-mode 1)))
-
 (defun org-activate-tags (limit)
   (when (re-search-forward org-tag-line-re limit t)
     (org-remove-flyspell-overlays-in (match-beginning 1) (match-end 1))
@@ -1376,6 +1391,13 @@ and subscripts."
              "\\S-" (buffer-substring (overlay-start o)
 				     (overlay-end o))))
 	 (delete-overlay o))))
+
+;;;###autoload
+(defun org-toggle-link-display ()
+  "Toggle the literal or descriptive display of links in current buffer."
+  (interactive nil org-mode)
+  (setq org-link-descriptive (not org-link-descriptive))
+  (org-restart-font-lock))
 
 (provide 'org-font-lock)
 

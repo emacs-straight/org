@@ -549,8 +549,6 @@ is non-nil, move backward.
 (autoload 'org-previous-link "ol" "\
 Move backward to the previous link.
 If the link is in hidden text, expose it." '(org-mode))
-(autoload 'org-toggle-link-display "ol" "\
-Toggle the literal or descriptive display of links in current buffer." '(org-mode))
 (autoload 'org-store-link "ol" "\
 Store a link to the current location.
 \\<org-mode-map>
@@ -656,6 +654,11 @@ variable to be globally bound.")
 ;;; Generated autoloads from ol-bibtex.el
 
 (register-definition-prefixes "ol-bibtex" '("org-"))
+
+
+;;; Generated autoloads from ol-core.el
+
+(register-definition-prefixes "ol-core" '("org-"))
 
 
 ;;; Generated autoloads from ol-docview.el
@@ -993,6 +996,12 @@ subtree.
 Remove agenda restriction lock.
 
 (fn &optional NOUPDATE)" t)
+(autoload 'org-edit-agenda-file-list "org-agenda-files" "\
+Edit the list of agenda files.
+Depending on setup, this either uses customize to edit the variable
+`org-agenda-files', or it visits the file that is holding the list.  In the
+latter case, the buffer is set up in a way that saving it automatically kills
+the buffer and restores the previous window configuration." t)
 (autoload 'org-agenda-file-to-front "org-agenda-files" "\
 Move/add the current file to the top of the agenda file list.
 If the file is not present in the list, it is added to the front.  If it is
@@ -1464,6 +1473,18 @@ Turn on or update column view in the agenda." '(org-agenda-mode))
 
 ;;; Generated autoloads from org-comment.el
 
+(autoload 'org-insert-comment "org-comment" "\
+Insert an empty comment above current line.
+If the line is empty, insert comment at its beginning.  When
+point is within a source block, comment according to the related
+major mode.")
+(autoload 'org-comment-or-uncomment-region "org-comment" "\
+Comment or uncomment each non-blank line in the region.
+Uncomment each non-blank line between BEG and END if it only
+contains commented lines.  Otherwise, comment them.  If region is
+strictly within a source block, use appropriate comment syntax.
+
+(fn BEG END &rest _)")
 (autoload 'org-toggle-comment "org-comment" "\
 Change the COMMENT state of an entry." '(org-mode))
 (autoload 'org-comment-dwim "org-comment" "\
@@ -1472,7 +1493,6 @@ Call `org-toggle-comment' if on a heading, otherwise call
 `comment-dwim'.
 
 (fn ARG)" '(org-mode))
-(register-definition-prefixes "org-comment" '("org-"))
 
 
 ;;; Generated autoloads from org-compat-emacs27.el
@@ -1656,6 +1676,44 @@ blocks in the buffer.
 
 ;;; Generated autoloads from org-dnd.el
 
+(autoload 'org--image-yank-media-handler "org-dnd" "\
+Save image DATA of mime-type MIMETYPE and insert link at point.
+It is saved as per `org-yank-image-save-method'.  The name for the
+image is prompted and the extension is automatically added to the
+end.
+
+(fn MIMETYPE DATA)")
+(autoload 'org--copied-files-yank-media-handler "org-dnd" "\
+Handle copied or cut files from file manager.
+They are handled as per `org-yank-dnd-method'.
+DATA is a string where the first line is the operation to
+perform: copy or cut.  Rest of the lines are file: links to the
+concerned files.
+
+(fn MIMETYPE DATA)")
+(autoload 'org--libreoffice-table-handler "org-dnd" "\
+Insert LibreOffice Calc table DATA as an Org table.
+DATA is in the TSV format.
+
+(fn MIMETYPE DATA)")
+(autoload 'org--dnd-multi-local-file-handler "org-dnd" "\
+Handle file URLS as per ACTION.
+URLS is a list of file URL.
+
+(fn URLS ACTION)")
+(autoload 'org--dnd-local-file-handler "org-dnd" "\
+Handle file URL as per ACTION.
+SEPARATOR is the string to insert after each link.  It may be nil
+in which case, space is inserted.
+
+(fn URL ACTION &optional SEPARATOR)")
+(autoload 'org--dnd-xds-function "org-dnd" "\
+Handle file with FILENAME dropped via XDS protocol.
+When NEED-NAME is t, FILENAME is the base name of the file to be
+saved.
+When NEED-NAME is nil, the drop is complete.
+
+(fn NEED-NAME FILENAME)")
 (register-definition-prefixes "org-dnd" '("org-"))
 
 
@@ -2495,6 +2553,11 @@ Show the raw feed buffer of FEED.
 
 ;;; Generated autoloads from org-fill.el
 
+(autoload 'org-adaptive-fill-function "org-fill" "\
+Compute a fill prefix for the current line.
+Return fill prefix, as a string, or nil if current line isn't
+meant to be filled.  For convenience, if `adaptive-fill-regexp'
+matches in paragraphs or comments, use it.")
 (autoload 'org-fill-paragraph "org-fill" "\
 Fill element at point, when applicable.
 
@@ -2517,6 +2580,19 @@ fill each of the elements in the active region, instead of just
 filling the current element.
 
 (fn &optional JUSTIFY REGION)" '(org-mode))
+(autoload 'org-auto-fill-function "org-fill" "\
+Auto-fill function.")
+(autoload 'org-comment-line-break-function "org-fill" "\
+Break line at point and indent, continuing comment if within one.
+The inserted newline is marked hard if variable
+`use-hard-newlines' is true, unless optional argument SOFT is
+non-nil.
+
+This function is a simplified version of `comment-indent-new-line'
+that bypasses the complex Emacs machinery dealing with comments.
+We instead rely on Org parser, utilizing `org-adaptive-fill-function'
+
+(fn &optional SOFT)")
 (register-definition-prefixes "org-fill" '("org-"))
 
 
@@ -2570,6 +2646,8 @@ With a \\[universal-argument] \\[universal-argument] prefix, go to the parent an
 Toggle the use of custom time stamp formats." '(org-mode))
 (autoload 'org-toggle-pretty-entities "org-font-lock" "\
 Toggle the composition display of entities as UTF8 characters." '(org-mode))
+(autoload 'org-toggle-link-display "org-font-lock" "\
+Toggle the literal or descriptive display of links in current buffer." '(org-mode))
 (register-definition-prefixes "org-font-lock" '("org-"))
 
 
@@ -3321,6 +3399,24 @@ With an optional prefix numeric argument INC, decrement using
 this numeric value.
 
 (fn &optional INC)" '(org-mode))
+(autoload 'org-table-sum "org-misc" "\
+Sum numbers in region of current table column.
+The result will be displayed in the echo area, and will be available
+as kill to be inserted with \\[yank].
+
+If there is an active region, it is interpreted as a rectangle and all
+numbers in that rectangle will be summed.  If there is no active
+region and point is located in a table column, sum all numbers in that
+column.
+
+If at least one number looks like a time HH:MM or HH:MM:SS, all other
+numbers are assumed to be times as well (in decimal hours) and the
+numbers are added as such.
+
+If NLAST is a number, only the NLAST fields will actually be summed.
+
+(fn &optional BEG END NLAST)" '(org-mode))
+(register-definition-prefixes "org-misc" '("org-t"))
 
 
 ;;; Generated autoloads from org-mobile.el
@@ -3739,6 +3835,14 @@ If the file does not exist, throw an error.
 
 ;;; Generated autoloads from org-pcomplete.el
 
+(autoload 'org-command-at-point "org-pcomplete" "\
+Return the qualified name of the Org completion entity at point.
+When completing for #+STARTUP, for example, this function returns
+\"file-option/startup\".")
+(autoload 'org-parse-arguments "org-pcomplete" "\
+Parse whitespace separated arguments in the current region.")
+(autoload 'org-pcomplete-initial "org-pcomplete" "\
+Call the right completion function for first argument completions.")
 (register-definition-prefixes "org-pcomplete" '("org-" "pcomplete/org-mode/"))
 
 
@@ -3975,29 +4079,88 @@ D      Show deadlines and scheduled items between a date range.
 
 ;;; Generated autoloads from org-table.el
 
-(autoload 'org-table-header-line-mode "org-table" "\
-Display the first row of the table at point in the header line.
+(register-definition-prefixes "org-table" '("org-table-collapse-header"))
 
-This is a minor mode.  If called interactively, toggle the
-`Org-Table-Header-Line mode' mode.  If the prefix argument is positive,
-enable the mode, and if it is zero or negative, disable the mode.
+
+;;; Generated autoloads from org-table-align.el
 
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
+(autoload 'org-table--align-field "org-table-align" "\
+Format FIELD according to column WIDTH and alignment ALIGN.
+FIELD is a string.  WIDTH is a number.  ALIGN is either \"c\",
+\"l\" or\"r\".  If FIELD-WIDTH is non-nil, then it's used as
+FIELD's width.  Otherwise, it's calculated.
 
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `org-table-header-line-mode'.
+(fn FIELD WIDTH ALIGN &optional FIELD-WIDTH)")
+(autoload 'org-table-justify-field-maybe "org-table-align" "\
+Justify the current field, text to left, number to right.
+Optional argument NEW may specify text to replace the current field content.
 
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
+(fn &optional NEW)")
+(register-definition-prefixes "org-table-align" '("org-table-"))
 
-(fn &optional ARG)" t)
-(autoload 'org-table-create-with-table.el "org-table" "\
+
+;;; Generated autoloads from org-table-core.el
+
+(autoload 'org-table-goto-column "org-table-core" "\
+Move the cursor to the Nth column in the current table line.
+With optional argument ON-DELIM, stop with point before the left delimiter
+of the field.
+If there are less than N fields, just go to after the last delimiter.
+However, when FORCE is non-nil, create new columns if necessary.
+
+(fn N &optional ON-DELIM FORCE)" '(org-mode))
+(autoload 'org-table-begin "org-table-core" "\
+Find the beginning of the table and return its position.
+With a non-nil optional argument TABLE-TYPE, return the beginning
+of a table.el-type table.  This function assumes point is on
+a table.
+
+(fn &optional TABLE-TYPE)")
+(autoload 'org-table-end "org-table-core" "\
+Find the end of the table and return its position.
+With a non-nil optional argument TABLE-TYPE, return the end of
+a table.el-type table.  This function assumes point is on
+a table.
+
+(fn &optional TABLE-TYPE)")
+(autoload 'org-table-map-tables "org-table-core" "\
+Apply function F to the start of all tables in the buffer.
+When TYPE is non-nil, only consider Org tables of that type (symbol
+`org' or symbol `table.el'.
+
+(fn F &optional QUIETLY TYPE)")
+(autoload 'org-table-analyze "org-table-core" "\
+Analyze table at point and store results.
+
+This function sets up the following dynamically scoped variables:
+
+ `org-table-column-name-regexp',
+ `org-table-column-names',
+ `org-table-current-begin-pos',
+ `org-table-current-line-types',
+ `org-table-current-ncol',
+ `org-table-dlines',
+ `org-table-hlines',
+ `org-table-local-parameters',
+ `org-table-named-field-locations'.")
+(autoload 'org-table-to-lisp "org-table-core" "\
+Convert the table at point to a Lisp structure.
+
+The structure will be a list.  Each item is either the symbol `hline'
+for a horizontal separator line, or a list of field values as strings.
+The table is taken from the parameter TXT, or from the buffer at point.
+
+(fn &optional TXT)")
+(register-definition-prefixes "org-table-core" '("org-"))
+
+
+;;; Generated autoloads from org-table-create.el
+
+(autoload 'org-table-create-with-table.el "org-table-create" "\
 Use the table.el package to insert a new table.
 If there is already a table at point, convert between Org tables
 and table.el tables." '(org-mode))
-(autoload 'org-table-create-or-convert-from-region "org-table" "\
+(autoload 'org-table-create-or-convert-from-region "org-table-create" "\
 Convert region to table, or create an empty table.
 If there is an active region, convert it to a table, using the function
 `org-table-convert-region'.  See the documentation of that function
@@ -4006,12 +4169,12 @@ separator.
 If there is no such region, create an empty table with `org-table-create'.
 
 (fn ARG)" '(org-mode))
-(autoload 'org-table-create "org-table" "\
+(autoload 'org-table-create "org-table-create" "\
 Query for a size and insert a table skeleton.
 SIZE is a string Columns x Rows like for example \"3x2\".
 
 (fn &optional SIZE)" '(org-mode))
-(autoload 'org-table-convert-region "org-table" "\
+(autoload 'org-table-convert-region "org-table-create" "\
 Convert region to a table.
 
 The region goes from BEG0 to END0, but these borders will be moved
@@ -4039,7 +4202,7 @@ nil      When nil, the command tries to be smart and figure out the
        the region contains a single line and has no commas or tabs.
 
 (fn BEG0 END0 &optional SEPARATOR)" '(org-mode))
-(autoload 'org-table-import "org-table" "\
+(autoload 'org-table-import "org-table-create" "\
 Import FILE as a table.
 
 The command tries to be smart and figure out the separator in the
@@ -4059,98 +4222,67 @@ lines.  It can have the following values:
 - regexp  When a regular expression, use it to match the separator.
 
 (fn FILE SEPARATOR)" '(org-mode))
-(autoload 'org-table-begin "org-table" "\
-Find the beginning of the table and return its position.
-With a non-nil optional argument TABLE-TYPE, return the beginning
-of a table.el-type table.  This function assumes point is on
-a table.
+(register-definition-prefixes "org-table-create" '("org-table-"))
 
-(fn &optional TABLE-TYPE)")
-(autoload 'org-table-end "org-table" "\
-Find the end of the table and return its position.
-With a non-nil optional argument TABLE-TYPE, return the end of
-a table.el-type table.  This function assumes point is on
-a table.
+
+;;; Generated autoloads from org-table-edit.el
 
-(fn &optional TABLE-TYPE)")
-(autoload 'org-table-next-field "org-table" "\
-Go to the next field in the current table, creating new lines as needed.
-Before doing so, re-align the table if necessary." '(org-mode))
-(autoload 'org-table-previous-field "org-table" "\
-Go to the previous field in the table.
-Before doing so, re-align the table if necessary." '(org-mode))
-(autoload 'org-table-next-row "org-table" "\
-Go to the next row (same column) in the current table.
-When next row is an hline or outside the table, create a new empty
-row.  Before doing so, re-align the table if necessary." '(org-mode))
-(autoload 'org-table-blank-field "org-table" "\
+(autoload 'org-table-blank-field "org-table-edit" "\
 Blank the current table field or active region." '(org-mode))
-(autoload 'org-table-field-info "org-table" "\
-Show info about the current field, and highlight any reference at point.
-
-(fn ARG)" '(org-mode))
-(autoload 'org-table-goto-column "org-table" "\
-Move the cursor to the Nth column in the current table line.
-With optional argument ON-DELIM, stop with point before the left delimiter
-of the field.
-If there are less than N fields, just go to after the last delimiter.
-However, when FORCE is non-nil, create new columns if necessary.
-
-(fn N &optional ON-DELIM FORCE)" '(org-mode))
-(autoload 'org-table-insert-column "org-table" "\
+(autoload 'org-table-insert-column "org-table-edit" "\
 Insert a new column into the table." '(org-mode))
-(autoload 'org-table-move-cell-up "org-table" "\
+(autoload 'org-table-move-cell-up "org-table-edit" "\
 Move a single cell up in a table.
 Swap with anything in target cell." '(org-mode))
-(autoload 'org-table-move-cell-down "org-table" "\
+(autoload 'org-table-move-cell-down "org-table-edit" "\
 Move a single cell down in a table.
 Swap with anything in target cell." '(org-mode))
-(autoload 'org-table-move-cell-left "org-table" "\
+(autoload 'org-table-move-cell-left "org-table-edit" "\
 Move a single cell left in a table.
 Swap with anything in target cell." '(org-mode))
-(autoload 'org-table-move-cell-right "org-table" "\
+(autoload 'org-table-move-cell-right "org-table-edit" "\
 Move a single cell right in a table.
 Swap with anything in target cell." '(org-mode))
-(autoload 'org-table-delete-column "org-table" "\
+(autoload 'org-table-delete-column "org-table-edit" "\
 Delete a column from the table." '(org-mode))
-(autoload 'org-table-move-column-right "org-table" "\
+(autoload 'org-table-move-column-right "org-table-edit" "\
 Move column to the right." '(org-mode))
-(autoload 'org-table-move-column-left "org-table" "\
+(autoload 'org-table-move-column-left "org-table-edit" "\
 Move column to the left." '(org-mode))
-(autoload 'org-table-move-column "org-table" "\
+(autoload 'org-table-move-column "org-table-edit" "\
 Move the current column to the right.  With arg LEFT, move to the left.
 
 (fn &optional LEFT)" '(org-mode))
-(autoload 'org-table-move-row-down "org-table" "\
+(autoload 'org-table-move-row-down "org-table-edit" "\
 Move table row down." '(org-mode))
-(autoload 'org-table-move-row-up "org-table" "\
+(autoload 'org-table-move-row-up "org-table-edit" "\
 Move table row up." '(org-mode))
-(autoload 'org-table-move-row "org-table" "\
+(autoload 'org-table-move-row "org-table-edit" "\
 Move the current table line down.  With arg UP, move it up.
 
 (fn &optional UP)" '(org-mode))
-(autoload 'org-table-insert-row "org-table" "\
+(autoload 'org-table-insert-row "org-table-edit" "\
 Insert a new row above the current line into the table.
 With prefix ARG, insert below the current line.
 
 (fn &optional ARG)" '(org-mode))
-(autoload 'org-table-insert-hline "org-table" "\
+(autoload 'org-table-insert-hline "org-table-edit" "\
 Insert a horizontal-line below the current line into the table.
 With prefix ABOVE, insert above the current line.
 
 (fn &optional ABOVE)" '(org-mode))
-(autoload 'org-table-hline-and-move "org-table" "\
+(autoload 'org-table-hline-and-move "org-table-edit" "\
 Insert a hline and move to the row below that line.
 
 (fn &optional SAME-COLUMN)" '(org-mode))
-(autoload 'org-table-kill-row "org-table" "\
+(autoload 'org-table-kill-row "org-table-edit" "\
 Delete the current row or horizontal line from the table." '(org-mode))
-(autoload 'org-table-cut-region "org-table" "\
+(autoload 'org-table-cut-region "org-table-edit" "\
 Copy region in table to the clipboard and blank all relevant fields.
 If there is no active region, use just the field at point.
 
 (fn BEG END)" '(org-mode))
-(autoload 'org-table-copy-down "org-table" "\
+(autoload 'org-table-copy-down "org-table-edit" "\
 Copy the value of the current field one row below.
 
 If the field at the cursor is empty, copy the content of the
@@ -4172,196 +4304,20 @@ the case of a timestamp, increment by days.
 However, when N is 0, do not increment the field at all.
 
 (fn N)" '(org-mode))
-(autoload 'org-table-copy-region "org-table" "\
+(autoload 'org-table-copy-region "org-table-edit" "\
 Copy rectangular region in table to clipboard.
 A special clipboard is used which can only be accessed with
 `org-table-paste-rectangle'.  Return the region copied, as a list
 of lists of fields.
 
 (fn BEG END &optional CUT)" '(org-mode))
-(autoload 'org-table-paste-rectangle "org-table" "\
+(autoload 'org-table-paste-rectangle "org-table-edit" "\
 Paste a rectangular region into a table.
 The upper right corner ends up in the current field.  All involved fields
 will be overwritten.  If the rectangle does not fit into the present table,
 the table is enlarged as needed.  The process ignores horizontal separator
 lines." '(org-mode))
-(autoload 'org-table-edit-field "org-table" "\
-Edit table field in a different window.
-This is mainly useful for fields that contain hidden parts.
-
-When called with a `\\[universal-argument]' prefix, just make the full field
-visible so that it can be edited in place.
-
-When called with a `\\[universal-argument] \\[universal-argument]' prefix, toggle `org-table-follow-field-mode'.
-
-(fn ARG)" '(org-mode))
-(autoload 'org-table-get-stored-formulas "org-table" "\
-Return an alist with the stored formulas directly after current table.
-By default, only return active formulas, i.e., formulas located
-on the first line after the table.  However, if optional argument
-LOCATION is a buffer position, consider the formulas there.
-
-(fn &optional NOERROR LOCATION)")
-(autoload 'org-table-maybe-eval-formula "org-table" "\
-Check if the current field starts with \"=\" or \":=\".
-If yes, store the formula and apply it.")
-(autoload 'org-table-rotate-recalc-marks "org-table" "\
-Rotate the recalculation mark in the first column.
-If in any row, the first field is not consistent with a mark,
-insert a new column for the markers.
-When there is an active region, change all the lines in the region,
-after prompting for the marking character.
-After each change, a message will be displayed indicating the meaning
-of the new mark.
-
-(fn &optional NEWCHAR)" '(org-mode))
-(autoload 'org-table-maybe-recalculate-line "org-table" "\
-Recompute the current line if marked for it, and if we haven't just done it." '(org-mode))
-(autoload 'org-table-eval-formula "org-table" "\
-Replace the table field value at the cursor by the result of a calculation.
-
-In a table, this command replaces the value in the current field with the
-result of a formula.  It also installs the formula as the \"current\" column
-formula, by storing it in a special line below the table.  When called
-with a `\\[universal-argument]' prefix the formula is installed as a field formula.
-
-When called with a `\\[universal-argument] \\[universal-argument]' prefix, insert the active equation for the field
-back into the current field, so that it can be edited there.  This is useful
-in order to use \\<org-table-fedit-map>`\\[org-table-show-reference]' to check the referenced fields.
-
-When called, the command first prompts for a formula, which is read in
-the minibuffer.  Previously entered formulas are available through the
-history list, and the last used formula is offered as a default.
-These stored formulas are adapted correctly when moving, inserting, or
-deleting columns with the corresponding commands.
-
-The formula can be any algebraic expression understood by the Calc package.
-For details, see the Org mode manual.
-
-This function can also be called from Lisp programs and offers
-additional arguments: EQUATION can be the formula to apply.  If this
-argument is given, the user will not be prompted.
-
-SUPPRESS-ALIGN is used to speed-up recursive calls by by-passing
-unnecessary aligns.
-
-SUPPRESS-CONST suppresses the interpretation of constants in the
-formula, assuming that this has been done already outside the
-function.
-
-SUPPRESS-STORE means the formula should not be stored, either
-because it is already stored, or because it is a modified
-equation that should not overwrite the stored one.
-
-SUPPRESS-ANALYSIS prevents analyzing the table and checking
-location of point.
-
-(fn &optional ARG EQUATION SUPPRESS-ALIGN SUPPRESS-CONST SUPPRESS-STORE SUPPRESS-ANALYSIS)" '(org-mode))
-(autoload 'org-table-recalculate "org-table" "\
-Recalculate the current table line by applying all stored formulas.
-
-With prefix arg ALL, do this for all lines in the table.
-
-When called with a `\\[universal-argument] \\[universal-argument]' prefix, or if ALL is the symbol `iterate',
-recompute the table until it no longer changes.
-
-If NOALIGN is not nil, do not re-align the table after the computations
-are done.  This is typically used internally to save time, if it is
-known that the table will be realigned a little later anyway.
-
-(fn &optional ALL NOALIGN)" '(org-mode))
-(autoload 'org-table-iterate "org-table" "\
-Recalculate the table until it does not change anymore.
-The maximum number of iterations is 10, but you can choose a different value
-with the prefix ARG.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-table-recalculate-buffer-tables "org-table" "\
-Recalculate all tables in the current buffer." '(org-mode))
-(autoload 'org-table-iterate-buffer-tables "org-table" "\
-Iterate all tables in the buffer, to converge inter-table dependencies." '(org-mode))
-(autoload 'org-table-edit-formulas "org-table" "\
-Edit the formulas of the current table in a separate buffer." '(org-mode))
-(autoload 'org-table-toggle-coordinate-overlays "org-table" "\
-Toggle the display of Row/Column numbers in tables." '(org-mode))
-(autoload 'org-table-toggle-formula-debugger "org-table" "\
-Toggle the formula debugger in tables." '(org-mode))
-(autoload 'org-table-toggle-column-width "org-table" "\
-Shrink or expand current column in an Org table.
-
-If a width cookie specifies a width W for the column, the first
-W visible characters are displayed.  Otherwise, the column is
-shrunk to a single character.
-
-When point is before the first column or after the last one, ask
-for the columns to shrink or expand, as a list of ranges.
-A column range can be one of the following patterns:
-
-  N    column N only
-  N-M  every column between N and M (both inclusive)
-  N-   every column between N (inclusive) and the last column
-  -M   every column between the first one and M (inclusive)
-  -    every column
-
-When optional argument ARG is a string, use it as white space
-separated list of column ranges.
-
-When called with `\\[universal-argument]' prefix, call `org-table-shrink', i.e.,
-shrink columns with a width cookie and expand the others.
-
-When called with `\\[universal-argument] \\[universal-argument]' prefix, expand all columns.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-table-shrink "org-table" "\
-Shrink all columns with a width cookie in the table at point.
-
-Columns without a width cookie are expanded.
-
-Optional arguments BEGIN and END, when non-nil, specify the
-beginning and end position of the current table.
-
-(fn &optional BEGIN END)" '(org-mode))
-(autoload 'org-table-expand "org-table" "\
-Expand all columns in the table at point.
-Optional arguments BEGIN and END, when non-nil, specify the
-beginning and end position of the current table.
-
-(fn &optional BEGIN END)" '(org-mode))
-(autoload 'org-table-map-tables "org-table" "\
-Apply function F to the start of all tables in the buffer.
-When TYPE is non-nil, only consider Org tables of that type (symbol
-`org' or symbol `table.el'.
-
-(fn F &optional QUIETLY TYPE)")
-(autoload 'org-table-export "org-table" "\
-Export table to a file, with configurable format.
-Such a file can be imported into usual spreadsheet programs.
-
-FILE can be the output file name.  If not given, it will be taken
-from a TABLE_EXPORT_FILE property in the current entry or higher
-up in the hierarchy, or the user will be prompted for a file
-name.  FORMAT can be an export format, of the same kind as it
-used when `-mode' sends a table in a different format.
-
-The command suggests a format depending on TABLE_EXPORT_FORMAT,
-whether it is set locally or up in the hierarchy, then on the
-extension of the given file name, and finally on the variable
-`org-table-export-default-format'.
-
-(fn &optional FILE FORMAT)" '(org-mode))
-(autoload 'org-table--align-field "org-table" "\
-Format FIELD according to column WIDTH and alignment ALIGN.
-FIELD is a string.  WIDTH is a number.  ALIGN is either \"c\",
-\"l\" or\"r\".  If FIELD-WIDTH is non-nil, then it's used as
-FIELD's width.  Otherwise, it's calculated.
-
-(fn FIELD WIDTH ALIGN &optional FIELD-WIDTH)")
-(autoload 'org-table-justify-field-maybe "org-table" "\
-Justify the current field, text to left, number to right.
-Optional argument NEW may specify text to replace the current field content.
-
-(fn &optional NEW)")
-(autoload 'org-table-sort-lines "org-table" "\
+(autoload 'org-table-sort-lines "org-table-edit" "\
 Sort table lines according to the column at point.
 
 The position of point indicates the column to be used for
@@ -4394,7 +4350,7 @@ A non-nil value for INTERACTIVE? is used to signal that this
 function is being called interactively.
 
 (fn &optional WITH-CASE SORTING-TYPE GETKEY-FUNC COMPARE-FUNC INTERACTIVE?)" '(org-mode))
-(autoload 'org-table-wrap-region "org-table" "\
+(autoload 'org-table-wrap-region "org-table-edit" "\
 Wrap several fields in a column like a paragraph.
 This is useful if you'd like to spread the contents of a field over several
 lines, in order to keep the table compact.
@@ -4418,68 +4374,38 @@ If there is no region, but you specify a prefix ARG, the current field gets
 blank, and the content is appended to the field above.
 
 (fn ARG)" '(org-mode))
-(autoload 'org-table-sum "org-table" "\
-Sum numbers in region of current table column.
-The result will be displayed in the echo area, and will be available
-as kill to be inserted with \\[yank].
+(autoload 'org-table-edit-field "org-table-edit" "\
+Edit table field in a different window.
+This is mainly useful for fields that contain hidden parts.
 
-If there is an active region, it is interpreted as a rectangle and all
-numbers in that rectangle will be summed.  If there is no active
-region and point is located in a table column, sum all numbers in that
-column.
+When called with a `\\[universal-argument]' prefix, just make the full field
+visible so that it can be edited in place.
 
-If at least one number looks like a time HH:MM or HH:MM:SS, all other
-numbers are assumed to be times as well (in decimal hours) and the
-numbers are added as such.
+When called with a `\\[universal-argument] \\[universal-argument]' prefix, toggle `org-table-follow-field-mode'.
 
-If NLAST is a number, only the NLAST fields will actually be summed.
+(fn ARG)" '(org-mode))
+(register-definition-prefixes "org-table-edit" '("org-"))
 
-(fn &optional BEG END NLAST)" '(org-mode))
-(autoload 'org-table-analyze "org-table" "\
-Analyze table at point and store results.
+
+;;; Generated autoloads from org-table-export.el
 
-This function sets up the following dynamically scoped variables:
+(autoload 'org-table-export "org-table-export" "\
+Export table to a file, with configurable format.
+Such a file can be imported into usual spreadsheet programs.
 
- `org-table-column-name-regexp',
- `org-table-column-names',
- `org-table-current-begin-pos',
- `org-table-current-line-types',
- `org-table-current-ncol',
- `org-table-dlines',
- `org-table-hlines',
- `org-table-local-parameters',
- `org-table-named-field-locations'.")
-(autoload 'turn-on-orgtbl "org-table" "\
-Unconditionally turn on `orgtbl-mode'.")
-(autoload 'orgtbl-mode "org-table" "\
-The Org mode table editor as a minor mode for use in other modes.
+FILE can be the output file name.  If not given, it will be taken
+from a TABLE_EXPORT_FILE property in the current entry or higher
+up in the hierarchy, or the user will be prompted for a file
+name.  FORMAT can be an export format, of the same kind as it
+used when `-mode' sends a table in a different format.
 
-This is a minor mode.  If called interactively, toggle the `OrgTbl mode'
-mode.  If the prefix argument is positive, enable the mode, and if it is
-zero or negative, disable the mode.
+The command suggests a format depending on TABLE_EXPORT_FORMAT,
+whether it is set locally or up in the hierarchy, then on the
+extension of the given file name, and finally on the variable
+`org-table-export-default-format'.
 
-If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
-mode if ARG is nil, omitted, or is a positive number.  Disable the mode
-if ARG is a negative number.
-
-To check whether the minor mode is enabled in the current buffer,
-evaluate the variable `orgtbl-mode'.
-
-The mode's hook is called both when the mode is enabled and when it is
-disabled.
-
-(fn &optional ARG)" t)
-(defvar orgtbl-exp-regexp "^\\([-+]?[0-9][0-9.]*\\)[eE]\\([-+]?[0-9]+\\)$" "\
-Regular expression matching exponentials as produced by calc.")
-(autoload 'org-table-to-lisp "org-table" "\
-Convert the table at point to a Lisp structure.
-
-The structure will be a list.  Each item is either the symbol `hline'
-for a horizontal separator line, or a list of field values as strings.
-The table is taken from the parameter TXT, or from the buffer at point.
-
-(fn &optional TXT)")
-(autoload 'orgtbl-to-generic "org-table" "\
+(fn &optional FILE FORMAT)" '(org-mode))
+(autoload 'orgtbl-to-generic "org-table-export" "\
 Convert the `orgtbl-mode' TABLE to some other format.
 
 This generic routine can be used for many standard cases.
@@ -4584,16 +4510,16 @@ This may be either a string or a function of two arguments:
   :fmt will still be applied after :efmt.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-to-tsv "org-table" "\
+(autoload 'orgtbl-to-tsv "org-table-export" "\
 Convert the `orgtbl-mode' TABLE to TAB separated material.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-to-csv "org-table" "\
+(autoload 'orgtbl-to-csv "org-table-export" "\
 Convert the `orgtbl-mode' TABLE to CSV material.
 This does take care of the proper quoting of fields with comma or quotes.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-to-latex "org-table" "\
+(autoload 'orgtbl-to-latex "org-table-export" "\
 Convert the `orgtbl-mode' TABLE to LaTeX.
 
 TABLE is a list, each entry either the symbol `hline' for
@@ -4613,7 +4539,7 @@ supported.  It is also possible to use the following ones:
   as a string, to get proper continuation strings.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-to-html "org-table" "\
+(autoload 'orgtbl-to-html "org-table-export" "\
 Convert the `orgtbl-mode' TABLE to HTML.
 
 TABLE is a list, each entry either the symbol `hline' for
@@ -4628,7 +4554,7 @@ supported.  It is also possible to use the following one:
   <table> tag.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-to-texinfo "org-table" "\
+(autoload 'orgtbl-to-texinfo "org-table-export" "\
 Convert the `orgtbl-mode' TABLE to Texinfo.
 
 TABLE is a list, each entry either the symbol `hline' for
@@ -4643,7 +4569,7 @@ supported.  It is also possible to use the following one:
   \"@columnfractions\" command can be omitted.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-to-orgtbl "org-table" "\
+(autoload 'orgtbl-to-orgtbl "org-table-export" "\
 Convert the `orgtbl-mode' TABLE into another `orgtbl-mode' table.
 
 TABLE is a list, each entry either the symbol `hline' for
@@ -4657,18 +4583,200 @@ Useful when slicing one table into many.  The :hline, :sep,
 be set to provide ORGTBL directives for the generated table.
 
 (fn TABLE PARAMS)")
-(autoload 'orgtbl-ascii-plot "org-table" "\
-Draw an ASCII bar plot in a column.
+(register-definition-prefixes "org-table-export" '("org"))
 
-With cursor in a column containing numerical values, this function
-will draw a plot in a new column.
+
+;;; Generated autoloads from org-table-fold.el
 
-ASK, if given, is a numeric prefix to override the default 12
-characters width of the plot.  ASK may also be the `\\[universal-argument]' prefix,
-which will prompt for the width.
+(autoload 'org-table-toggle-column-width "org-table-fold" "\
+Shrink or expand current column in an Org table.
 
-(fn &optional ASK)" t)
-(register-definition-prefixes "org-table" '("org"))
+If a width cookie specifies a width W for the column, the first
+W visible characters are displayed.  Otherwise, the column is
+shrunk to a single character.
+
+When point is before the first column or after the last one, ask
+for the columns to shrink or expand, as a list of ranges.
+A column range can be one of the following patterns:
+
+  N    column N only
+  N-M  every column between N and M (both inclusive)
+  N-   every column between N (inclusive) and the last column
+  -M   every column between the first one and M (inclusive)
+  -    every column
+
+When optional argument ARG is a string, use it as white space
+separated list of column ranges.
+
+When called with `\\[universal-argument]' prefix, call `org-table-shrink', i.e.,
+shrink columns with a width cookie and expand the others.
+
+When called with `\\[universal-argument] \\[universal-argument]' prefix, expand all columns.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-table-shrink "org-table-fold" "\
+Shrink all columns with a width cookie in the table at point.
+
+Columns without a width cookie are expanded.
+
+Optional arguments BEGIN and END, when non-nil, specify the
+beginning and end position of the current table.
+
+(fn &optional BEGIN END)" '(org-mode))
+(autoload 'org-table-expand "org-table-fold" "\
+Expand all columns in the table at point.
+Optional arguments BEGIN and END, when non-nil, specify the
+beginning and end position of the current table.
+
+(fn &optional BEGIN END)" '(org-mode))
+(register-definition-prefixes "org-table-fold" '("org-table-"))
+
+
+;;; Generated autoloads from org-table-formula.el
+
+(autoload 'org-table-toggle-formula-debugger "org-table-formula" "\
+Toggle the formula debugger in tables." '(org-mode))
+(autoload 'org-table-get-stored-formulas "org-table-formula" "\
+Return an alist with the stored formulas directly after current table.
+By default, only return active formulas, i.e., formulas located
+on the first line after the table.  However, if optional argument
+LOCATION is a buffer position, consider the formulas there.
+
+(fn &optional NOERROR LOCATION)")
+(autoload 'org-table-maybe-eval-formula "org-table-formula" "\
+Check if the current field starts with \"=\" or \":=\".
+If yes, store the formula and apply it.")
+(autoload 'org-table-rotate-recalc-marks "org-table-formula" "\
+Rotate the recalculation mark in the first column.
+If in any row, the first field is not consistent with a mark,
+insert a new column for the markers.
+When there is an active region, change all the lines in the region,
+after prompting for the marking character.
+After each change, a message will be displayed indicating the meaning
+of the new mark.
+
+(fn &optional NEWCHAR)" '(org-mode))
+(autoload 'org-table-maybe-recalculate-line "org-table-formula" "\
+Recompute the current line if marked for it, and if we haven't just done it." '(org-mode))
+(autoload 'org-table-eval-formula "org-table-formula" "\
+Replace the table field value at the cursor by the result of a calculation.
+
+In a table, this command replaces the value in the current field with the
+result of a formula.  It also installs the formula as the \"current\" column
+formula, by storing it in a special line below the table.  When called
+with a `\\[universal-argument]' prefix the formula is installed as a field formula.
+
+When called with a `\\[universal-argument] \\[universal-argument]' prefix, insert the active equation for the field
+back into the current field, so that it can be edited there.  This is useful
+in order to use \\<org-table-fedit-map>`\\[org-table-show-reference]' to check the referenced fields.
+
+When called, the command first prompts for a formula, which is read in
+the minibuffer.  Previously entered formulas are available through the
+history list, and the last used formula is offered as a default.
+These stored formulas are adapted correctly when moving, inserting, or
+deleting columns with the corresponding commands.
+
+The formula can be any algebraic expression understood by the Calc package.
+For details, see the Org mode manual.
+
+This function can also be called from Lisp programs and offers
+additional arguments: EQUATION can be the formula to apply.  If this
+argument is given, the user will not be prompted.
+
+SUPPRESS-ALIGN is used to speed-up recursive calls by by-passing
+unnecessary aligns.
+
+SUPPRESS-CONST suppresses the interpretation of constants in the
+formula, assuming that this has been done already outside the
+function.
+
+SUPPRESS-STORE means the formula should not be stored, either
+because it is already stored, or because it is a modified
+equation that should not overwrite the stored one.
+
+SUPPRESS-ANALYSIS prevents analyzing the table and checking
+location of point.
+
+(fn &optional ARG EQUATION SUPPRESS-ALIGN SUPPRESS-CONST SUPPRESS-STORE SUPPRESS-ANALYSIS)" '(org-mode))
+(autoload 'org-table-recalculate "org-table-formula" "\
+Recalculate the current table line by applying all stored formulas.
+
+With prefix arg ALL, do this for all lines in the table.
+
+When called with a `\\[universal-argument] \\[universal-argument]' prefix, or if ALL is the symbol `iterate',
+recompute the table until it no longer changes.
+
+If NOALIGN is not nil, do not re-align the table after the computations
+are done.  This is typically used internally to save time, if it is
+known that the table will be realigned a little later anyway.
+
+(fn &optional ALL NOALIGN)" '(org-mode))
+(autoload 'org-table-iterate "org-table-formula" "\
+Recalculate the table until it does not change anymore.
+The maximum number of iterations is 10, but you can choose a different value
+with the prefix ARG.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-table-recalculate-buffer-tables "org-table-formula" "\
+Recalculate all tables in the current buffer." '(org-mode))
+(autoload 'org-table-iterate-buffer-tables "org-table-formula" "\
+Iterate all tables in the buffer, to converge inter-table dependencies." '(org-mode))
+(register-definition-prefixes "org-table-formula" '("org-"))
+
+
+;;; Generated autoloads from org-table-formula-edit.el
+
+(autoload 'org-table-edit-formulas "org-table-formula-edit" "\
+Edit the formulas of the current table in a separate buffer." '(org-mode))
+(autoload 'org-table-toggle-coordinate-overlays "org-table-formula-edit" "\
+Toggle the display of Row/Column numbers in tables." '(org-mode))
+(autoload 'org-table-field-info "org-table-formula-edit" "\
+Show info about the current field, and highlight any reference at point.
+
+(fn ARG)" '(org-mode))
+(register-definition-prefixes "org-table-formula-edit" '("org-"))
+
+
+;;; Generated autoloads from org-table-header-line-mode.el
+
+(autoload 'org-table-header-line-mode "org-table-header-line-mode" "\
+Display the first row of the table at point in the header line.
+
+This is a minor mode.  If called interactively, toggle the
+`Org-Table-Header-Line mode' mode.  If the prefix argument is positive,
+enable the mode, and if it is zero or negative, disable the mode.
+
+If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
+mode if ARG is nil, omitted, or is a positive number.  Disable the mode
+if ARG is a negative number.
+
+To check whether the minor mode is enabled in the current buffer,
+evaluate the variable `org-table-header-line-mode'.
+
+The mode's hook is called both when the mode is enabled and when it is
+disabled.
+
+(fn &optional ARG)" t)
+(register-definition-prefixes "org-table-header-line-mode" '("org-table-"))
+
+
+;;; Generated autoloads from org-table-move.el
+
+(autoload 'org-table-next-field "org-table-move" "\
+Go to the next field in the current table, creating new lines as needed.
+Before doing so, re-align the table if necessary." '(org-mode))
+(autoload 'org-table-previous-field "org-table-move" "\
+Go to the previous field in the table.
+Before doing so, re-align the table if necessary." '(org-mode))
+(autoload 'org-table-next-row "org-table-move" "\
+Go to the next row (same column) in the current table.
+When next row is an hline or outside the table, create a new empty
+row.  Before doing so, re-align the table if necessary." '(org-mode))
+(autoload 'org-table-find-dataline "org-table-move" "\
+Find a data line in the current table, which is needed for column commands.
+This function assumes point is in a table.  Raise an error when
+there is no data row below.")
+(register-definition-prefixes "org-table-move" '("org-table-"))
 
 
 ;;; Generated autoloads from org-tags.el
@@ -4694,6 +4802,11 @@ in Lisp code use `org-set-tags' instead.
 
 (fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-tags" '("org-"))
+
+
+;;; Generated autoloads from org-tags-common.el
+
+(register-definition-prefixes "org-tags-common" '("org-"))
 
 
 ;;; Generated autoloads from org-tempo.el
@@ -4884,6 +4997,44 @@ Inserted by installing Org mode or when a release is made.")
 (autoload 'org-git-version "org-version" "\
 The Git version of Org mode.
 Inserted by installing Org or when a release is made.")
+
+
+;;; Generated autoloads from orgtbl-mode.el
+
+(autoload 'turn-on-orgtbl "orgtbl-mode" "\
+Unconditionally turn on `orgtbl-mode'.")
+(autoload 'orgtbl-mode "orgtbl-mode" "\
+The Org mode table editor as a minor mode for use in other modes.
+
+This is a minor mode.  If called interactively, toggle the `OrgTbl mode'
+mode.  If the prefix argument is positive, enable the mode, and if it is
+zero or negative, disable the mode.
+
+If called from Lisp, toggle the mode if ARG is `toggle'.  Enable the
+mode if ARG is nil, omitted, or is a positive number.  Disable the mode
+if ARG is a negative number.
+
+To check whether the minor mode is enabled in the current buffer,
+evaluate the variable `orgtbl-mode'.
+
+The mode's hook is called both when the mode is enabled and when it is
+disabled.
+
+(fn &optional ARG)" t)
+(defvar orgtbl-exp-regexp "^\\([-+]?[0-9][0-9.]*\\)[eE]\\([-+]?[0-9]+\\)$" "\
+Regular expression matching exponentials as produced by calc.")
+(autoload 'orgtbl-ascii-plot "orgtbl-mode" "\
+Draw an ASCII bar plot in a column.
+
+With cursor in a column containing numerical values, this function
+will draw a plot in a new column.
+
+ASK, if given, is a numeric prefix to override the default 12
+characters width of the plot.  ASK may also be the `\\[universal-argument]' prefix,
+which will prompt for the width.
+
+(fn &optional ASK)" t)
+(register-definition-prefixes "orgtbl-mode" '("org"))
 
 
 ;;; Generated autoloads from ox.el

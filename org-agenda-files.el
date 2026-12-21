@@ -28,9 +28,10 @@
 ;;; Code:
 
 (require 'org-macs)
-(require 'org-mode)
 (require 'org-element-context)
 (require 'org-mode-common)
+(require 'org-tags)
+(require 'org-mode)
 
 ;;; Customizing files managed by Org mode
 
@@ -479,6 +480,7 @@ The agenda files are the files processed by
       (setq org-agenda-files list)
       (customize-save-variable 'org-agenda-files org-agenda-files))))
 
+;;;###autoload
 (defun org-edit-agenda-file-list ()
   "Edit the list of agenda files.
 Depending on setup, this either uses customize to edit the variable
@@ -625,11 +627,6 @@ If the current buffer does not, find the first agenda file."
 		  (not (equal (file-truename file) tcf)))))
     (find-file (car (or files fs)))
     (when (buffer-base-buffer) (pop-to-buffer-same-window (buffer-base-buffer)))))
-
-;; FIXME: This is slightly out of scope - helper function to create
-;; menu `find-file' entry.
-(defun org-file-menu-entry (file)
-  (vector file (list 'find-file file) t))
 
 (provide 'org-agenda-files)
 
