@@ -2854,6 +2854,56 @@ disabled.
 
 ;;; Generated autoloads from org-indent-static.el
 
+(autoload 'org-indent-line "org-indent-static" "\
+Indent line depending on context.
+
+Indentation is done according to the following rules:
+
+  - Footnote definitions, diary sexps, headlines and inline tasks
+    have to start at column 0.
+
+  - On the very first line of an element, consider, in order, the
+    next rules until one matches:
+
+    1. If there's a sibling element before, ignoring footnote
+       definitions and inline tasks, indent like its first line.
+
+    2. If element has a parent, indent like its contents.  More
+       precisely, if parent is an item, indent after the bullet.
+       Else, indent like parent's first line.
+
+    3. Otherwise, indent relatively to current level, if
+       `org-adapt-indentation' is t, or to left margin.
+
+  - On a blank line at the end of an element, indent according to
+    the type of the element.  More precisely
+
+    1. If element is a plain list, an item, or a footnote
+       definition, indent like the very last element within.
+
+    2. If element is a paragraph, indent like its last non blank
+       line.
+
+    3. Otherwise, indent like its very first line.
+
+  - In the code part of a source block, use language major mode
+    to indent current line if `org-src-tab-acts-natively' is
+    non-nil.
+
+  - Otherwise, indent like the first non-blank line above.
+
+The function doesn't indent an item as it could break the whole
+list structure.  Instead, use \\<org-mode-map>`\\[org-shiftmetaleft]' or `\\[org-shiftmetaright]'.
+
+Also align node properties according to `org-property-format'." '(org-mode))
+(autoload 'org-indent-region "org-indent-static" "\
+Indent each non-blank line in the region.
+Called from a program, START and END specify the region to
+indent.  The function will not indent contents of example blocks,
+verse blocks and export blocks as leading white spaces are
+assumed to be significant there.
+
+(fn START END)" '(org-mode))
 (register-definition-prefixes "org-indent-static" '("org-"))
 
 
@@ -3956,6 +4006,10 @@ in the current file.
 Throw an error when trying to set a property with an invalid name.
 
 (fn PROPERTY VALUE)" '(org-mode))
+(autoload 'org-add-log-current-headline "org-property" "\
+Return current headline or nil.
+This function ignores inlinetasks.  It is meant to be used as
+`add-log-current-defun-function' value.")
 (register-definition-prefixes "org-property" '("org-"))
 
 

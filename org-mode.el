@@ -28,16 +28,11 @@
 
 (require 'org-load)
 
-(require 'outline)
-(require 'thingatpt)
 (require 'pcomplete)
 (require 'org-element)
 (require 'org-mode-common)
 (require 'org-tags-common)
 (require 'org-macro)
-(require 'org-property)
-(require 'org-table-align)
-(require 'org-faces)
 (require 'org-font-lock)
 
 (defvar org-enforce-todo-dependencies)
@@ -403,12 +398,18 @@ related expressions."
 	     org-tag-persistent-alist
 	     (let ((tags (org-element-property :TAGS org-data)))
 	       (if tags
-		   (org-tag-string-to-alist
-		    (mapconcat #'identity tags "\n"))
+                   (progn
+                     (require 'org-tags)
+                     (declare-function org-tag-string-to-alist "org-tags" (s))
+		     (org-tag-string-to-alist
+		      (mapconcat #'identity tags "\n")))
 		 org-tag-alist))))
       ;; Used for tag completion.
-      (setq org-tag-groups-alist
-	    (org-tag-alist-to-groups org-current-tag-alist))
+      (when org-current-tag-alist
+        (require 'org-tags)
+        (declare-function org-tag-alist-to-groups "org-tags" (alist))
+        (setq org-tag-groups-alist
+	      (org-tag-alist-to-groups org-current-tag-alist)))
       (unless tags-only
         ;; FIXME: `org-keyword-properties' is set for backwards
         ;; compatibility.  org-data element properties should be used
@@ -745,12 +746,6 @@ Respect keys that are already there."
   (setq imenu-create-index-function #'org-imenu-get-tree)
   (add-hook 'imenu-after-jump-hook #'org-imenu-reveal nil 'local))
 
-(defun org-add-log-current-headline ()
-  "Return current headline or nil.
-This function ignores inlinetasks.  It is meant to be used as
-`add-log-current-defun-function' value."
-  (org-with-limited-levels (org-get-heading t t t t)))
-
 ;; Reveal point upon jumping to mark.
 ;; FIXME: This ought to be configurable by the means of major mode
 ;; setup, but it is not, so we use advice.  We should eventually file
@@ -766,34 +761,6 @@ This function ignores inlinetasks.  It is meant to be used as
 
 (defvar org-agenda-file-menu-enabled t
   "When non-nil, refresh Agenda files in Org menu when loading Org.")
-
-(defun org-file-menu-entry (file)
-  (vector file (list 'find-file file) t))
-
-(defun org-install-agenda-files-menu ()
-  "Install agenda file menu."
-  (require 'org-agenda-files)
-  (declare-function org-agenda-files "org-agenda-files"
-                    (&optional unrestricted archives))
-  (let ((bl (buffer-list)))
-    (save-excursion
-      (while bl
-	(set-buffer (pop bl))
-	(when (derived-mode-p 'org-mode) (setq bl nil)))
-      (when (derived-mode-p 'org-mode)
-	(easy-menu-change
-	 '("Org") "File List for Agenda"
-	 (append
-	  (list
-	   ["Edit File List" (org-edit-agenda-file-list) t]
-	   ["Add/Move Current File to Front" org-agenda-file-to-front t]
-	   ["Remove Current File" org-remove-file t]
-	   ["Cycle Through Files" org-cycle-agenda-files t]
-	   ["Occur in Files" org-occur-in-agenda-files t]
-	   "--")
-	  (mapcar #'org-file-menu-entry
-		  ;; Prevent initialization from failing.
-		  (ignore-errors (org-agenda-files t)))))))))
 
 
 ;;; Define Org major mode
@@ -843,6 +810,8 @@ The following commands are available:
             #'org--set-tab-width 90 'local)
   (org-load-modules-maybe)
   (when org-agenda-file-menu-enabled
+    (require 'org-agenda-files)
+    (declare-function org-install-agenda-files-menu "org-agenda-files" ())
     (org-install-agenda-files-menu))
   (setq-local outline-regexp org-outline-regexp)
   (setq-local outline-level 'org-outline-level)
