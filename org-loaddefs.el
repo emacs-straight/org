@@ -134,6 +134,17 @@ Evaluate BODY in edit buffer if there is a code block at point.
 Return t if a code block was found at point, nil otherwise.
 
 (fn &rest BODY)" nil t)
+(autoload 'org-babel-do-key-sequence-in-edit-buffer "ob-core" "\
+Read key sequence KEY and execute the command in edit buffer.
+Enter a key sequence to be executed in the language major-mode
+edit buffer.  For example, TAB will alter the contents of the
+Org code block according to the effect of TAB in the language
+major mode buffer.  For languages that support interactive
+sessions, this can be used to send code from the Org buffer
+to the session for evaluation using the native major mode
+evaluation mechanisms.
+
+(fn KEY)" '(org-mode))
 (autoload 'org-babel-open-src-block-result "ob-core" "\
 Open results of source block at point.
 
@@ -231,6 +242,26 @@ With optional prefix argument ARG, jump backward ARG many source blocks.
 (fn &optional ARG)" '(org-mode))
 (autoload 'org-babel-mark-block "ob-core" "\
 Mark current source block." '(org-mode))
+(autoload 'org-babel-demarcate-block "ob-core" "\
+Wrap or split the code in an active region or at point.
+
+With prefix argument ARG, also create a new heading at point.
+
+When called from inside of a code block the current block is
+split.  When called from outside of a code block a new code block
+is created.  In both cases if the region is demarcated and if the
+region is not active then the point is demarcated.
+
+When called within blank lines after a code block, create a new code
+block of the same language as the previous.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-babel-remove-result-one-or-many "ob-core" "\
+Remove the result of the current source block.
+If called with prefix argument ARG, remove all result blocks in the
+buffer.
+
+(fn ARG)" '(org-mode))
 (register-definition-prefixes "ob-core" '("org-"))
 
 
@@ -343,6 +374,10 @@ byte-compiled before it is loaded.
 
 ;;; Generated autoloads from ob-lob.el
 
+(autoload 'org-babel-lob-ingest "ob-lob" "\
+Add all named source blocks defined in FILE to `org-babel-library-of-babel'.
+
+(fn &optional FILE)" t)
 (autoload 'org-babel-lob-execute-maybe "ob-lob" "\
 Execute a Library of Babel source block, if appropriate.
 Detect if this is context for a Library Of Babel source block and
@@ -3883,6 +3918,20 @@ If the file does not exist, throw an error.
 (register-definition-prefixes "org-open-file" '("org-"))
 
 
+;;; Generated autoloads from org-outline.el
+
+(autoload 'org-get-heading "org-outline" "\
+Return the heading of the current entry, without the stars.
+When NO-TAGS is non-nil, don't include tags.
+When NO-TODO is non-nil, don't include TODO keywords.
+When NO-PRIORITY is non-nil, don't include priority cookie.
+When NO-COMMENT is non-nil, don't include COMMENT string.
+Return nil before first heading.
+
+(fn &optional NO-TAGS NO-TODO NO-PRIORITY NO-COMMENT)")
+(register-definition-prefixes "org-outline" '("org-"))
+
+
 ;;; Generated autoloads from org-pcomplete.el
 
 (autoload 'org-command-at-point "org-pcomplete" "\
@@ -3956,6 +4005,11 @@ interactive prompt, it will automatically be converted to uppercase.
 
 (fn &optional ACTION)" '(org-mode))
 (register-definition-prefixes "org-priority" '("org-"))
+
+
+;;; Generated autoloads from org-priority-common.el
+
+(register-definition-prefixes "org-priority-common" '("org-"))
 
 
 ;;; Generated autoloads from org-property.el

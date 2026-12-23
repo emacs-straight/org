@@ -247,11 +247,17 @@ When CLJS-P is non-nil, use a cljs connection instead of clj.
 The PARAMS from Babel are not used in this function."
   (org-require-package 'cider "Cider")
   (let ((connection (cider-current-connection (if cljs-p "cljs" "clj"))))
-    (unless connection (sesman-start-session 'CIDER))
+    (unless connection
+      (when noninteractive
+        (error "The function 'cider' can only be run interactively"))
+      (sesman-start-session 'CIDER))
     (if (not connection)
 	;; Display in the result instead of using `user-error'
         "Please reevaluate when nREPL is connected"
       (let ((response (nrepl-sync-request:eval expanded connection)))
+        (when-let* ((error-msg (nrepl-dict-get response "err")))
+          (org-babel-eval-error-notify
+           (nrepl-dict-get response "status") error-msg))
         (or (nrepl-dict-get response "root-ex")
 	    (nrepl-dict-get response "ex")
 	    (nrepl-dict-get response "out"))))))
