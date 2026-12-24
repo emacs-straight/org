@@ -2542,7 +2542,7 @@ This function may modify match data.
 
 ;;; Generated autoloads from org-element-ast.el
 
-(register-definition-prefixes "org-element-ast" '("org-element-"))
+(register-definition-prefixes "org-element-ast" '("org-e"))
 
 
 ;;; Generated autoloads from org-element-context.el
@@ -4067,6 +4067,11 @@ This function ignores inlinetasks.  It is meant to be used as
 (register-definition-prefixes "org-property" '("org-"))
 
 
+;;; Generated autoloads from org-property-core.el
+
+(register-definition-prefixes "org-property-core" '("org-"))
+
+
 ;;; Generated autoloads from org-protocol.el
 
 (register-definition-prefixes "org-protocol" '("org-"))
@@ -4917,6 +4922,11 @@ in Lisp code use `org-set-tags' instead.
 (register-definition-prefixes "org-tags-common" '("org-"))
 
 
+;;; Generated autoloads from org-tags-core.el
+
+(register-definition-prefixes "org-tags-core" '("org-"))
+
+
 ;;; Generated autoloads from org-tempo.el
 
 (register-definition-prefixes "org-tempo" '("org-tempo-"))
@@ -5147,18 +5157,6 @@ which will prompt for the width.
 
 ;;; Generated autoloads from ox.el
 
-(autoload 'org-export-get-backend "ox" "\
-Return export backend named after NAME.
-NAME is a symbol.  Return nil if no such backend is found.
-
-(fn NAME)")
-(autoload 'org-export-derived-backend-p "ox" "\
-Non-nil if BACKEND is derived from one of BACKENDS.
-BACKEND is an export backend, as returned by, e.g.,
-`org-export-create-backend', or a symbol referring to
-a registered backend.  BACKENDS is constituted of symbols.
-
-(fn BACKEND &rest BACKENDS)")
 (autoload 'org-export-get-environment "ox" "\
 Collect export options from the current buffer.
 
@@ -5334,26 +5332,6 @@ or FILE.
 
 (fn BACKEND FILE &optional ASYNC SUBTREEP VISIBLE-ONLY BODY-ONLY EXT-PLIST POST-PROCESS)")
 (function-put 'org-export-to-file 'lisp-indent-function 2)
-(autoload 'org-export-dispatch "ox" "\
-Export dispatcher for Org mode.
-
-It provides an access to common export related tasks in a buffer.
-Its interface comes in two flavors: standard and expert.
-
-While both share the same set of bindings, only the former
-displays the valid keys associations in a dedicated buffer.
-Scrolling (resp. line-wise motion) in this buffer is done with
-SPC and DEL (resp. C-n and C-p) keys.
-
-Set variable `org-export-dispatch-use-expert-ui' to switch to one
-flavor or the other.
-
-When ARG is `\\[universal-argument]', repeat the last export action, with the same
-set of options used back then, on the current buffer.
-
-When ARG is `\\[universal-argument] \\[universal-argument]', display the asynchronous export stack.
-
-(fn &optional ARG)" t)
 (register-definition-prefixes "ox" '("org-"))
 
 
@@ -5454,6 +5432,23 @@ Return output file name.
 
 (fn PLIST FILENAME PUB-DIR)")
 (register-definition-prefixes "ox-ascii" '("org-"))
+
+
+;;; Generated autoloads from ox-backend.el
+
+(autoload 'org-export-get-backend "ox-backend" "\
+Return export backend named after NAME.
+NAME is a symbol.  Return nil if no such backend is found.
+
+(fn NAME)")
+(autoload 'org-export-derived-backend-p "ox-backend" "\
+Non-nil if BACKEND is derived from one of BACKENDS.
+BACKEND is an export backend, as returned by, e.g.,
+`org-export-create-backend', or a symbol referring to
+a registered backend.  BACKENDS is constituted of symbols.
+
+(fn BACKEND &rest BACKENDS)")
+(register-definition-prefixes "ox-backend" '("org-export-"))
 
 
 ;;; Generated autoloads from ox-beamer.el
@@ -5600,6 +5595,31 @@ Return output file name.
 
 (fn PLIST FILENAME PUB-DIR)")
 (register-definition-prefixes "ox-beamer" '("org-beamer-"))
+
+
+;;; Generated autoloads from ox-dispatch.el
+
+(autoload 'org-export-dispatch "ox-dispatch" "\
+Export dispatcher for Org mode.
+
+It provides an access to common export related tasks in a buffer.
+Its interface comes in two flavors: standard and expert.
+
+While both share the same set of bindings, only the former
+displays the valid keys associations in a dedicated buffer.
+Scrolling (resp. line-wise motion) in this buffer is done with
+SPC and DEL (resp. C-n and C-p) keys.
+
+Set variable `org-export-dispatch-use-expert-ui' to switch to one
+flavor or the other.
+
+When ARG is `\\[universal-argument]', repeat the last export action, with the same
+set of options used back then, on the current buffer.
+
+When ARG is `\\[universal-argument] \\[universal-argument]', display the asynchronous export stack.
+
+(fn &optional ARG)" t)
+(register-definition-prefixes "ox-dispatch" '("org-export-"))
 
 
 ;;; Generated autoloads from ox-html.el
