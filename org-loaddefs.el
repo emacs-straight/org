@@ -37,30 +37,177 @@
 (register-definition-prefixes "ob-comint" '("org-babel-comint-"))
 
 
-;;; Generated autoloads from ob-core.el
+;;; Generated autoloads from ob-commands.el
 
-(autoload 'org-babel-execute-safely-maybe "ob-core" "\
+(autoload 'org-babel-goto-src-block-head "ob-commands" "\
+Go to the beginning of the current code block." '(org-mode))
+(autoload 'org-babel-goto-named-src-block "ob-commands" "\
+Go to a source-code block with NAME.
+
+(fn NAME)" '(org-mode))
+(autoload 'org-babel-goto-named-result "ob-commands" "\
+Go to a result with NAME.
+
+(fn NAME)" '(org-mode))
+(autoload 'org-babel-next-src-block "ob-commands" "\
+Jump to the next source block.
+With optional prefix argument ARG, jump forward ARG many source blocks.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-babel-previous-src-block "ob-commands" "\
+Jump to the previous source block.
+With optional prefix argument ARG, jump backward ARG many source blocks.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-babel-open-src-block-result "ob-commands" "\
+Open results of source block at point.
+
+If `point' is on a source block then open the results of the source
+code block, otherwise return nil.  With optional prefix argument
+RE-RUN the source-code block is evaluated even if results already
+exist.
+
+(fn &optional RE-RUN)" '(org-mode))
+(autoload 'org-babel-execute-buffer "ob-commands" "\
+Execute source code blocks in a buffer.
+Prefix argument ARG is passed to `org-babel-execute-src-block'.
+Call `org-babel-execute-src-block' on every source block in
+the current buffer.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-babel-execute-subtree "ob-commands" "\
+Execute source code blocks in a subtree.
+Call `org-babel-execute-src-block' on every source block in
+the current subtree, passing over the prefix argument ARG.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-babel-execute-safely-maybe "ob-commands" "\
 Maybe `org-babel-execute-maybe'.
 This function does nothing unless `org-babel-no-eval-on-ctrl-c-ctrl-c'
 is non-nil.")
-(autoload 'org-babel-execute-maybe "ob-core" "\
+(autoload 'org-babel-execute-maybe "ob-commands" "\
 Execute src block or babel call at point." '(org-mode))
-(autoload 'org-babel-view-src-block-info "ob-core" "\
-Display information on the current source block.
-This includes header arguments, language and name, and is largely
-a window into the `org-babel-get-src-block-info' function." '(org-mode))
-(autoload 'org-babel-expand-src-block-maybe "ob-core" "\
+(autoload 'org-babel-expand-src-block-maybe "ob-commands" "\
 Conditionally expand a source block.
 Detect if this is context for an org-babel src-block and if so
 then run `org-babel-expand-src-block'." '(org-mode))
-(autoload 'org-babel-load-in-session-maybe "ob-core" "\
+(autoload 'org-babel-expand-src-block "ob-commands" "\
+Expand the current source code block or block specified by INFO.
+INFO is the output of `org-babel-get-src-block-info'.
+PARAMS defines inherited header arguments.
+
+Expand according to the source code block's header
+arguments and pop open the results in a preview buffer.
+
+(fn &optional ARG INFO PARAMS)" '(org-mode))
+(autoload 'org-babel-load-in-session "ob-commands" "\
+Load the body of the current source-code block.
+When optional argument INFO is non-nil, use source block defined in
+INFO, as returned by `org-babel-get-src-block-info'.
+
+Evaluate the header arguments for the source block before
+entering the session.  After loading the body this pops open the
+session.
+
+(fn &optional ARG INFO)" '(org-mode))
+(autoload 'org-babel-load-in-session-maybe "ob-commands" "\
 Conditionally load a source block in a session.
 Detect if this is context for an org-babel src-block and if so
 then run `org-babel-load-in-session'." '(org-mode))
-(autoload 'org-babel-pop-to-session-maybe "ob-core" "\
+(autoload 'org-babel-pop-to-session-maybe "ob-commands" "\
 Conditionally pop to a session.
 Detect if this is context for an org-babel src-block and if so
 then run `org-babel-switch-to-session'." '(org-mode))
+(autoload 'org-babel-initiate-session "ob-commands" "\
+Initiate session for current code block or the block defined by INFO.
+If called with a prefix argument ARG, then resolve any variable
+references in the header arguments and assign these variables in
+the session.  Copy the body of the code block to the kill ring.
+
+(fn &optional ARG INFO)" '(org-mode))
+(autoload 'org-babel-switch-to-session "ob-commands" "\
+Switch to the session of the current code block or block defined by INFO.
+Uses `org-babel-initiate-session' to start the session.  If called
+with a prefix argument ARG, then this is passed on to
+`org-babel-initiate-session'.
+
+(fn &optional ARG INFO)" '(org-mode))
+(autoload 'org-babel-switch-to-session-with-code "ob-commands" "\
+Switch to code buffer and display session.
+Prefix argument ARG is passed to `org-babel-switch-to-session'.
+
+(fn &optional ARG INFO)" '(org-mode))
+(autoload 'org-babel-insert-header-arg "ob-commands" "\
+Insert a header argument and its value.
+HEADER-ARG and VALUE, when provided, are the header argument name and
+its value.  When HEADER-ARG or VALUE are nil, offer interactive
+completion from lists of common args and values.
+
+(fn &optional HEADER-ARG VALUE)" '(org-mode))
+(autoload 'org-babel-demarcate-block "ob-commands" "\
+Wrap or split the code in an active region or at point.
+
+With prefix argument ARG, also create a new heading at point.
+
+When called from inside of a code block the current block is
+split.  When called from outside of a code block a new code block
+is created.  In both cases if the region is demarcated and if the
+region is not active then the point is demarcated.
+
+When called within blank lines after a code block, create a new code
+block of the same language as the previous.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-babel-hide-result-toggle-maybe "ob-commands" "\
+Toggle visibility of result at point." '(org-mode))
+(autoload 'org-babel-view-src-block-info "ob-commands" "\
+Display information on the current source block.
+This includes header arguments, language and name, and is largely
+a window into the `org-babel-get-src-block-info' function." '(org-mode))
+(autoload 'org-babel-check-src-block "ob-commands" "\
+Check for misspelled header arguments in the current code block." '(org-mode))
+(autoload 'org-babel-mark-block "ob-commands" "\
+Mark current source block." '(org-mode))
+(autoload 'org-babel-remove-result-one-or-many "ob-commands" "\
+Remove the result of the current source block.
+If called with prefix argument ARG, remove all result blocks in the
+buffer.
+
+(fn ARG)" '(org-mode))
+(register-definition-prefixes "ob-commands" '("org-babel-"))
+
+
+;;; Generated autoloads from ob-core.el
+
+(autoload 'org-babel-lob-ingest "ob-core" "\
+Add all named source blocks defined in FILE to `org-babel-library-of-babel'.
+
+(fn &optional FILE)" t)
+(autoload 'org-babel-lob-execute-maybe "ob-core" "\
+Execute a Library of Babel source block, if appropriate.
+Detect if this is context for a Library Of Babel source block and
+if so then run the appropriate source block from the Library." '(org-mode))
+(autoload 'org-babel-lob-get-info "ob-core" "\
+Return internal representation for Library of Babel function call.
+
+Consider DATUM, when provided, or element at point otherwise.
+
+When optional argument NO-EVAL is non-nil, Babel does not resolve
+remote variable references; a process which could likely result
+in the execution of other code blocks, and do not evaluate Lisp
+values in parameters.
+
+The evaluation happens in the context of DATUM (babel call or inline
+babel call) for its local arguments, while evaluation of the references
+code block happens in the context (with point at) of that block.
+`org-babel-current-src-block-location' is bound to DATUM position
+during evaluation.
+
+Return nil when not on an appropriate location.  Otherwise return
+a list compatible with `org-babel-get-src-block-info', which
+see.
+
+(fn &optional DATUM NO-EVAL)")
 (autoload 'org-babel-execute-src-block "ob-core" "\
 Execute the current source code block and return the result.
 Insert the results of execution into the buffer.  Source code
@@ -82,187 +229,29 @@ execution of the source block.  If not provided then informed
 guess will be made.
 
 (fn &optional ARG INFO PARAMS EXECUTOR-TYPE)" '(org-mode))
-(autoload 'org-babel-expand-src-block "ob-core" "\
-Expand the current source code block or block specified by INFO.
-INFO is the output of `org-babel-get-src-block-info'.
-PARAMS defines inherited header arguments.
-
-Expand according to the source code block's header
-arguments and pop open the results in a preview buffer.
-
-(fn &optional ARG INFO PARAMS)" '(org-mode))
-(autoload 'org-babel-check-src-block "ob-core" "\
-Check for misspelled header arguments in the current code block." '(org-mode))
-(autoload 'org-babel-insert-header-arg "ob-core" "\
-Insert a header argument and its value.
-HEADER-ARG and VALUE, when provided, are the header argument name and
-its value.  When HEADER-ARG or VALUE are nil, offer interactive
-completion from lists of common args and values.
-
-(fn &optional HEADER-ARG VALUE)" '(org-mode))
-(autoload 'org-babel-load-in-session "ob-core" "\
-Load the body of the current source-code block.
-When optional argument INFO is non-nil, use source block defined in
-INFO, as returned by `org-babel-get-src-block-info'.
-
-Evaluate the header arguments for the source block before
-entering the session.  After loading the body this pops open the
-session.
-
-(fn &optional ARG INFO)" '(org-mode))
-(autoload 'org-babel-initiate-session "ob-core" "\
-Initiate session for current code block or the block defined by INFO.
-If called with a prefix argument ARG, then resolve any variable
-references in the header arguments and assign these variables in
-the session.  Copy the body of the code block to the kill ring.
-
-(fn &optional ARG INFO)" '(org-mode))
-(autoload 'org-babel-switch-to-session "ob-core" "\
-Switch to the session of the current code block or block defined by INFO.
-Uses `org-babel-initiate-session' to start the session.  If called
-with a prefix argument ARG, then this is passed on to
-`org-babel-initiate-session'.
-
-(fn &optional ARG INFO)" '(org-mode))
-(autoload 'org-babel-switch-to-session-with-code "ob-core" "\
-Switch to code buffer and display session.
-Prefix argument ARG is passed to `org-babel-switch-to-session'.
-
-(fn &optional ARG INFO)" '(org-mode))
-(autoload 'org-babel-do-in-edit-buffer "ob-core" "\
-Evaluate BODY in edit buffer if there is a code block at point.
-Return t if a code block was found at point, nil otherwise.
-
-(fn &rest BODY)" nil t)
-(autoload 'org-babel-do-key-sequence-in-edit-buffer "ob-core" "\
-Read key sequence KEY and execute the command in edit buffer.
-Enter a key sequence to be executed in the language major-mode
-edit buffer.  For example, TAB will alter the contents of the
-Org code block according to the effect of TAB in the language
-major mode buffer.  For languages that support interactive
-sessions, this can be used to send code from the Org buffer
-to the session for evaluation using the native major mode
-evaluation mechanisms.
-
-(fn KEY)" '(org-mode))
-(autoload 'org-babel-open-src-block-result "ob-core" "\
-Open results of source block at point.
-
-If `point' is on a source block then open the results of the source
-code block, otherwise return nil.  With optional prefix argument
-RE-RUN the source-code block is evaluated even if results already
-exist.
-
-(fn &optional RE-RUN)" '(org-mode))
-(autoload 'org-babel-map-src-blocks "ob-core" "\
-Evaluate BODY forms on each source-block in FILE.
-If FILE is nil evaluate BODY forms on source blocks in current
-buffer.  During evaluation of BODY the following local variables
-are set relative to the currently matched code block.
-
-full-block ------- string holding the entirety of the code block
-beg-block -------- point at the beginning of the code block
-end-block -------- point at the end of the matched code block
-lang ------------- string holding the language of the code block
-beg-lang --------- point at the beginning of the lang
-end-lang --------- point at the end of the lang
-switches --------- string holding the switches
-beg-switches ----- point at the beginning of the switches
-end-switches ----- point at the end of the switches
-header-args ------ string holding the header-args
-beg-header-args -- point at the beginning of the header-args
-end-header-args -- point at the end of the header-args
-body ------------- string holding the body of the code block
-beg-body --------- point at the beginning of the body
-end-body --------- point at the end of the body
-
-(fn FILE &rest BODY)" nil t)
-(function-put 'org-babel-map-src-blocks 'lisp-indent-function 1)
-(autoload 'org-babel-map-inline-src-blocks "ob-core" "\
-Evaluate BODY forms on each inline source block in FILE.
-If FILE is nil evaluate BODY forms on source blocks in current
-buffer.
-
-(fn FILE &rest BODY)" nil t)
-(function-put 'org-babel-map-inline-src-blocks 'lisp-indent-function 1)
-(autoload 'org-babel-map-call-lines "ob-core" "\
-Evaluate BODY forms on each call line in FILE.
-If FILE is nil evaluate BODY forms on source blocks in current
-buffer.
-
-(fn FILE &rest BODY)" nil t)
-(function-put 'org-babel-map-call-lines 'lisp-indent-function 1)
-(autoload 'org-babel-map-executables "ob-core" "\
-Evaluate BODY forms on each active Babel code in FILE.
-If FILE is nil evaluate BODY forms on source blocks in current
-buffer.
-
-(fn FILE &rest BODY)" nil t)
-(function-put 'org-babel-map-executables 'lisp-indent-function 1)
-(autoload 'org-babel-execute-buffer "ob-core" "\
-Execute source code blocks in a buffer.
-Prefix argument ARG is passed to `org-babel-execute-src-block'.
-Call `org-babel-execute-src-block' on every source block in
-the current buffer.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-babel-execute-subtree "ob-core" "\
-Execute source code blocks in a subtree.
-Call `org-babel-execute-src-block' on every source block in
-the current subtree, passing over the prefix argument ARG.
-
-(fn &optional ARG)" '(org-mode))
 (autoload 'org-babel-sha1-hash "ob-core" "\
 Generate a sha1 hash based on the value of INFO.
 CONTEXT specifies the context of evaluation.  It can be `:eval',
 `:export', `:tangle'.  A nil value means `:eval'.
 
 (fn &optional INFO CONTEXT)" '(org-mode))
-(autoload 'org-babel-hide-result-toggle-maybe "ob-core" "\
-Toggle visibility of result at point." '(org-mode))
-(autoload 'org-babel-goto-src-block-head "ob-core" "\
-Go to the beginning of the current code block." '(org-mode))
-(autoload 'org-babel-goto-named-src-block "ob-core" "\
-Go to a source-code block with NAME.
-
-(fn NAME)" '(org-mode))
-(autoload 'org-babel-goto-named-result "ob-core" "\
-Go to a result with NAME.
-
-(fn NAME)" '(org-mode))
-(autoload 'org-babel-next-src-block "ob-core" "\
-Jump to the next source block.
-With optional prefix argument ARG, jump forward ARG many source blocks.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-babel-previous-src-block "ob-core" "\
-Jump to the previous source block.
-With optional prefix argument ARG, jump backward ARG many source blocks.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-babel-mark-block "ob-core" "\
-Mark current source block." '(org-mode))
-(autoload 'org-babel-demarcate-block "ob-core" "\
-Wrap or split the code in an active region or at point.
-
-With prefix argument ARG, also create a new heading at point.
-
-When called from inside of a code block the current block is
-split.  When called from outside of a code block a new code block
-is created.  In both cases if the region is demarcated and if the
-region is not active then the point is demarcated.
-
-When called within blank lines after a code block, create a new code
-block of the same language as the previous.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-babel-remove-result-one-or-many "ob-core" "\
-Remove the result of the current source block.
-If called with prefix argument ARG, remove all result blocks in the
-buffer.
-
-(fn ARG)" '(org-mode))
 (register-definition-prefixes "ob-core" '("org-"))
+
+
+;;; Generated autoloads from ob-core-read.el
+
+(register-definition-prefixes "ob-core-read" '("org-babel-"))
+
+
+;;; Generated autoloads from ob-core-result.el
+
+(autoload 'org-babel-hash-at-point "ob-core-result" "\
+Return the value of the hash at POINT.
+\\<org-mode-map>The hash is also added as the last element of the kill ring.
+This can be called with `\\[org-ctrl-c-ctrl-c]'.
+
+(fn &optional POINT)" '(org-mode))
+(register-definition-prefixes "ob-core-result" '("org-babel-"))
 
 
 ;;; Generated autoloads from ob-csharp.el
@@ -372,40 +361,6 @@ byte-compiled before it is loaded.
 (fn FILE &optional COMPILE)" t)
 
 
-;;; Generated autoloads from ob-lob.el
-
-(autoload 'org-babel-lob-ingest "ob-lob" "\
-Add all named source blocks defined in FILE to `org-babel-library-of-babel'.
-
-(fn &optional FILE)" t)
-(autoload 'org-babel-lob-execute-maybe "ob-lob" "\
-Execute a Library of Babel source block, if appropriate.
-Detect if this is context for a Library Of Babel source block and
-if so then run the appropriate source block from the Library." '(org-mode))
-(autoload 'org-babel-lob-get-info "ob-lob" "\
-Return internal representation for Library of Babel function call.
-
-Consider DATUM, when provided, or element at point otherwise.
-
-When optional argument NO-EVAL is non-nil, Babel does not resolve
-remote variable references; a process which could likely result
-in the execution of other code blocks, and do not evaluate Lisp
-values in parameters.
-
-The evaluation happens in the context of DATUM (babel call or inline
-babel call) for its local arguments, while evaluation of the references
-code block happens in the context (with point at) of that block.
-`org-babel-current-src-block-location' is bound to DATUM position
-during evaluation.
-
-Return nil when not on an appropriate location.  Otherwise return
-a list compatible with `org-babel-get-src-block-info', which
-see.
-
-(fn &optional DATUM NO-EVAL)")
-(register-definition-prefixes "ob-lob" '("org-babel-"))
-
-
 ;;; Generated autoloads from ob-lua.el
 
 (register-definition-prefixes "ob-lua" '("org-babel-"))
@@ -454,11 +409,6 @@ see.
 ;;; Generated autoloads from ob-python.el
 
 (register-definition-prefixes "ob-python" '("org-babel-"))
-
-
-;;; Generated autoloads from ob-ref.el
-
-(register-definition-prefixes "ob-ref" '("org-babel-ref-"))
 
 
 ;;; Generated autoloads from ob-ruby.el
@@ -982,6 +932,11 @@ to override `appt-message-warning-time'.
 (register-definition-prefixes "org-agenda" '("org-"))
 
 
+;;; Generated autoloads from org-agenda-common.el
+
+(register-definition-prefixes "org-agenda-common" '("org-"))
+
+
 ;;; Generated autoloads from org-agenda-diary.el
 
 (autoload 'org-diary "org-agenda-diary" "\
@@ -1065,11 +1020,6 @@ If the current buffer does not, find the first agenda file." t)
 (register-definition-prefixes "org-agenda-files" '("org-"))
 
 
-;;; Generated autoloads from org-agenda-global.el
-
-(register-definition-prefixes "org-agenda-global" '("org-"))
-
-
 ;;; Generated autoloads from org-agenda-line-format.el
 
 (register-definition-prefixes "org-agenda-line-format" '("org-"))
@@ -1086,12 +1036,6 @@ Do we have a reason to ignore this TODO entry because it has a time stamp?
 
 ;;; Generated autoloads from org-archive.el
 
-(autoload 'org-add-archive-files "org-archive" "\
-Splice the archive FILES into the list of files.
-This implies visiting all these files and finding out what the
-archive file is.
-
-(fn FILES)")
 (autoload 'org-archive-subtree "org-archive" "\
 Move the current subtree to the archive.
 The archive can be a certain top-level heading in the current
@@ -1131,7 +1075,18 @@ This command is set with the variable `org-archive-default-command'." '(org-mode
 (autoload 'org-archive-subtree-default-with-confirmation "org-archive" "\
 Archive the current subtree with the default command.
 This command is set with the variable `org-archive-default-command'." '(org-mode))
-(register-definition-prefixes "org-archive" '("org-"))
+(register-definition-prefixes "org-archive" '("org-archive-"))
+
+
+;;; Generated autoloads from org-archive-core.el
+
+(autoload 'org-add-archive-files "org-archive-core" "\
+Splice the archive FILES into the list of files.
+This implies visiting all these files and finding out what the
+archive file is.
+
+(fn FILES)")
+(register-definition-prefixes "org-archive-core" '("org-"))
 
 
 ;;; Generated autoloads from org-attach.el
@@ -1503,6 +1458,10 @@ Create a dynamic block capturing a column view table." '(org-mode))
 (eval-after-load 'org '(progn (org-dynamic-block-define "columnview" #'org-columns-insert-dblock)))
 (autoload 'org-agenda-columns "org-colview" "\
 Turn on or update column view in the agenda." '(org-agenda-mode))
+(autoload 'org-compute-property-at-point "org-colview" "\
+Compute the property at point.
+This looks for an enclosing column format, extracts the operator and
+then applies it to the property in the column format's scope." '(org-mode))
 (register-definition-prefixes "org-colview" '("org-"))
 
 
@@ -2787,13 +2746,6 @@ Switch to the buffer containing the entry with id ID.
 Move the cursor to that entry in that buffer.
 
 (fn ID)" t)
-(autoload 'org-id-find "org-id" "\
-Return the location of the entry with the id ID.
-The return value is a cons cell (file-name . position), or nil
-if there is no entry with that ID.
-With optional argument MARKERP, return the position as a new marker.
-
-(fn ID &optional MARKERP)")
 (autoload 'org-id-new "org-id" "\
 Create a new globally unique ID.
 
@@ -2808,19 +2760,6 @@ prefix even if `org-id-prefix' specifies one.
 So a typical ID could look like \"Org:4nd91V40HI\".
 
 (fn &optional PREFIX)")
-(autoload 'org-id-update-id-locations "org-id" "\
-Scan relevant files for IDs.
-Store the relation between files and corresponding IDs.
-This will scan all agenda files, all associated archives, all open Org
-files, and all files currently mentioned in `org-id-locations'.
-When FILES is given, scan also these files.
-If SILENT is non-nil, messages are suppressed.
-
-(fn &optional FILES SILENT)" t)
-(autoload 'org-id-find-id-file "org-id" "\
-Query the id database for the file in which ID is located.
-
-(fn ID)")
 (autoload 'org-id-store-link "org-id" "\
 Store a link to the current entry, using its ID.
 
@@ -2846,6 +2785,31 @@ non-nil.
 
 (fn &optional INTERACTIVE?)")
 (register-definition-prefixes "org-id" '("org-id-"))
+
+
+;;; Generated autoloads from org-id-search.el
+
+(autoload 'org-id-find "org-id-search" "\
+Return the location of the entry with the id ID.
+The return value is a cons cell (file-name . position), or nil
+if there is no entry with that ID.
+With optional argument MARKERP, return the position as a new marker.
+
+(fn ID &optional MARKERP)")
+(autoload 'org-id-update-id-locations "org-id-search" "\
+Scan relevant files for IDs.
+Store the relation between files and corresponding IDs.
+This will scan all agenda files, all associated archives, all open Org
+files, and all files currently mentioned in `org-id-locations'.
+When FILES is given, scan also these files.
+If SILENT is non-nil, messages are suppressed.
+
+(fn &optional FILES SILENT)" t)
+(autoload 'org-id-find-id-file "org-id-search" "\
+Query the id database for the file in which ID is located.
+
+(fn ID)")
+(register-definition-prefixes "org-id-search" '("org-id-"))
 
 
 ;;; Generated autoloads from org-imenu.el
@@ -3321,6 +3285,7 @@ In non-interactive uses, a reduced version string is output unless
 FULL is given.
 
 (fn &optional HERE FULL MESSAGE)" t)
+(autoload 'org-require-autoloaded-modules "org-load" nil t)
 (autoload 'org-load-modules-maybe "org-load" "\
 Load all extensions listed in `org-modules'.
 
@@ -3373,6 +3338,51 @@ call CMD.
 
 ;;; Generated autoloads from org-map.el
 
+(autoload 'org-babel-map-src-blocks "org-map" "\
+Evaluate BODY forms on each source-block in FILE.
+If FILE is nil evaluate BODY forms on source blocks in current
+buffer.  During evaluation of BODY the following local variables
+are set relative to the currently matched code block.
+
+full-block ------- string holding the entirety of the code block
+beg-block -------- point at the beginning of the code block
+end-block -------- point at the end of the matched code block
+lang ------------- string holding the language of the code block
+beg-lang --------- point at the beginning of the lang
+end-lang --------- point at the end of the lang
+switches --------- string holding the switches
+beg-switches ----- point at the beginning of the switches
+end-switches ----- point at the end of the switches
+header-args ------ string holding the header-args
+beg-header-args -- point at the beginning of the header-args
+end-header-args -- point at the end of the header-args
+body ------------- string holding the body of the code block
+beg-body --------- point at the beginning of the body
+end-body --------- point at the end of the body
+
+(fn FILE &rest BODY)" nil t)
+(function-put 'org-babel-map-src-blocks 'lisp-indent-function 1)
+(autoload 'org-babel-map-inline-src-blocks "org-map" "\
+Evaluate BODY forms on each inline source block in FILE.
+If FILE is nil evaluate BODY forms on source blocks in current
+buffer.
+
+(fn FILE &rest BODY)" nil t)
+(function-put 'org-babel-map-inline-src-blocks 'lisp-indent-function 1)
+(autoload 'org-babel-map-call-lines "org-map" "\
+Evaluate BODY forms on each call line in FILE.
+If FILE is nil evaluate BODY forms on source blocks in current
+buffer.
+
+(fn FILE &rest BODY)" nil t)
+(function-put 'org-babel-map-call-lines 'lisp-indent-function 1)
+(autoload 'org-babel-map-executables "org-map" "\
+Evaluate BODY forms on each active Babel code in FILE.
+If FILE is nil evaluate BODY forms on source blocks in current
+buffer.
+
+(fn FILE &rest BODY)" nil t)
+(function-put 'org-babel-map-executables 'lisp-indent-function 1)
 (register-definition-prefixes "org-map" '("org-"))
 
 
@@ -4072,6 +4082,11 @@ This function ignores inlinetasks.  It is meant to be used as
 (register-definition-prefixes "org-property-core" '("org-"))
 
 
+;;; Generated autoloads from org-property-search.el
+
+(register-definition-prefixes "org-property-search" '("org-find-"))
+
+
 ;;; Generated autoloads from org-protocol.el
 
 (register-definition-prefixes "org-protocol" '("org-"))
@@ -4187,6 +4202,22 @@ D      Show deadlines and scheduled items between a date range.
 
 ;;; Generated autoloads from org-src.el
 
+(autoload 'org-babel-do-in-edit-buffer "org-src" "\
+Evaluate BODY in edit buffer if there is a code block at point.
+Return t if a code block was found at point, nil otherwise.
+
+(fn &rest BODY)" nil t)
+(autoload 'org-babel-do-key-sequence-in-edit-buffer "org-src" "\
+Read key sequence KEY and execute the command in edit buffer.
+Enter a key sequence to be executed in the language major-mode
+edit buffer.  For example, TAB will alter the contents of the
+Org code block according to the effect of TAB in the language
+major mode buffer.  For languages that support interactive
+sessions, this can be used to send code from the Org buffer
+to the session for evaluation using the native major mode
+evaluation mechanisms.
+
+(fn KEY)" '(org-mode))
 (register-definition-prefixes "org-src" '("org-"))
 
 

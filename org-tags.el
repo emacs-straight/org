@@ -30,20 +30,12 @@
 
 (require 'org-move)
 (require 'org-element-context)
-(require 'org-mode-common)
 (require 'org-tags-common)
 (require 'org-tags-core)
-
-(declare-function org-agenda-change-all-lines "org-agenda")
-(declare-function org-agenda-files "org-agenda" (&optional unrestricted archives))
-(declare-function org-map-entries "org-map" (func &optional match scope &rest skip))
-(declare-function org--tag-add-to-alist "org-mode" (alist1 alist2))
-(declare-function org-get-heading "org-property" (&optional no-tags no-todo no-priority no-comment))
-(declare-function org-todo "org-todo" (&optional arg))
-(declare-function org-get-todo-face "org-font-lock" (kwd))
-(defvar org-tag-groups-alist-for-agenda)
-(defvar org-trust-scanner-tags)
-(defvar org-scanner-tags)
+(require 'org-agenda-common)
+(require 'org-agenda-files)
+(require 'org-mode)
+(require 'org-outline)
 
 ;;;; Customizations
 
@@ -237,8 +229,6 @@ either not currently on a tagged headline or on a tag."
 
 ;;;; Tag groups
 
-(defvar org-inhibit-startup)
-(declare-function org-agenda-redo "org-agenda")
 ;;;###autoload
 (defun org-toggle-tags-groups ()
   "Toggle support for group tags.
@@ -248,6 +238,8 @@ Support for group tags is controlled by the option
   (setq org-group-tags (not org-group-tags))
   (cond ((and (derived-mode-p 'org-agenda-mode)
 	      org-group-tags)
+         (require 'org-agenda)
+         (declare-function org-agenda-redo "org-agenda" (&optional all))
 	 (org-agenda-redo))
 	((derived-mode-p 'org-mode)
 	 (let ((org-inhibit-startup t)) (org-mode))))
@@ -454,6 +446,8 @@ in Lisp code use `org-set-tags' instead."
       (let ((cl (if (eq org-loop-over-headlines-in-active-region 'start-level)
 		    'region-start-level 'region))
             org-loop-over-headlines-in-active-region) ;  hint: infinite recursion.
+        (require 'org-map)
+        (declare-function org-map-entries "org-map" (func &optional match scope &rest skip))
 	(org-map-entries
 	 #'org-set-tags-command
 	 nil cl
@@ -607,7 +601,13 @@ This works in the agenda, and also in an Org buffer."
 		     (setq cnt (1+ cnt))
 		     (org-toggle-tag tag (if off 'off 'on))
 		     (setq newhead (org-get-heading)))))
-	       (and agendap (org-agenda-change-all-lines newhead m))))
+	       (and agendap
+                    (progn
+                      (require 'org-agenda)
+                      (declare-function
+                       org-agenda-change-all-lines "org-agenda"
+                       (newhead hdmarker &optional fixface just-this))
+                      (org-agenda-change-all-lines newhead m)))))
     (message "Tag :%s: %s in %d headings" tag (if off "removed" "set") cnt)))
 
 (defun org-tags-completion-function (string _predicate &optional flag)

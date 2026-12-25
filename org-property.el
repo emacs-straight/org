@@ -30,7 +30,6 @@
 
 (require 'org-element)
 (require 'org-element-context)
-(declare-function org-inlinetask-in-task-p "org-inlinetask")
 (require 'org-move)
 (require 'org-duration)
 (require 'org-timestamp)
@@ -38,19 +37,16 @@
 (require 'org-priority)
 (require 'org-macro)
 (require 'org-outline)
-(require 'org-tags-common)
-(require 'org-tags-core)
+(require 'org-tags)
 (require 'org-property-core)
+(require 'org-property-search)
 
+(declare-function org-inlinetask-in-task-p "org-inlinetask")
 (declare-function org-deadline "org-planning" (arg &optional time))
 (declare-function org-schedule "org-planning" (arg &optional time))
 (declare-function org-todo "org-todo" (&optional arg))
 (declare-function org-entry-blocked-p "org-todo" ())
 (declare-function org-clock-update-mode-line "org-clock")
-(declare-function org-columns-compute "org-colview")
-(declare-function org-columns-get-format-and-top-level "org-colview")
-(declare-function org-macro-initialize-templates "org-macro")
-(declare-function org-link-display-format "ol")
 
 (defgroup org-properties nil
   "Options concerning properties in Org mode."
@@ -429,12 +425,7 @@ value higher up the hierarchy."
    ((and inherit
 	 (or (not (eq inherit 'selective)) (org-property-inherit-p property)))
     (org-entry-get-with-inheritance property literal-nil epom))
-   (t
-    (let* ((local (org--property-local-values property literal-nil epom))
-	   (value (and local (mapconcat #'identity
-                                        (delq nil local)
-                                        (org--property-get-separator property)))))
-      (if literal-nil value (org-not-nil value))))))
+   (t (org-entry-get--local property literal-nil epom))))
 
 (defun org-property-or-variable-value (var &optional inherit)
   "Check if there is a property fixing the value of VAR.
@@ -849,112 +840,6 @@ Throw an error when trying to set a property with an invalid name."
       (unless (equal (org-entry-get nil property) value)
 	(org-entry-put nil property value)))))
 
-(defun org-find-property (property &optional value)
-  "Find first entry in buffer that sets PROPERTY.
-
-When optional argument VALUE is non-nil, only consider an entry
-if it contains PROPERTY set to this value.  If PROPERTY should be
-explicitly set to nil, use string \"nil\" for VALUE.
-
-Return position where the entry begins, or nil if there is no
-such entry.  If narrowing is in effect, only search the visible
-part of the buffer."
-  (save-excursion
-    (goto-char (point-min))
-    (let ((case-fold-search t)
-	  (re (org-re-property property nil (not value) value)))
-      (catch 'exit
-	(while (re-search-forward re nil t)
-	  (when (if value (org-at-property-p)
-		  (org-entry-get (point) property nil t))
-	    (throw 'exit (progn (org-back-to-heading-or-point-min t)
-				(point)))))))))
-
-(defun org-find-olp (path &optional this-buffer)
-  "Return a marker pointing to the entry at outline path OLP.
-If anything goes wrong, throw an error, and if you need to do
-something based on this error, you can catch it with
-`condition-case'.
-
-If THIS-BUFFER is set, the outline path does not contain a file,
-only headings."
-  (let* ((file (if this-buffer buffer-file-name (pop path)))
-	 (buffer (if this-buffer (current-buffer) (find-file-noselect file)))
-	 (level 1)
-	 (lmin 1)
-	 (lmax 1)
-	 end found flevel)
-    (unless buffer (error "File not found :%s" file))
-    (with-current-buffer buffer
-      (unless (derived-mode-p 'org-mode)
-	(error "Buffer %s needs to be in Org mode" buffer))
-      (org-with-wide-buffer
-       (goto-char (point-min))
-       (dolist (heading path)
-	 (let ((re (format org-complex-heading-regexp-format
-			   (regexp-quote heading)))
-	       (cnt 0))
-	   (while (re-search-forward re end t)
-	     (setq level (- (match-end 1) (match-beginning 1)))
-	     (when (and (>= level lmin) (<= level lmax))
-	       (setq found (match-beginning 0) flevel level cnt (1+ cnt))))
-	   (when (= cnt 0)
-	     (error "Heading not found on level %d: %s" lmax heading))
-	   (when (> cnt 1)
-	     (error "Heading not unique on level %d: %s" lmax heading))
-	   (goto-char found)
-	   (setq lmin (1+ flevel) lmax (+ lmin (if org-odd-levels-only 1 0)))
-	   (setq end (save-excursion (org-end-of-subtree t t)))))
-       (when (org-at-heading-p)
-	 (point-marker))))))
-
-(defun org-find-exact-headline-in-buffer (heading &optional buffer pos-only)
-  "Find node HEADING in BUFFER.
-Return a marker to the heading if it was found, or nil if not.
-If POS-ONLY is set, return just the position instead of a marker.
-
-The heading text must match exact, but it may have a TODO keyword,
-a priority cookie and tags in the standard locations."
-  (with-current-buffer (or buffer (current-buffer))
-    (org-with-wide-buffer
-     (goto-char (point-min))
-     (let (case-fold-search)
-       (when (re-search-forward
-	      (format org-complex-heading-regexp-format
-		      (regexp-quote heading)) nil t)
-	 (if pos-only
-	     (match-beginning 0)
-	   (move-marker (make-marker) (match-beginning 0))))))))
-
-(defun org-find-exact-heading-in-directory (heading &optional dir)
-  "Find Org node headline HEADING in all \".org\" files in directory DIR.
-When the target headline is found, return a marker to this location."
-  (let ((files (directory-files (or dir default-directory)
-				t "\\`[^.#].*\\.org\\'"))
-	visiting m buffer)
-    (catch 'found
-      (dolist (file files)
-        (message "trying %s" file)
-        (setq visiting (org-find-base-buffer-visiting file))
-        (setq buffer (or visiting (find-file-noselect file)))
-        (setq m (org-find-exact-headline-in-buffer
-                 heading buffer))
-        (when (and (not m) (not visiting)) (kill-buffer buffer))
-        (and m (throw 'found m))))))
-
-(defun org-find-entry-with-id (ident)
-  "Locate the entry that contains the ID property with exact value IDENT.
-IDENT can be a string, a symbol or a number, this function will search for
-the string representation of it.
-Return the position where this entry starts, or nil if there is no such entry."
-  (interactive "sID: " org-mode)
-  (let ((id (cond
-	     ((stringp ident) ident)
-	     ((symbolp ident) (symbol-name ident))
-	     ((numberp ident) (number-to-string ident))
-	     (t (error "IDENT %s must be a string, symbol or number" ident)))))
-    (org-with-wide-buffer (org-find-property "ID" id))))
-
 (defun org-delete-property (property)
   "In the current entry, delete PROPERTY."
   (interactive
@@ -990,21 +875,6 @@ This function ignores narrowing, if any."
      (while (re-search-forward re nil t)
        (when (org-entry-delete (point) property) (cl-incf count)))
      (message "Property \"%s\" removed from %d entries" property count))))
-
-(defvar org-columns-current-fmt-compiled) ; defined in org-colview.el
-
-(defun org-compute-property-at-point ()
-  "Compute the property at point.
-This looks for an enclosing column format, extracts the operator and
-then applies it to the property in the column format's scope."
-  (interactive nil org-mode)
-  (unless (org-at-property-p)
-    (user-error "Not at a property"))
-  (let ((prop (match-string-no-properties 2)))
-    (org-columns-get-format-and-top-level)
-    (unless (nth 3 (assoc-string prop org-columns-current-fmt-compiled t))
-      (user-error "No operator defined for property %s" prop))
-    (org-columns-compute prop)))
 
 (defvar org-property-allowed-value-functions nil
   "Hook for functions supplying allowed values for a specific property.
@@ -1165,6 +1035,247 @@ nil."
 This function ignores inlinetasks.  It is meant to be used as
 `add-log-current-defun-function' value."
   (org-with-limited-levels (org-get-heading t t t t)))
+
+(defun org-op-to-function (op &optional stringp)
+  "Turn an operator into the appropriate function."
+  (setq op
+	(cond
+	 ((equal  op   "<"            ) '(<     org-string<  org-time<))
+	 ((equal  op   ">"            ) '(>     org-string>  org-time>))
+	 ((member op '("<=" "=<"     )) '(<=    org-string<= org-time<=))
+	 ((member op '(">=" "=>"     )) '(>=    org-string>= org-time>=))
+	 ((member op '("="  "=="     )) '(=     string=      org-time=))
+	 ((member op '("<>" "!=" "/=")) '(/=    org-string<> org-time<>))))
+  (nth (if (eq stringp 'time) 2 (if stringp 1 0)) op))
+
+(defvar org--matcher-tags-todo-only nil)
+(defun org-make-tags-matcher (match &optional only-local-tags)
+  "Create the TAGS/TODO matcher form for the selection string MATCH.
+
+Returns a cons of the selection string MATCH and a function
+implementing the matcher.
+
+The matcher is to be called at an Org entry, with point on the
+headline, and returns non-nil if the entry matches the selection
+string MATCH.  It must be called with three arguments: the TODO
+keyword at the entry (or nil if none), the list of all tags at
+the entry including inherited ones and the reduced level of the
+headline.  Additionally, the category of the entry, if any, must
+be specified as the text property `org-category' on the headline.
+
+This function sets the variable `org--matcher-tags-todo-only' to
+a non-nil value if the matcher restricts matching to TODO
+entries, otherwise it is not touched.
+
+When ONLY-LOCAL-TAGS is non-nil, ignore the global tag completion
+table, only get buffer tags.
+
+See also `org-scan-tags'."
+  (unless match
+    ;; Get a new match request, with completion against the global
+    ;; tags table and the local tags in current buffer.
+    (let ((org-last-tags-completion-table
+	   (org--tag-add-to-alist
+            (when (derived-mode-p 'org-mode)
+	      (org-get-buffer-tags))
+	    (unless only-local-tags
+	      (org-global-tags-completion-table)))))
+      (setq match
+	    (completing-read
+	     "Match: "
+	     'org-tags-completion-function nil nil nil 'org-tags-history))))
+
+  (let* ((match0 match)
+         (opre "[<=>]=?\\|[!/]=\\|<>")
+         (re (concat
+              "^"
+              ;; implicit AND operator (OR is done by global splitting)
+              "&?"
+              ;; exclusion and inclusion (the latter being implicit)
+              "\\(?1:[-+:]\\)?"
+              ;; query term
+              "\\(?2:"
+              ;; tag regexp match
+              "{[^}]+}\\|"
+              ;; property match.  Try to keep this subre generic
+              ;; and rather handle special properties like LEVEL
+              ;; and CATEGORY further below.  This ensures that
+              ;; the same quoting mechanics can be used for all
+              ;; property names.
+              "\\(?:"
+              ;; property name [1]
+              "\\(?5:\\(?:[[:alnum:]_]+\\|\\\\[^[:space:]]\\)+\\)"
+              ;; operator, optionally starred
+              "\\(?6:" opre "\\)\\(?7:\\*\\)?"
+              ;; operand (regexp, double-quoted string,
+              ;; number)
+              "\\(?8:"
+              "{[^}]+}\\|"
+              "\"[^\"]*\"\\|"
+              "-?[.0-9]+\\(?:[eE][-+]?[0-9]+\\)?"
+              "\\)"
+              "\\)\\|"
+              ;; exact tag match
+              org-tag-re
+              "\\)"))
+         (start 0)
+         tagsmatch todomatch tagsmatcher todomatcher)
+
+    ;; [1] The history of this particular subre:
+    ;; - \\([[:alnum:]_]+\\) [pre-19b0e03]
+    ;;   Does not allow for minus characters in property names.
+    ;; - "\\(\\(?:[[:alnum:]_]+\\(?:\\\\-\\)*\\)+\\)" [19b0e03]
+    ;;   Incomplete fix of above issue, still resulting in, e.g.,
+    ;;   https://orgmode.org/list/87jzv67k3p.fsf@localhost.
+    ;; - "\\(?5:[[:alnum:]_-]+\\)" [f689eb4]
+    ;;   Allows for unquoted minus characters in property names, but
+    ;;   conflicts with searches like -TAG-PROP="VALUE".  See
+    ;;   https://orgmode.org/list/87h6oq2nu1.fsf@gmail.com.
+    ;; - current subre
+    ;;   Like second solution, but with proper unquoting and allowing
+    ;;   for all possible characters in property names to be quoted.
+
+    ;; Expand group tags.
+    (setq match (org-tags-expand match))
+
+    ;; Check if there is a TODO part of this match, which would be the
+    ;; part after a "/".  To make sure that this slash is not part of
+    ;; a property value to be matched against, we also check that
+    ;; there is no / after that slash.  First, find the last slash.
+    (let ((s 0))
+      (while (string-match "/+" match s)
+	(setq start (match-beginning 0))
+	(setq s (match-end 0))))
+    (if (and (string-match "/+" match start)
+	     (not (string-match-p "\"" match start)))
+	;; Match contains also a TODO-matching request.
+	(progn
+	  (setq tagsmatch (substring match 0 (match-beginning 0)))
+	  (setq todomatch (substring match (match-end 0)))
+	  (when (string-prefix-p "!" todomatch)
+	    (setq org--matcher-tags-todo-only t)
+	    (setq todomatch (substring todomatch 1)))
+	  (when (string-match "\\`\\s-*\\'" todomatch)
+	    (setq todomatch nil)))
+      ;; Only matching tags.
+      (setq tagsmatch match)
+      (setq todomatch nil))
+
+    ;; Make the tags matcher.
+    (when (org-string-nw-p tagsmatch)
+      (let ((orlist nil)
+	    (orterms (org-split-string tagsmatch "|"))
+	    term)
+	(while (setq term (pop orterms))
+	  (while (and (equal (substring term -1) "\\") orterms)
+	    (setq term (concat term "|" (pop orterms)))) ;repair bad split.
+	  (while (string-match re term)
+	    (let* ((rest (substring term (match-end 0)))
+		   (minus (and (match-end 1)
+			       (equal (match-string 1 term) "-")))
+		   ;; Bind the whole query term to `tag' and use that
+		   ;; variable for a tag regexp match in [2] or as an
+		   ;; exact tag match in [3].
+		   (tag (match-string 2 term))
+		   (regexp (eq (string-to-char tag) ?{))
+		   (propp (match-end 5))
+		   (mm
+		    (cond
+		     (regexp			; [2]
+                      `(org-with-syntax-table org-mode-tags-syntax-table
+                         (org-match-any-p ,(substring tag 1 -1) tags-list)))
+		     (propp
+		      (let* (;; Determine property name.
+                             (pn (upcase
+                                  (save-match-data
+                                    (replace-regexp-in-string
+                                     "\\\\\\(.\\)" "\\1"
+                                     (match-string 5 term)
+                                     t nil))))
+                             ;; Convert property name to an Elisp
+			     ;; accessor for that property (aka. as
+			     ;; getter value).  Symbols LEVEL and TODO
+			     ;; referenced below get bound by the
+			     ;; matcher that this function returns.
+			     (gv (pcase pn
+				   ("LEVEL"
+                                    '(number-to-string level))
+				   ("CATEGORY"
+				    '(org-get-category (point)))
+				   ("TODO" 'todo)
+				   (p `(org-entry-get (point) ,p 'selective))))
+			     ;; Determine operand (aka. property
+			     ;; value).
+			     (pv (match-string 8 term))
+			     ;; Determine type of operand.  Note that
+			     ;; these are not exclusive: Any TIMEP is
+			     ;; also STRP.
+			     (regexp (eq (string-to-char pv) ?{))
+			     (strp (eq (string-to-char pv) ?\"))
+			     (timep (string-match-p "^\"[[<]\\(?:[0-9]+\\|now\\|today\\|tomorrow\\|[+-][0-9]+[dmwy]\\).*[]>]\"$" pv))
+			     ;; Massage operand.  TIMEP must come
+			     ;; before STRP.
+			     (pv (cond (regexp (substring pv 1 -1))
+				       (timep  (org-matcher-time
+						(substring pv 1 -1)))
+				       (strp   (substring pv 1 -1))
+				       (t      pv)))
+			     ;; Convert operator to Elisp.
+			     (po (org-op-to-function (match-string 6 term)
+						     (if timep 'time strp)))
+			     ;; Convert whole property term to Elisp.
+			     (pt (cond ((and regexp (eq po '/=))
+					`(not (string-match ,pv (or ,gv ""))))
+				       (regexp `(string-match ,pv (or ,gv "")))
+				       (strp `(,po (or ,gv "") ,pv))
+				       (t
+					`(,po
+					  (string-to-number (or ,gv ""))
+					  ,(string-to-number pv)))))
+			     ;; Respect the star after the operand.
+			     (pt (if (match-end 7) `(and ,gv ,pt) pt)))
+			pt))
+		     (t `(member ,tag tags-list))))) ; [3]
+	      (push (if minus `(not ,mm) mm) tagsmatcher)
+	      (setq term rest)))
+	  (push `(and ,@tagsmatcher) orlist)
+	  (setq tagsmatcher nil))
+	(setq tagsmatcher `(or ,@orlist))))
+
+    ;; Make the TODO matcher.
+    (when (org-string-nw-p todomatch)
+      (let ((orlist nil))
+	(dolist (term (org-split-string todomatch "|"))
+	  (while (string-match re term)
+	    (let* ((minus (and (match-end 1)
+			       (equal (match-string 1 term) "-")))
+		   (kwd (match-string 2 term))
+		   (regexp (eq (string-to-char kwd) ?{))
+		   (mm (if regexp `(string-match ,(substring kwd 1 -1) todo)
+			 `(equal todo ,kwd))))
+	      (push (if minus `(not ,mm) mm) todomatcher))
+	    (setq term (substring term (match-end 0))))
+	  (push (if (> (length todomatcher) 1)
+		    (cons 'and todomatcher)
+		  (car todomatcher))
+		orlist)
+	  (setq todomatcher nil))
+	(setq todomatcher (cons 'or orlist))))
+
+    ;; Return the string and function of the matcher.  If no
+    ;; tags-specific or todo-specific matcher exists, match
+    ;; everything.
+    (let ((matcher (if (and tagsmatcher todomatcher)
+		       `(and ,tagsmatcher ,todomatcher)
+		     (or tagsmatcher todomatcher t))))
+      (when org--matcher-tags-todo-only
+	(setq matcher `(and (member todo org-not-done-keywords) ,matcher)))
+      (cons match0
+            (byte-compile
+             `(lambda (todo tags-list level)
+                ;; Pacify byte-compiler.
+                (ignore todo) (ignore tags-list) (ignore level)
+                ,matcher))))))
 
 (provide 'org-property)
 

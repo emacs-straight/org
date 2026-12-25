@@ -32,7 +32,7 @@
 (org-assert-version)
 
 (require 'org-element-context)
-(require 'org-edit-structure)
+(require 'org-edit-structure-common)
 (require 'org-time)
 (require 'org-table-move)
 (require 'org-table-fold)
@@ -647,6 +647,7 @@ The function assumes `org-table-copy-increment' is non-nil."
 	      (insert t1)
               (require 'org-timestamp)
               (declare-function org-timestamp-up-day "org-timestamp" (&optional arg))
+              (delay-mode-hooks (org-mode))
 	      (org-timestamp-up-day (if (not t2) default-step
 				      (- (org-time-string-to-absolute t1)
 					 (org-time-string-to-absolute t2))))
