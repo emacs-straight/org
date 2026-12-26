@@ -32,7 +32,6 @@
 (require 'org-tags-common)
 (require 'org-tags-core)
 (require 'org-macro)
-(require 'org-font-lock)
 (require 'org-cycle)
 
 (defvar org-enforce-todo-dependencies)
@@ -55,58 +54,6 @@ line enforcing Org mode will be inserted into the buffer, if this option
 has been set."
   :group 'org-startup
   :type 'boolean)
-
-(defcustom org-support-shift-select nil
-  "Non-nil means make shift-cursor commands select text when possible.
-\\<org-mode-map>
-In Emacs 23, when `shift-select-mode' is on, shifted cursor keys
-start selecting a region, or enlarge regions started in this way.
-In Org mode, in special contexts, these same keys are used for
-other purposes, important enough to compete with shift selection.
-Org tries to balance these needs by supporting `shift-select-mode'
-outside these special contexts, under control of this variable.
-
-The default of this variable is nil, to avoid confusing behavior.  Shifted
-cursor keys will then execute Org commands in the following contexts:
-- on a headline, changing TODO state (left/right) and priority (up/down)
-- on a time stamp, changing the time
-- in a plain list item, changing the bullet type
-- in a property definition line, switching between allowed values
-- in the BEGIN line of a clock table (changing the time block).
-- in a table, moving the cell in the specified direction.
-Outside these contexts, the commands will throw an error.
-
-When this variable is t and the cursor is not in a special
-context, Org mode will support shift-selection for making and
-enlarging regions.  To make this more effective, the bullet
-cycling will no longer happen anywhere in an item line, but only
-if the cursor is exactly on the bullet.
-
-If you set this variable to the symbol `except-timestamps', then the
-keys will not be special in headlines, property lines, item lines, and
-table cells, to make shift selection work there as well.  If this is
-what you want, you can use the following alternative commands:
-`\\[org-todo]' and `\\[org-priority]' \
-to change TODO state and priority,
-`\\[universal-argument] \\[universal-argument] \\[org-todo]' \
-can be used to switch TODO sets,
-`\\[org-ctrl-c-minus]' to cycle item bullet types,
-and properties can be edited by hand or in column view.
-
-However, when the cursor is on a timestamp, shift-cursor commands will
-still edit the timestamp - this is just too good to give up.  Set the
-value to symbol `everywhere' to disable shift-cursor commands on
-timestamps as well."
-  :group 'org
-  :package-version '("Org" . "10.0")
-  :type '(choice
-	  (const :tag "Never" nil)
-	  (const :tag "When outside special context" t)
-          ;; This used to be symbol `always', but it is confusing
-          ;; when we also have `everywhere', so renamed, keeping
-          ;; old symbol support in the code for backwards compatibility.
-	  (const :tag "Everywhere except timestamps" except-timestamps)
-          (const :tag "Everywhere" everywhere)))
 
 (defgroup org-startup nil
   "Startup options Org uses when first visiting a file."
@@ -278,85 +225,6 @@ the following lines anywhere in the buffer:
 (defvar org-display-table nil
   "The display table for Org mode, in case `org-ellipsis' is non-nil.")
 
-;;; Variables for pre-computed regular expressions, all buffer local
-
-(defconst org-startup-options
-  '(("fold" org-startup-folded fold)
-    ("overview" org-startup-folded overview)
-    ("nofold" org-startup-folded nofold)
-    ("showall" org-startup-folded showall)
-    ("show2levels" org-startup-folded show2levels)
-    ("show3levels" org-startup-folded show3levels)
-    ("show4levels" org-startup-folded show4levels)
-    ("show5levels" org-startup-folded show5levels)
-    ("showeverything" org-startup-folded showeverything)
-    ("content" org-startup-folded content)
-    ("indent" org-startup-indented t)
-    ("noindent" org-startup-indented nil)
-    ("num" org-startup-numerated t)
-    ("nonum" org-startup-numerated nil)
-    ("hidestars" org-hide-leading-stars t)
-    ("showstars" org-hide-leading-stars nil)
-    ("odd" org-odd-levels-only t)
-    ("oddeven" org-odd-levels-only nil)
-    ("align" org-startup-align-all-tables t)
-    ("noalign" org-startup-align-all-tables nil)
-    ("shrink" org-startup-shrink-all-tables t)
-    ("descriptivelinks" org-link-descriptive t)
-    ("literallinks" org-link-descriptive nil)
-    ("inlineimages" org-startup-with-link-previews t)
-    ("noinlineimages" org-startup-with-link-previews nil)
-    ("linkpreviews" org-startup-with-link-previews t)
-    ("nolinkpreviews" org-startup-with-link-previews nil)
-    ("latexpreview" org-startup-with-latex-preview t)
-    ("nolatexpreview" org-startup-with-latex-preview nil)
-    ("customtime" org-display-custom-times t)
-    ("logdone" org-log-done time)
-    ("lognotedone" org-log-done note)
-    ("nologdone" org-log-done nil)
-    ("lognoteclock-out" org-log-note-clock-out t)
-    ("nolognoteclock-out" org-log-note-clock-out nil)
-    ("logrepeat" org-log-repeat state)
-    ("lognoterepeat" org-log-repeat note)
-    ("logdrawer" org-log-into-drawer t)
-    ("nologdrawer" org-log-into-drawer nil)
-    ("logstatesreversed" org-log-states-order-reversed t)
-    ("nologstatesreversed" org-log-states-order-reversed nil)
-    ("nologrepeat" org-log-repeat nil)
-    ("logreschedule" org-log-reschedule time)
-    ("lognotereschedule" org-log-reschedule note)
-    ("nologreschedule" org-log-reschedule nil)
-    ("logredeadline" org-log-redeadline time)
-    ("lognoteredeadline" org-log-redeadline note)
-    ("nologredeadline" org-log-redeadline nil)
-    ("logrefile" org-log-refile time)
-    ("lognoterefile" org-log-refile note)
-    ("nologrefile" org-log-refile nil)
-    ("fninline" org-footnote-define-inline t)
-    ("nofninline" org-footnote-define-inline nil)
-    ("fnlocal" org-footnote-section nil)
-    ("fnauto" org-footnote-auto-label t)
-    ("fnprompt" org-footnote-auto-label nil)
-    ("fnconfirm" org-footnote-auto-label confirm)
-    ("fnplain" org-footnote-auto-label plain)
-    ("fnadjust" org-footnote-auto-adjust t)
-    ("nofnadjust" org-footnote-auto-adjust nil)
-    ("fnanon" org-footnote-auto-label anonymous)
-    ("constcgs" constants-unit-system cgs)
-    ("constSI" constants-unit-system SI)
-    ("noptag" org-tag-persistent-alist nil)
-    ("hideblocks" org-hide-block-startup t)
-    ("nohideblocks" org-hide-block-startup nil)
-    ("hidedrawers" org-hide-drawer-startup t)
-    ("nohidedrawers" org-hide-drawer-startup nil)
-    ("beamer" org-startup-with-beamer-mode t)
-    ("entitiespretty" org-pretty-entities t)
-    ("entitiesplain" org-pretty-entities nil))
-  "Variable associated with STARTUP options for Org.
-Each element is a list of three items: the startup options (as written
-in the #+STARTUP line), the corresponding variable, and the value to set
-this variable to if the option is found.  An optional fourth element PUSH
-means to push this value onto the list in the variable.")
 
 
 ;;; Helper functions used to start Org mode
@@ -562,56 +430,7 @@ related expressions."
 	      (concat "^\\(\\*+\\)"
 		      "\\(?: +" org-todo-regexp "\\)?"
 		      "\\(?: +\\(.*?\\)\\)??"
-                      org-tag--group-optional-re))
-	(org-compute-latex-and-related-regexp)))))
-
-(defun org--tag-add-to-alist (alist1 alist2)
-  "Merge tags from ALIST1 into ALIST2.
-
-Duplicates tags outside a group are removed.  Keywords and order
-are preserved.
-
-The function assumes ALIST1 and ALIST2 are proper tag alists.
-See `org-tag-alist' for their structure."
-  (cond
-   ((null alist2) alist1)
-   ((null alist1) alist2)
-   (t
-    (let ((to-add nil)
-	  (group-flag nil))
-      (dolist (tag-pair alist1)
-	(pcase tag-pair
-	  (`(,(or :startgrouptag :startgroup))
-	   (setq group-flag t)
-	   (push tag-pair to-add))
-	  (`(,(or :endgrouptag :endgroup))
-	   (setq group-flag nil)
-	   (push tag-pair to-add))
-	  (`(,(or :grouptags :newline))
-	   (push tag-pair to-add))
-	  (`(,tag . ,_)
-	   ;; Remove duplicates from ALIST1, unless they are in
-	   ;; a group.  Indeed, it makes sense to have a tag appear in
-	   ;; multiple groups.
-	   (when (or group-flag (not (assoc tag alist2)))
-	     (push tag-pair to-add)))
-	  (_ (error "Invalid association in tag alist: %S" tag-pair))))
-      ;; Preserve order of ALIST1.
-      (append (nreverse to-add) alist2)))))
-
-;; FIXME: This is very specialized.  Should it be made internal? Or
-;; removed?
-(defun org-extract-log-state-settings (x)
-  "Extract the log state setting from a TODO keyword string.
-This will extract info from a string like \"WAIT(w@/!)\"."
-  (when (string-match "^\\(.*?\\)\\(?:(\\([^!@/]\\)?\\([!@]\\)?\\(?:/\\([!@]\\)\\)?)\\)?$" x)
-    (let ((kw (match-string 1 x))
-	  (log1 (and (match-end 3) (match-string 3 x)))
-	  (log2 (and (match-end 4) (match-string 4 x))))
-      (and (or log1 log2)
-	   (list kw
-		 (and log1 (if (equal log1 "!") 'time 'note))
-		 (and log2 (if (equal log2 "!") 'time 'note)))))))
+                      org-tag--group-optional-re))))))
 
 (defun org-assign-fast-keys (alist)
   "Assign fast keys to a keyword-key ALIST.
@@ -632,20 +451,6 @@ Respect keys that are already there."
 	      (cl-incf alt)))
 	  (push (cons (car e) (or (car clist) alt)) new))))
     (nreverse new)))
-
-(defun org-find-invisible-foreground ()
-  (let ((candidates (remove
-		     "unspecified-bg"
-		     (nconc
-		      (list (face-background 'default)
-			    (face-background 'org-default))
-		      (mapcar
-		       (lambda (alist)
-			 (when (boundp alist)
-			   (cdr (assq 'background-color (symbol-value alist)))))
-		       '(default-frame-alist initial-frame-alist window-system-default-frame-alist))
-		      (list (face-foreground 'org-hide))))))
-    (car (remove nil candidates))))
 
 (defun org--link-at-point ()
   "`thing-at-point' provider function."
@@ -828,10 +633,9 @@ The following commands are available:
   (setq buffer-display-table org-display-table)
   (make-local-variable 'org-link-descriptive)
   (when (eq org-fold-core-style 'overlays) (add-to-invisibility-spec '(org-hide-block . t)))
+  (require 'org-font-lock)
+  (declare-function org-set-font-lock-defaults "org-font-lock" ())
   (org-set-font-lock-defaults)
-  (when (and org-tag-faces (not org-tags-special-faces-re))
-    ;; tag faces set outside customize.... force initialization.
-    (org-set-tag-faces 'org-tag-faces org-tag-faces))
   ;; Calc embedded
   (setq-local calc-embedded-open-mode "# ")
   ;; Set syntax table.  Ensure that buffer-local changes to the syntax
@@ -971,14 +775,6 @@ The following commands are available:
   ;; Activate `org-table-header-line-mode'
   (when org-table-header-line-p
     (org-table-header-line-mode 1))
-  ;; Try to set `org-hide' face correctly.
-  (let ((foreground (org-find-invisible-foreground)))
-    (when foreground
-      (set-face-foreground 'org-hide foreground)))
-  ;; Set face extension as requested.
-  (org--set-faces-extend '(org-block-begin-line org-block-end-line)
-                         org-fontify-whole-block-delimiter-line)
-  (org--set-faces-extend org-level-faces org-fontify-whole-heading-line)
   (setq-local org-mode-loading nil)
 
   ;; `yank-media' handler and DND support.

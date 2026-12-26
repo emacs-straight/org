@@ -28,6 +28,10 @@
 (org-assert-version)
 
 (require 'org-map)
+(require 'org-property)
+(require 'org-read-date)
+(require 'org-agenda-search)
+(require 'org-cycle)
 
 (defvar org-ts-type nil)
 
@@ -42,18 +46,6 @@ The highlights will automatically disappear the next time the buffer is
 changed by an edit command.
 Must be non-nil to traverse the sparse tree using `next-error'."
   :group 'org-sparse-trees
-  :type 'boolean)
-
-(defcustom org-remove-highlights-with-change t
-  "Non-nil means any change to the buffer will remove temporary highlights.
-\\<org-mode-map>\
-Such highlights are created by `org-occur' and `org-clock-display'.
-When nil, `\\[org-ctrl-c-ctrl-c]' needs to be used \
-to get rid of the highlights.
-The highlights created by `org-latex-preview' always need
-`\\[org-latex-preview]' to be removed."
-  :group 'org-sparse-trees
-  :group 'org-time
   :type 'boolean)
 
 (defcustom org-occur-case-fold-search t
@@ -169,6 +161,8 @@ it is not shown.  A numeric prefix argument NDAYS can be used to test that
 many days.  If the prefix is a raw `\\[universal-argument]', all deadlines \
 are shown."
   (interactive "P" org-mode)
+  (require 'org-agenda)
+  (defvar org-deadline-warning-days)
   (let* ((org-warn-days
 	  (cond
 	   ((equal ndays '(4)) 100000)

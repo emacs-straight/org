@@ -52,38 +52,14 @@
 
 (require 'cl-lib)
 (require 'org-refile)
-(require 'org-clock)
+(require 'org-clock-core)
 (require 'org-bookmark)
 (require 'org-edit-structure-common)
 (require 'org-table-align)
 
-(declare-function org-at-encrypted-entry-p "org-crypt" ())
-(declare-function org-clock-update-mode-line "org-clock" (&optional refresh))
-(declare-function org-datetree-find-date-create "org-datetree" (date &optional keep-restriction))
-(declare-function org-datetree-find-month-create "org-datetree" (d &optional keep-restriction))
-(declare-function org-datetree-find-create-hierarchy "org-datetree" (hier-pairs &optional keep-restriction legacy-prop))
-(declare-function org-decrypt-entry "org-crypt" ())
-(declare-function org-element-at-point "org-element" (&optional pom cached-only))
-(declare-function org-element-lineage "org-element-ast" (datum &optional types with-self))
-(declare-function org-element-property "org-element-ast" (property node))
-(declare-function org-element-contents-end "org-element" (node))
-(declare-function org-element-post-affiliated "org-element" (node))
-(declare-function org-encrypt-entry "org-crypt" ())
-(declare-function org-insert-link "ol" (&optional complete-file link-location default-description))
-
-(defvar dired-buffers)
-(defvar crm-separator)
+;; Dynamically scoped in org-read-date.el
+(defvar org-time-was-given)
 (defvar org-end-time-was-given)
-(defvar org-keyword-properties)
-(defvar org-remember-default-headline)
-(defvar org-remember-templates)
-(defvar org-store-link-plist)
-(defvar org-table-border-regexp)
-(defvar org-table-current-begin-pos)
-(defvar org-table-dataline-regexp)
-(defvar org-table-fix-formulas-confirm)
-(defvar org-table-hline-regexp)
-(defvar org-table-hlines)
 
 (defvar org-capture-clock-was-started nil
   "Internal flag, keeping marker to the started clock.")
@@ -780,6 +756,7 @@ of the day at point (if any) or the current HH:MM time."
        (t
 	(org-capture-set-plist entry)
 	(org-capture-get-template)
+        (defvar dired-buffers)
 	(org-capture-put :original-buffer orig-buf
 			 :original-file (or (buffer-file-name orig-buf)
 					    (and (featurep 'dired)
@@ -877,7 +854,7 @@ captured item after finalizing."
     ;; Looks like the clock we started is still running.
     (if (and org-capture-clock-keep (not org-note-abort))
 	;; User may have completed clocked heading from the template.
-	;; Refresh clock mode line.
+	;; Refresh clock indication in the mode line/frame title.
 	(org-clock-update-mode-line t)
       ;; Clock out.  Possibly resume interrupted clock.
       (let (org-log-note-clock-out) (org-clock-out))
@@ -1069,7 +1046,6 @@ for `entry'-type templates"))
   ;; store the current point
   (org-capture-put :initial-target-position (point)))
 
-(defvar org-time-was-given) ; dynamically scoped parameter
 (defun org-capture-set-target-location (&optional target)
   "Find TARGET buffer and position.
 Store them in the capture property list."
@@ -1168,6 +1144,8 @@ Store them in the capture property list."
 	   (goto-char m)
 	   (set-marker m nil)
 	   (require 'org-datetree)
+           (declare-function org-datetree-find-create-hierarchy "org-datetree"
+                             (hier-pairs &optional keep-restriction legacy-prop))
 	   (org-capture-put-target-region-and-position)
 	   (widen)
 	   ;; Make a date/week tree entry, with the current date (or
@@ -1246,6 +1224,7 @@ Store them in the capture property list."
 	   (user-error "No running clock that could be used as capture target")))
 	(target (error "Invalid capture target specification: %S" target)))
 
+      (declare-function org-at-encrypted-entry-p "org-crypt" ())
       (org-capture-put :buffer (current-buffer)
 		       :pos (point)
 		       :target-entry-p target-entry-p
@@ -1718,8 +1697,6 @@ If N is nil, :empty-lines-after or :empty-lines are considered."
     (when (> n 0) (newline n))
     (goto-char pos)))
 
-(defvar org-clock-marker) ; Defined in org.el
-
 (defun org-capture-set-plist (entry)
   "Initialize the property list for ENTRY from the template definition."
   (setq org-capture-plist (copy-sequence (nthcdr 5 entry)))
@@ -2033,6 +2010,9 @@ buffers."
 		           ;; a chance to find allowed values in sub-trees
 		           ;; from the target buffer.
 		           (setq-local org-keyword-properties nil)
+                           (require 'org-property-set)
+                           (declare-function org-read-property-value "org-property-set"
+                                             (property &optional epom default))
 		           (let* ((origin (set-marker (make-marker)
 						      (org-capture-get :pos)
 						      (org-capture-get :buffer)))
@@ -2183,50 +2163,6 @@ Such keywords are prefixed with \"%:\".  See
 Assume sexps have been marked with
 `org-capture-expand-embedded-elisp' beforehand."
   (get-text-property (point) 'org-embedded-elisp))
-
-;;;###autoload
-(defun org-capture-import-remember-templates ()
-  "Set `org-capture-templates' to be similar to `org-remember-templates'."
-  (interactive)
-  (when (and (yes-or-no-p
-	      "Import old remember templates into org-capture-templates? ")
-	     (yes-or-no-p
-	      "Note that this will remove any templates currently defined in `org-capture-templates'.  Do you still want to go ahead? "))
-    (require 'org-remember)
-    (setq org-capture-templates
-	  (mapcar
-	   (lambda (entry)
-	     (let ((desc (car entry))
-		   (key (char-to-string (nth 1 entry)))
-		   (template (nth 2 entry))
-		   (file (or (nth 3 entry) org-default-notes-file))
-		   (position (or (nth 4 entry) org-remember-default-headline))
-		   (type 'entry)
-		   (prepend org-reverse-note-order)
-		   immediate target jump-to-captured)
-	       (cond
-		((member position '(top bottom))
-		 (setq target (list 'file file)
-		       prepend (eq position 'top)))
-		((eq position 'date-tree)
-		 (setq target (list 'file+datetree file)
-		       prepend nil))
-		(t (setq target (list 'file+headline file position))))
-
-	       (when (string-match "%!" template)
-		 (setq template (replace-match "" t t template)
-		       immediate t))
-
-	       (when (string-match "%&" template)
-		 (setq jump-to-captured t))
-
-	       (append (list key desc type target template)
-		       (and prepend '(:prepend t))
-		       (and immediate '(:immediate-finish t))
-		       (and jump-to-captured '(:jump-to-captured t)))))
-
-	   org-remember-templates))))
-
 
 (provide 'org-capture)
 

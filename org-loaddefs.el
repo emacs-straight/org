@@ -1178,8 +1178,6 @@ agenda will use the date at point as the default date.  Then, a
 of the day at point (if any) or the current HH:MM time.
 
 (fn &optional GOTO KEYS)" t)
-(autoload 'org-capture-import-remember-templates "org-capture" "\
-Set `org-capture-templates' to be similar to `org-remember-templates'." t)
 (register-definition-prefixes "org-capture" '("org-"))
 
 
@@ -1212,16 +1210,37 @@ Unconditionally turn on `org-cdlatex-mode'.")
 (register-definition-prefixes "org-cdlatex" '("org-"))
 
 
-;;; Generated autoloads from org-clock.el
+;;; Generated autoloads from org-clock-auto-clockout.el
 
-(autoload 'org-clock-persistence-insinuate "org-clock" "\
-Set up hooks for clock persistence.")
-(autoload 'org-clock-auto-clockout-insinuate "org-clock" "\
+(autoload 'org-clock-auto-clockout-insinuate "org-clock-auto-clockout" "\
 Set up hook for auto clocking out when Emacs is idle.
 See `org-clock-auto-clockout-timer'.
 
 This function is meant to be added to the user configuration.")
-(autoload 'org-clock-modify-effort-estimate "org-clock" "\
+(autoload 'org-clock-toggle-auto-clockout "org-clock-auto-clockout" nil t)
+(register-definition-prefixes "org-clock-auto-clockout" '("org-clock-"))
+
+
+;;; Generated autoloads from org-clock-commands.el
+
+(autoload 'org-clock-in-last "org-clock-commands" "\
+Clock in the last closed clocked item.
+When already clocking in, send a warning.
+With a universal prefix argument, select the task you want to
+clock in from the last clocked in tasks.
+With two universal prefix arguments, start clocking using the
+last clock-out time, if any.
+With three universal prefix arguments, interactively prompt
+for a todo state to switch to, overriding the existing value
+`org-clock-in-switch-to-state'.
+
+(fn &optional ARG)" t)
+(autoload 'org-clock-goto "org-clock-commands" "\
+Go to the currently clocked-in entry, or to the most recently clocked one.
+With prefix arg SELECT, offer recently clocked tasks for selection.
+
+(fn &optional SELECT)" t)
+(autoload 'org-clock-modify-effort-estimate "org-clock-commands" "\
 Add to or set the effort estimate of the item currently being clocked.
 VALUE can be a number of minutes, or a string with format hh:mm or mm.
 When the string starts with a + or a - sign, the current value of the effort
@@ -1233,13 +1252,44 @@ This command will update the \"Effort\" property of the currently
 clocked item, and the value displayed in the mode line.
 
 (fn &optional VALUE)" t)
-(autoload 'org-resolve-clocks "org-clock" "\
-Resolve all currently open Org clocks.
-If ONLY-DANGLING-P is non-nil, only ask to resolve dangling
-(i.e., not currently open and valid) clocks.
+(autoload 'org-clock-update-time-maybe "org-clock-commands" "\
+If this is a CLOCK line, update it and return t.
+Otherwise, return nil." '(org-mode))
+(autoload 'org-clock-display "org-clock-commands" "\
+Show subtree times in the entire buffer.
 
-(fn &optional ONLY-DANGLING-P PROMPT-FN LAST-VALID)" t)
-(autoload 'org-clock-in "org-clock" "\
+By default, show the total time for the range defined in
+`org-clock-display-default-range'.  With `\\[universal-argument]' prefix, show
+the total time for today instead.
+
+With `\\[universal-argument] \\[universal-argument]' prefix, use a custom range, entered at prompt.
+
+With `\\[universal-argument] \\[universal-argument] \\[universal-argument]' prefix, display the total time in the
+echo area.
+
+Use `\\[org-clock-remove-overlays]' to remove the subtree times.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-clock-remove-overlays "org-clock-commands" "\
+Remove the occur highlights from the buffer.
+If NOREMOVE is nil, remove this function from the
+`before-change-functions' in the current buffer.
+
+(fn &optional BEG END NOREMOVE)" '(org-mode))
+(register-definition-prefixes "org-clock-commands" '("org-clock-"))
+
+
+;;; Generated autoloads from org-clock-common.el
+
+(autoload 'org-check-running-clock "org-clock-common" "\
+Check if the current buffer contains the running clock.
+If yes, offer to stop it and to save the buffer with the changes.")
+(register-definition-prefixes "org-clock-common" '("org-clock"))
+
+
+;;; Generated autoloads from org-clock-core.el
+
+(autoload 'org-clock-in "org-clock-core" "\
 Start the clock on the current item.
 
 If necessary, clock-out of the currently active clock.
@@ -1256,38 +1306,34 @@ time as the start time.  See `org-clock-continuously' to make this
 the default behavior.
 
 (fn &optional SELECT START-TIME)" t)
-(autoload 'org-clock-toggle-auto-clockout "org-clock" nil t)
-(autoload 'org-clock-in-last "org-clock" "\
-Clock in the last closed clocked item.
-When already clocking in, send a warning.
-With a universal prefix argument, select the task you want to
-clock in from the last clocked in tasks.
-With two universal prefix arguments, start clocking using the
-last clock-out time, if any.
-With three universal prefix arguments, interactively prompt
-for a todo state to switch to, overriding the existing value
-`org-clock-in-switch-to-state'.
-
-(fn &optional ARG)" t)
-(autoload 'org-clock-out "org-clock" "\
+(autoload 'org-clock-out "org-clock-core" "\
 Stop the currently running clock.
 Throw an error if there is no running clock and FAIL-QUIETLY is nil.
 With a universal prefix, prompt for a state to switch the clocked out task
 to, overriding the existing value of `org-clock-out-switch-to-state'.
 
 (fn &optional SWITCH-TO-STATE FAIL-QUIETLY AT-TIME)" t)
-(autoload 'org-clock-cancel "org-clock" "\
+(autoload 'org-clock-cancel "org-clock-core" "\
 Cancel the running clock by removing the start timestamp." t)
-(autoload 'org-clock-goto "org-clock" "\
-Go to the currently clocked-in entry, or to the most recently clocked one.
-With prefix arg SELECT, offer recently clocked tasks for selection.
+(autoload 'org-resolve-clocks "org-clock-core" "\
+Resolve all currently open Org clocks.
+If ONLY-DANGLING-P is non-nil, only ask to resolve dangling
+(i.e., not currently open and valid) clocks.
 
-(fn &optional SELECT)" t)
-(autoload 'org-clock-sum-today "org-clock" "\
-Sum the times for each subtree for today.
+(fn &optional ONLY-DANGLING-P PROMPT-FN LAST-VALID)" t)
+(register-definition-prefixes "org-clock-core" '("org-"))
 
-(fn &optional HEADLINE-FILTER)")
-(autoload 'org-clock-sum "org-clock" "\
+
+;;; Generated autoloads from org-clock-persist.el
+
+(autoload 'org-clock-persistence-insinuate "org-clock-persist" "\
+Set up hooks for clock persistence.")
+(register-definition-prefixes "org-clock-persist" '("org-clock-"))
+
+
+;;; Generated autoloads from org-clock-sum.el
+
+(autoload 'org-clock-sum "org-clock-sum" "\
 Sum the times for each subtree.
 Puts the resulting times in minutes as a text property on each headline.
 TSTART and TEND can mark a time range to be considered.
@@ -1297,38 +1343,22 @@ which HEADLINE-FILTER returns nil are excluded from the clock summation.
 PROPNAME lets you set a custom text property instead of :org-clock-minutes.
 
 (fn &optional TSTART TEND HEADLINE-FILTER PROPNAME)")
-(autoload 'org-clock-display "org-clock" "\
-Show subtree times in the entire buffer.
+(autoload 'org-clock-sum-today "org-clock-sum" "\
+Sum the times for each subtree for today.
 
-By default, show the total time for the range defined in
-`org-clock-display-default-range'.  With `\\[universal-argument]' prefix, show
-the total time for today instead.
+(fn &optional HEADLINE-FILTER)")
+(register-definition-prefixes "org-clock-sum" '("org-"))
 
-With `\\[universal-argument] \\[universal-argument]' prefix, use a custom range, entered at prompt.
+
+;;; Generated autoloads from org-clocktable.el
 
-With `\\[universal-argument] \\[universal-argument] \\[universal-argument]' prefix, display the total time in the
-echo area.
-
-Use `\\[org-clock-remove-overlays]' to remove the subtree times.
-
-(fn &optional ARG)" '(org-mode))
-(autoload 'org-clock-remove-overlays "org-clock" "\
-Remove the occur highlights from the buffer.
-If NOREMOVE is nil, remove this function from the
-`before-change-functions' in the current buffer.
-
-(fn &optional BEG END NOREMOVE)" '(org-mode))
-(autoload 'org-clock-out-if-current "org-clock" "\
-Clock out if the current entry contains the running clock.
-This is used to stop the clock after a TODO entry is marked DONE,
-and is only done if the variable `org-clock-out-when-done' is not nil.")
-(autoload 'org-clock-get-clocktable "org-clock" "\
+(autoload 'org-clock-get-clocktable "org-clocktable" "\
 Get a formatted clocktable with parameters according to PROPS.
 The table is created in a temporary buffer, fully formatted and
 fontified, and then returned.
 
 (fn &rest PROPS)")
-(autoload 'org-clock-report "org-clock" "\
+(autoload 'org-clock-report "org-clocktable" "\
 Update or create a table containing a report about clocked time.
 
 If point is inside an existing clocktable block, update it.
@@ -1346,8 +1376,8 @@ When called with a prefix argument, move to the first clock table
 in the buffer and update it.
 
 (fn &optional ARG)" '(org-mode))
-(eval-after-load 'org '(progn (org-dynamic-block-define "clocktable" #'org-clock-report)))
-(autoload 'org-clocktable-shift "org-clock" "\
+(with-eval-after-load 'org-dblock (org-dynamic-block-define "clocktable" #'org-clock-report))
+(autoload 'org-clocktable-shift "org-clocktable" "\
 Try to shift the :block date of the clocktable at point.
 Point must be in the #+BEGIN: line of a clocktable, or this function
 will throw an error.
@@ -1358,14 +1388,11 @@ N is the number of shift steps to take.  The size of the step depends on
 the currently selected interval size.
 
 (fn DIR N)")
-(autoload 'org-dblock-write:clocktable "org-clock" "\
+(autoload 'org-dblock-write:clocktable "org-clocktable" "\
 Write the standard clocktable.
 
 (fn PARAMS)")
-(autoload 'org-clock-update-time-maybe "org-clock" "\
-If this is a CLOCK line, update it and return t.
-Otherwise, return nil." '(org-mode))
-(register-definition-prefixes "org-clock" '("org-"))
+(register-definition-prefixes "org-clocktable" '("org-clock"))
 
 
 ;;; Generated autoloads from org-colview.el
@@ -1391,7 +1418,23 @@ Also update existing values for PROPERTY according to the first
 column specification.
 
 (fn PROPERTY)")
-(autoload 'org-dblock-write:columnview "org-colview" "\
+(autoload 'org-compute-property-at-point "org-colview" "\
+Compute the property at point.
+This looks for an enclosing column format, extracts the operator and
+then applies it to the property in the column format's scope." '(org-mode))
+(register-definition-prefixes "org-colview" '("org-"))
+
+
+;;; Generated autoloads from org-colview-agenda.el
+
+(autoload 'org-agenda-columns "org-colview-agenda" "\
+Turn on or update column view in the agenda." '(org-agenda-mode))
+(register-definition-prefixes "org-colview-agenda" '("org-"))
+
+
+;;; Generated autoloads from org-colview-dblock.el
+
+(autoload 'org-dblock-write:columnview "org-colview-dblock" "\
 Write the column view table.
 
 PARAMS is a property list of parameters:
@@ -1453,16 +1496,10 @@ PARAMS is a property list of parameters:
     `org-columns-dblock-formatter'.
 
 (fn PARAMS)")
-(autoload 'org-columns-insert-dblock "org-colview" "\
+(autoload 'org-columns-insert-dblock "org-colview-dblock" "\
 Create a dynamic block capturing a column view table." '(org-mode))
-(eval-after-load 'org '(progn (org-dynamic-block-define "columnview" #'org-columns-insert-dblock)))
-(autoload 'org-agenda-columns "org-colview" "\
-Turn on or update column view in the agenda." '(org-agenda-mode))
-(autoload 'org-compute-property-at-point "org-colview" "\
-Compute the property at point.
-This looks for an enclosing column format, extracts the operator and
-then applies it to the property in the column format's scope." '(org-mode))
-(register-definition-prefixes "org-colview" '("org-"))
+(eval-after-load 'org-mode '(progn (org-dynamic-block-define "columnview" #'org-columns-insert-dblock)))
+(register-definition-prefixes "org-colview-dblock" '("org-"))
 
 
 ;;; Generated autoloads from org-comment.el
@@ -1953,13 +1990,6 @@ When foo is written as FOO, upcase the #+BEGIN/END as well.
 
 ;;; Generated autoloads from org-edit-special.el
 
-(autoload 'org-shifttab "org-edit-special" "\
-Global visibility cycling or move to previous table field.
-Call `org-table-previous-field' within a table.
-When ARG is nil, cycle globally through visibility states.
-When ARG is a numeric prefix, show contents of this level.
-
-(fn &optional ARG)" '(org-mode))
 (autoload 'org-shiftmetaleft "org-edit-special" "\
 Promote subtree or delete table column.
 Calls `org-promote-subtree', `org-outdent-item-tree', or
@@ -1971,6 +2001,13 @@ by one as a first step, and exits immediately if a function from
 the hook returns non-nil.  In the absence of a specific context,
 the function also runs `org-shiftmetaleft-final-hook' using the
 same logic." '(org-mode))
+(autoload 'org-shifttab "org-edit-special" "\
+Global visibility cycling or move to previous table field.
+Call `org-table-previous-field' within a table.
+When ARG is nil, cycle globally through visibility states.
+When ARG is a numeric prefix, show contents of this level.
+
+(fn &optional ARG)" '(org-mode))
 (autoload 'org-shiftmetaright "org-edit-special" "\
 Demote subtree or insert table column.
 Calls `org-demote-subtree', `org-indent-item-tree', or
@@ -2645,6 +2682,11 @@ Toggle the literal or descriptive display of links in current buffer." '(org-mod
 (register-definition-prefixes "org-font-lock" '("org-"))
 
 
+;;; Generated autoloads from org-font-lock-common.el
+
+(register-definition-prefixes "org-font-lock-common" '("org-"))
+
+
 ;;; Generated autoloads from org-footnote.el
 
 (autoload 'org-footnote-action "org-footnote" "\
@@ -2810,6 +2852,11 @@ Query the id database for the file in which ID is located.
 
 (fn ID)")
 (register-definition-prefixes "org-id-search" '("org-id-"))
+
+
+;;; Generated autoloads from org-idle.el
+
+(register-definition-prefixes "org-idle" '("org-"))
 
 
 ;;; Generated autoloads from org-imenu.el
@@ -3228,9 +3275,59 @@ ARG can also be a list of checker names, as symbols, to run.
 (register-definition-prefixes "org-lint" '("org-lint-"))
 
 
-;;; Generated autoloads from org-list.el
+;;; Generated autoloads from org-list-commands.el
 
-(autoload 'org-list-checkbox-radio-mode "org-list" "\
+(autoload 'org-beginning-of-item "org-list-commands" "\
+Go to the beginning of the current item.
+Throw an error when not in a list." '(org-mode))
+(autoload 'org-beginning-of-item-list "org-list-commands" "\
+Go to the beginning item of the current list or sublist.
+Throw an error when not in a list." '(org-mode))
+(autoload 'org-end-of-item-list "org-list-commands" "\
+Go to the end of the current list or sublist.
+Throw an error when not in a list." '(org-mode))
+(autoload 'org-end-of-item "org-list-commands" "\
+Go to the end of the current item.
+Throw an error when not in a list." '(org-mode))
+(autoload 'org-previous-item "org-list-commands" "\
+Move to the beginning of the previous item.
+Throw an error when not in a list.  Also throw an error when at
+first item, unless `org-list-use-circular-motion' is non-nil." '(org-mode))
+(autoload 'org-next-item "org-list-commands" "\
+Move to the beginning of the next item.
+Throw an error when not in a list.  Also throw an error when at
+last item, unless `org-list-use-circular-motion' is non-nil." '(org-mode))
+(autoload 'org-move-item-down "org-list-commands" "\
+Move the item at point down, i.e. swap with following item.
+Sub-items (items with larger indentation) are considered part of
+the item, so this really moves item trees." '(org-mode))
+(autoload 'org-move-item-up "org-list-commands" "\
+Move the item at point up, i.e. swap with previous item.
+Sub-items (items with larger indentation) are considered part of
+the item, so this really moves item trees." '(org-mode))
+(autoload 'org-insert-item "org-list-commands" "\
+Insert a new item at the current level.
+If cursor is before first character after bullet of the item, the
+new item will be created before the current one.
+
+If CHECKBOX is non-nil, add a checkbox next to the bullet.
+
+Return t when things worked, nil when we are not in an item, or
+item is invisible.
+
+(fn &optional CHECKBOX)" '(org-mode))
+(autoload 'org-cycle-list-bullet "org-list-commands" "\
+Cycle through the different itemize/enumerate bullets.
+This cycle the entire list level through the sequence:
+
+   `-'  ->  `+'  ->  `*'  ->  `1.'  ->  `1)'
+
+If WHICH is a valid string, use that as the new bullet.  If WHICH
+is an integer, 0 means `-', 1 means `+' etc.  If WHICH is
+`previous', cycle backwards.
+
+(fn &optional WHICH)" '(org-mode))
+(autoload 'org-list-checkbox-radio-mode "org-list-commands" "\
 When turned on, use list checkboxes as radio buttons.
 
 This is a minor mode.  If called interactively, toggle the
@@ -3249,11 +3346,11 @@ The mode's hook is called both when the mode is enabled and when it is
 disabled.
 
 (fn &optional ARG)" t)
-(autoload 'org-toggle-radio-button "org-list" "\
+(autoload 'org-toggle-radio-button "org-list-commands" "\
 Toggle off all checkboxes and toggle on the one at point.
 
 (fn &optional ARG)" '(org-mode))
-(autoload 'org-toggle-checkbox "org-list" "\
+(autoload 'org-toggle-checkbox "org-list-commands" "\
 Toggle the checkbox in the current line.
 
 With prefix argument TOGGLE-PRESENCE, add or remove checkboxes.
@@ -3268,9 +3365,96 @@ the text below the heading, taking as reference the first item in
 subtree, ignoring planning line and any drawer following it.
 
 (fn &optional TOGGLE-PRESENCE)" '(org-mode))
-(autoload 'org-list-make-subtree "org-list" "\
+(autoload 'org-reset-checkbox-state-subtree "org-list-commands" "\
+Reset all checkboxes in an entry subtree." '(org-mode))
+(autoload 'org-outdent-item "org-list-commands" "\
+Outdent a local list item, but not its children.
+If a region is active, all items inside will be moved." '(org-mode))
+(autoload 'org-indent-item "org-list-commands" "\
+Indent a local list item, but not its children.
+If a region is active, all items inside will be moved." '(org-mode))
+(autoload 'org-outdent-item-tree "org-list-commands" "\
+Outdent a local list item including its children.
+If a region is active, all items inside will be moved." '(org-mode))
+(autoload 'org-indent-item-tree "org-list-commands" "\
+Indent a local list item including its children.
+If a region is active, all items inside will be moved." '(org-mode))
+(autoload 'org-cycle-item-indentation "org-list-commands" "\
+Cycle levels of indentation of an empty item.
+
+The first run indents the item, if applicable.  Subsequent runs
+outdent it at meaningful levels in the list.  When done, item is
+put back at its original position with its original bullet.
+
+Return t at each successful move.")
+(autoload 'org-sort-list "org-list-commands" "\
+Sort list items.
+The cursor may be at any item of the list that should be sorted.
+Sublists are not sorted.  Checkboxes, if any, are ignored.
+
+Sorting can be alphabetically, numerically, by date/time as given
+by a time stamp, by a property or by priority.
+
+Comparing entries ignores case by default.  However, with an
+optional argument WITH-CASE, the sorting considers case as well,
+if the current locale allows for it.
+
+The command prompts for the sorting type unless it has been given
+to the function through the SORTING-TYPE argument, which needs to
+be a character, among ?n ?N ?a ?A ?t ?T ?f ?F ?x or ?X.  Here is
+the detailed meaning of each character:
+
+n   Numerically, by converting the beginning of the item to a number.
+a   Alphabetically.  Only the first line of item is checked.
+t   By date/time, either the first active time stamp in the entry, if
+    any, or by the first inactive one.  In a timer list, sort the timers.
+x   By \"checked\" status of a check list.
+
+Capital letters will reverse the sort order.
+
+If the SORTING-TYPE is ?f or ?F, then GETKEY-FUNC specifies
+a function to be called with point at the beginning of the
+record.  It must return a value that is compatible with COMPARE-FUNC,
+the function used to compare entries.
+
+Sorting is done against the visible part of the headlines, it
+ignores hidden links.
+
+A non-nil value for INTERACTIVE? is used to signal that this
+function is being called interactively.
+
+(fn &optional WITH-CASE SORTING-TYPE GETKEY-FUNC COMPARE-FUNC INTERACTIVE?)" '(org-mode))
+(autoload 'org-toggle-item "org-list-commands" "\
+Convert headings or normal lines to items, items to normal lines.
+If there is no active region, only the current line is considered.
+
+If the first non blank line in the region is a headline, convert
+all headlines to items, shifting text accordingly.
+
+If it is an item, convert all items to normal lines.
+
+If it is normal text, change region into a list of items.
+With a prefix argument ARG, change the region in a single item.
+
+(fn ARG)" '(org-mode))
+(register-definition-prefixes "org-list-commands" '("org-l"))
+
+
+;;; Generated autoloads from org-list-core.el
+
+(register-definition-prefixes "org-list-core" '("org-"))
+
+
+;;; Generated autoloads from org-list-edit.el
+
+(register-definition-prefixes "org-list-edit" '("org-list-"))
+
+
+;;; Generated autoloads from org-list-export.el
+
+(autoload 'org-list-make-subtree "org-list-export" "\
 Convert the plain list at point into a subtree." '(org-mode))
-(register-definition-prefixes "org-list" '("org-"))
+(register-definition-prefixes "org-list-export" '("org-list-"))
 
 
 ;;; Generated autoloads from org-load.el
@@ -3713,6 +3897,11 @@ Narrow buffer to current element.
 Use the command `\\[widen]' to see the whole buffer again." '(org-mode))
 
 
+;;; Generated autoloads from org-notify.el
+
+(register-definition-prefixes "org-notify" '("org-"))
+
+
 ;;; Generated autoloads from org-num.el
 
 (defvar org-num-face nil "\
@@ -3791,6 +3980,8 @@ disabled.
 
 ;;; Generated autoloads from org-obsolete9.0.el
 
+(autoload 'org-capture-import-remember-templates "org-obsolete9.0" "\
+Set `org-capture-templates' to be similar to `org-remember-templates'." t)
 (register-definition-prefixes "org-obsolete9.0" '("org-"))
 
 
@@ -4024,9 +4215,30 @@ interactive prompt, it will automatically be converted to uppercase.
 
 ;;; Generated autoloads from org-property.el
 
-(autoload 'org-inc-effort "org-property" "\
+(autoload 'org-add-log-current-headline "org-property" "\
+Return current headline or nil.
+This function ignores inlinetasks.  It is meant to be used as
+`add-log-current-defun-function' value.")
+(register-definition-prefixes "org-property" '("org-"))
+
+
+;;; Generated autoloads from org-property-core.el
+
+(register-definition-prefixes "org-property-core" '("org-"))
+
+
+;;; Generated autoloads from org-property-search.el
+
+(register-definition-prefixes "org-property-search" '("org-find-"))
+
+
+;;; Generated autoloads from org-property-set.el
+
+(autoload 'org-property-action "org-property-set" "\
+Do an action on properties." '(org-mode))
+(autoload 'org-inc-effort "org-property-set" "\
 Increment the value of the effort property in the current entry." '(org-mode))
-(autoload 'org-set-effort "org-property" "\
+(autoload 'org-set-effort "org-property-set" "\
 Set the effort property of the current entry.
 If INCREMENT is non-nil, set the property to the next allowed
 value.  Otherwise, if optional argument VALUE is provided, use
@@ -4034,7 +4246,7 @@ it.  Eventually, prompt for the new value if none of the previous
 variables is set.
 
 (fn &optional INCREMENT VALUE)" '(org-mode))
-(autoload 'org-entry-put "org-property" "\
+(autoload 'org-entry-put "org-property-set" "\
 Set PROPERTY to VALUE for entry at EPOM.
 
 EPOM is an element, marker, or buffer position.
@@ -4052,13 +4264,13 @@ values \"earlier\" and \"later\".  The function then increases or
 decreases scheduled or deadline date by one day.
 
 (fn EPOM PROPERTY VALUE)")
-(autoload 'org-set-property-and-value "org-property" "\
+(autoload 'org-set-property-and-value "org-property-set" "\
 Allow setting [PROPERTY]: [value] direction from prompt.
 When use-default, don't even ask, just use the last
 \"[PROPERTY]: [value]\" string from the history.
 
 (fn USE-LAST)" '(org-mode))
-(autoload 'org-set-property "org-property" "\
+(autoload 'org-set-property "org-property-set" "\
 In the current entry, set PROPERTY to VALUE.
 
 When called interactively, this will prompt for a property name, offering
@@ -4070,21 +4282,15 @@ in the current file.
 Throw an error when trying to set a property with an invalid name.
 
 (fn PROPERTY VALUE)" '(org-mode))
-(autoload 'org-add-log-current-headline "org-property" "\
-Return current headline or nil.
-This function ignores inlinetasks.  It is meant to be used as
-`add-log-current-defun-function' value.")
-(register-definition-prefixes "org-property" '("org-"))
+(autoload 'org-property-previous-allowed-value "org-property-set" "\
+Switch to the next allowed value for this property.
 
-
-;;; Generated autoloads from org-property-core.el
+(fn &optional PREVIOUS)" '(org-mode))
+(autoload 'org-property-next-allowed-value "org-property-set" "\
+Switch to the next allowed value for this property.
 
-(register-definition-prefixes "org-property-core" '("org-"))
-
-
-;;; Generated autoloads from org-property-search.el
-
-(register-definition-prefixes "org-property-search" '("org-find-"))
+(fn &optional PREVIOUS)" '(org-mode))
+(register-definition-prefixes "org-property-set" '("org-"))
 
 
 ;;; Generated autoloads from org-protocol.el
@@ -5077,6 +5283,32 @@ When called with two universal prefix arguments, insert an inactive time stamp
 with the current time without prompting the user.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-timestamp-up "org-timestamp" "\
+Increase the date item at the cursor by one.
+If the cursor is on the year, change the year.  If it is on the month,
+the day or the time, change that.  If the cursor is on the enclosing
+bracket, change the timestamp type.
+With prefix ARG, change by that many units.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-timestamp-down "org-timestamp" "\
+Decrease the date item at the cursor by one.
+If the cursor is on the year, change the year.  If it is on the month,
+the day or the time, change that.  If the cursor is on the enclosing
+bracket, change the timestamp type.
+With prefix ARG, change by that many units.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-timestamp-up-day "org-timestamp" "\
+Increase the date in the time stamp by one day.
+With prefix ARG, change that many days.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-timestamp-down-day "org-timestamp" "\
+Decrease the date in the time stamp by one day.
+With prefix ARG, change that many days.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-timestamp" '("org-"))
 
 
@@ -5123,6 +5355,10 @@ When called through Elisp, arg is also interpreted in the following way:
                  really is a member of `org-todo-keywords'.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-clock-out-if-current "org-todo" "\
+Clock out if the current entry contains the running clock.
+This is used to stop the clock after a TODO entry is marked DONE,
+and is only done if the variable `org-clock-out-when-done' is not nil.")
 (autoload 'org-toggle-ordered-property "org-todo" "\
 Toggle the ORDERED property of the current entry.
 For better visibility, you can track the value of this property with a tag.
@@ -5136,6 +5372,11 @@ respect narrowing.
 
 (fn ALL)" '(org-mode))
 (register-definition-prefixes "org-todo" '("org-"))
+
+
+;;; Generated autoloads from org-track-markers.el
+
+(register-definition-prefixes "org-track-markers" '("org-"))
 
 
 ;;; Generated autoloads from org-version.el

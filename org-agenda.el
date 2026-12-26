@@ -54,7 +54,6 @@
 (require 'org-macs)
 (require 'org-refile)
 (require 'org-element)
-(require 'org-clock)
 (require 'org-diary-lib)
 (require 'org-agenda-files)
 (require 'org-agenda-common)
@@ -64,7 +63,7 @@
 (require 'org-edit-structure-common)
 (require 'org-indirect-buffer)
 (require 'org-mode-common)
-
+(require 'org-font-lock)
 
 (declare-function diary-add-to-list "diary-lib"
                   (date string specifier &optional marker globcolor literal))
@@ -96,7 +95,6 @@
 (declare-function org-habit-get-urgency "org-habit" (habit &optional moment))
 (declare-function org-agenda-columns "org-colview" ())
 (declare-function org-capture "org-capture" (&optional goto keys))
-(declare-function org-clock-modify-effort-estimate "org-clock" (&optional value))
 (declare-function org-info-find-node "org-misc")
 
 (defvar calendar-mode-map)
@@ -2134,6 +2132,8 @@ Pressing `<' twice means to restrict to the current subtree or region
 		   (org-match-sparse-tree arg org-match))
 		  (`todo-tree
 		   (org-check-for-org-mode)
+                   (require 'org-sparse-tree)
+                   (declare-function org-occur "org-sparse-tree" (regexp &optional keep-previous callback))
 		   (org-occur (concat "^" org-outline-regexp "[ \t]*"
 				      (regexp-quote org-match) "\\(?:[\t ]\\|$\\)")))
 		  (`occur-tree
@@ -7989,6 +7989,8 @@ tag and note")))))
   (let ((newhead
          (org-with-point-at marker
            (org-toggle-tag "FLAGGED" 'off)
+           (require 'org-property-set)
+           (declare-function org-entry-delete "org-property-set" (epom property))
            (org-entry-delete nil "THEFLAGGINGNOTE")
            (org-get-heading))))
     (org-agenda-change-all-lines newhead marker)

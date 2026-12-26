@@ -86,7 +86,11 @@
 (require 'tabulated-list)
 (require 'org-src)
 (require 'ox-backend)
-(require 'org-map)
+(require 'org-agenda-search)
+(require 'org-timestamp)
+(require 'org-footnote)
+(require 'org-mode)
+(require 'org-list-core)
 
 
 ;;; Internal Variables

@@ -340,6 +340,10 @@ The value of this is taken from the LINK keywords.")
  "Use (org-element-property :link-abbrevs (org-element-org-data)) instead."
  "10.0")
 
+(defvar org-clock-mode-line-entry nil
+  "Information for the mode line about the running clock.")
+(make-obsolete 'org-clock-mode-line-entry "no longer used" "10.0")
+
 ;;;; Obsolete functions and macros
 
 (defun org-between-regexps-p (start-re end-re &optional lim-up lim-down)
@@ -921,6 +925,41 @@ BLOB is the element or object being considered."
 OBJECT is either a `table-cell' or `table-element' type object."
   (org-element-lineage object 'table))
 (make-obsolete 'org-export-get-parent-table "no longer used" "10.0")
+
+(declare-function org-check-and-save-marker "org-track-markers"
+                  (marker beg end))
+(defun org-agenda-save-markers-for-cut-and-paste (beg end)
+  "Save relative positions of markers in region.
+This check for agenda markers in all agenda buffers currently active."
+  (require 'org-agenda)
+  (defvar org-agenda-markers)
+  (require 'org-track-markers)
+  (dolist (buf (buffer-list))
+    (with-current-buffer buf
+      (when (eq major-mode 'org-agenda-mode)
+	(mapc (lambda (m) (org-check-and-save-marker m beg end))
+	      org-agenda-markers)))))
+(make-obsolete 'org-agenda-save-markers-for-cut-and-paste "no longer user" "9.8")
+
+(defun org-clock-save-markers-for-cut-and-paste (beg end)
+  "Save relative positions of markers in region BEG..END.
+Save `org-clock-marker', `org-clock-hd-marker',
+`org-clock-default-task', `org-clock-interrupted-task', and the
+markers in `org-clock-history'."
+  (require 'org-track-markers)
+  (require 'org-clock-core)
+  (defvar org-clock-marker)
+  (defvar org-clock-hd-marker)
+  (defvar org-clock-default-task)
+  (defvar org-clock-interrupted-task)
+  (defvar org-clock-history)
+  (org-check-and-save-marker org-clock-marker beg end)
+  (org-check-and-save-marker org-clock-hd-marker beg end)
+  (org-check-and-save-marker org-clock-default-task beg end)
+  (org-check-and-save-marker org-clock-interrupted-task beg end)
+  (dolist (m org-clock-history)
+    (org-check-and-save-marker m beg end)))
+(make-obsolete 'org-clock-save-markers-for-cut-and-paste "no longer user" "9.8")
 
 ;;;; Obsolete advices
 

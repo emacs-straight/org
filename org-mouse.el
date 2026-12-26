@@ -144,6 +144,8 @@
 (require 'org-edit)
 (require 'org-todo)
 (require 'org-sparse-tree)
+(require 'org-footnote)
+(require 'org-mode)
 
 (defvar org-agenda-allow-remote-undo)
 (defvar org-agenda-undo-list)
@@ -151,7 +153,6 @@
 (declare-function org-agenda-change-all-lines "org-agenda"
 		  (newhead hdmarker &optional fixface just-this))
 (declare-function org-verify-change-for-undo "org-agenda" (l1 l2))
-(declare-function org-apply-on-list "org-list" (function init-value &rest args))
 (declare-function org-agenda-earlier "org-agenda" (arg))
 (declare-function org-agenda-later "org-agenda" (arg))
 
@@ -274,6 +275,9 @@ after the current heading."
 
 For the acceptable UNITS, see `org-timestamp-change'."
   (interactive nil org-mode)
+  (require 'org-timestamp)
+  (declare-function org-timestamp-change "org-timestamp"
+                    (n &optional what updown suppress-tmp-delay))
   (org-timestamp nil)
   (when shift (org-timestamp-change shift units)))
 

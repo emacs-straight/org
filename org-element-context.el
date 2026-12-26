@@ -439,6 +439,18 @@ at point."
   "Return non-nil, when point is at code or verbatim emphasis."
   (org-element-lineage (org-element-context) '(code verbatim)))
 
+(defun org-at-item-p ()
+  "Is point in a line starting a hand-formatted item?
+Modify match data, matching against `org-item-re'."
+  (save-excursion
+    (forward-line 0)
+    (and
+     (org-element-type-p
+      (org-element-at-point)
+      '(plain-list item))
+     ;; Set match data.
+     (looking-at (org-item-re)))))
+
 ;;; `org-context'
 
 ;; FIXME: Using faces to detect context is wrong.
@@ -493,6 +505,10 @@ and :keyword."
 	(push (org-point-in-group p 0 :priority) clist)))
 
      ((org-at-item-p)
+      (require 'org-list-commands)
+      (declare-function org-end-of-item "org-list-commands" ())
+      (require 'org-list-core)
+      (declare-function org-at-item-checkbox-p "org-list-core" ())
       (push (org-point-in-group p 2 :item-bullet) clist)
       (push (list :item (line-beginning-position)
 		  (save-excursion (org-end-of-item) (point)))

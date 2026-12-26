@@ -118,6 +118,13 @@ the rounding returns a past time."
 	    res
 	  (time-subtract res (* r 60)))))))
 
+(defun org-day-of-week (day month year)
+  "Return the day of the week as an integer."
+  (nth 6
+       (decode-time
+	(date-to-time
+	 (format "%d-%02d-%02dT00:00:00" year month day)))))
+
 (defun org-current-effective-time ()
   "Return current time adjusted for `org-extend-today-until' variable."
   (let* ((ct (org-current-time))
@@ -125,8 +132,8 @@ the rounding returns a past time."
 	 (ct1
 	  (cond
 	   (org-use-last-clock-out-time-as-effective-time
-            (require 'org-clock)
-            (declare-function org-clock-get-last-clock-out-time "org-clock" ())
+            (require 'org-clock-core)
+            (declare-function org-clock-get-last-clock-out-time "org-clock-core" ())
 	    (or (org-clock-get-last-clock-out-time) ct))
 	   ((and org-use-effective-time (< (decoded-time-hour dct) org-extend-today-until))
 	    (org-encode-time 0 59 23 (1- (decoded-time-day dct)) (decoded-time-month dct) (decoded-time-year dct)))

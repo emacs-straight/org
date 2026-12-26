@@ -27,18 +27,24 @@
 (require 'org-macs)
 (org-assert-version)
 
+(require 'org-track-markers)
+(require 'org-indent-static)
 (require 'org-fold)
 (require 'org-element)
 (require 'org-move)
 (require 'org-map)
 (require 'org-edit-structure-common)
 (require 'org-tags)
+(require 'org-timestamp)
+(require 'org-priority-common)
+(require 'org-property)
+(require 'org-cycle)
+(require 'org-clock-common)
 
-(declare-function org-clock-sum "org-clock")
-(declare-function org-clocking-buffer "org-clock" ())
+(declare-function org-clock-sum "org-clock-sum")
+(declare-function org-clock-save-markers-for-cut-and-paste "org-clock-core")
 (declare-function org-id-get-create "org-id")
 (declare-function org-agenda-save-markers-for-cut-and-paste "org-agenda")
-(declare-function org-clock-save-markers-for-cut-and-paste "org-clock")
 (declare-function org-inlinetask-in-task-p "org-inlinetask")
 (declare-function org-inlinetask-goto-end "org-inlinetask")
 (declare-function org-update-parent-todo-statistics "org-todo" ())
@@ -47,7 +53,6 @@
 (defvar org-provide-todo-statistics)
 (defvar org-log-note-marker)
 (defvar org-id-overriding-file-name)
-(defvar org-clock-marker)
 
 (defcustom org-insert-heading-hook nil
   "Hook being run after inserting a new heading."
@@ -752,6 +757,16 @@ case."
 	(org-cycle-hide-drawers 'all)
 	(org-cycle-show-empty-lines 'overview)))))
 
+;; FIXME: Is it really needed? Looks like a workaround for some bug.
+(defun org-remove-empty-overlays-at (pos)
+  "Remove outline overlays that do not contain non-white stuff."
+  (dolist (o (overlays-at pos))
+    (and (eq 'outline (overlay-get o 'invisible))
+	 (not (string-match-p
+             "\\S-" (buffer-substring (overlay-start o)
+				     (overlay-end o))))
+	 (delete-overlay o))))
+
 (defun org-move-subtree-down (&optional arg)
   "Move the current subtree down past ARG headlines of the same level."
   (interactive "p" org-mode)
@@ -997,41 +1012,9 @@ When REMOVE is non-nil, remove the subtree from the clipboard."
        (when for-yank (goto-char newend))
        (when remove (pop kill-ring))))))
 
-(defvar org-markers-to-move nil
-  "Markers that should be moved with a cut-and-paste operation.
-Those markers are stored together with their positions relative to
-the start of the region.")
-
-(defun org-save-markers-in-region (beg end)
-  "Check markers in region.
-If these markers are between BEG and END, record their position relative
-to BEG, so that after moving the block of text, we can put the markers back
-into place.
-This function gets called just before an entry or tree gets cut from the
-buffer.  After re-insertion, `org-reinstall-markers-in-region' must be
-called immediately, to move the markers with the entries."
-  (setq org-markers-to-move nil)
-  (org-check-and-save-marker org-log-note-marker beg end)
-  (when (featurep 'org-clock)
-    (org-clock-save-markers-for-cut-and-paste beg end))
-  (when (featurep 'org-agenda)
-    (org-agenda-save-markers-for-cut-and-paste beg end)))
-
-(defun org-check-and-save-marker (marker beg end)
-  "Check if MARKER is between BEG and END.
-If yes, remember the marker and the distance to BEG."
-  (when (and (marker-buffer marker)
-	     (or (equal (marker-buffer marker) (current-buffer))
-                 (equal (marker-buffer marker) (buffer-base-buffer (current-buffer))))
-	     (>= marker beg) (< marker end))
-    (push (cons marker (- marker beg)) org-markers-to-move)))
-
-(defun org-reinstall-markers-in-region (beg)
-  "Move all remembered markers to their position relative to BEG."
-  (dolist (x org-markers-to-move)
-    (move-marker (car x) (+ beg (cdr x))))
-  (setq org-markers-to-move nil))
-
+(declare-function org-entry-delete "org-property-set" (epom property))
+(declare-function org-timestamp-change "org-timestamp"
+                  (n &optional what updown suppress-tmp-delay))
 ;;;###autoload
 (defun org-clone-subtree-with-time-shift (n &optional shift)
   "Clone the task (subtree) at point N times.
@@ -1123,7 +1106,10 @@ with the original repeater."
 		  (goto-char (point-min))
 		  (org-fold-show-subtree)
 		  (and idprop (if org-clone-delete-id
-				  (org-entry-delete nil "ID")
+                                  (progn
+                                    (require 'org-property-set)
+                                    (declare-function org-entry-delete "org-property-set" (epom property))
+				    (org-entry-delete nil "ID"))
 				(org-id-get-create t)))
 		  (unless (= n 0)
 		    (while (re-search-forward org-clock-line-re nil t)
