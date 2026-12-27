@@ -28,6 +28,7 @@
 
 (require 'org-edit-structure)
 (require 'org-font-lock-common)
+(eval-when-compile (require 'org-table-fold)) ; org-table-with-shrunk-field
 
 (defcustom org-special-ctrl-k nil
   "Non-nil means that \\<org-mode-map>\\[org-kill-line] \
@@ -135,6 +136,8 @@ overwritten, and the table is not marked as requiring realignment."
     ;; Interactively, point should never be inside invisible regions
     (org-fold-core-suppress-folding-fix
       (self-insert-command N))
+    (require 'org-table-fold)
+    (declare-function org-table--shrunk-field "org-table-fold" ())
     (org-table-with-shrunk-field
      (save-excursion
        (skip-chars-forward "^|")
@@ -475,6 +478,7 @@ see)."
     (if (and (org-at-heading-p) org-auto-align-tags) (org-align-tags)))
    (t (kill-region (point) (line-end-position)))))
 
+;;;###autoload
 (defun org-drag-element-backward ()
   "Move backward element at point."
   (interactive nil org-mode)
@@ -507,6 +511,7 @@ see)."
 	    (goto-char (+ (org-element-begin prev-elem)
 			  (- pos (org-element-begin elem))))))))))
 
+;;;###autoload
 (defun org-drag-element-forward ()
   "Move forward element at point."
   (interactive nil org-mode)
@@ -542,6 +547,7 @@ see)."
 	(org-element-swap-A-B elem next-elem)
 	(goto-char (+ pos size-next size-blank))))))
 
+;;;###autoload
 (defun org-drag-line-forward (arg)
   "Drag the line at point ARG lines forward."
   (interactive "p")
@@ -556,10 +562,62 @@ see)."
 	(forward-line -2))
       (org-move-to-column c))))
 
+;;;###autoload
 (defun org-drag-line-backward (arg)
   "Drag the line at point ARG lines backward."
   (interactive "p")
   (org-drag-line-forward (- arg)))
+
+;;;###autoload
+(defun org-drag-region-forward (&optional arg)
+  "Drag the region at point ARG lines forward."
+  (interactive "p")
+  (setq arg (prefix-numeric-value arg))
+  (when (use-region-p)
+    (dotimes (_ (abs arg))
+      (let* ((a (save-excursion
+                  (goto-char (region-beginning))
+                  (line-beginning-position)))
+	     (b (save-excursion
+                  (goto-char (region-end))
+                  (if (bolp) (1- (point)) (line-end-position))))
+	     (c
+              (if (> arg 0)
+                  (save-excursion
+                    (goto-char b)
+                    (move-beginning-of-line (if (bolp) 1 2))
+                    (point))
+                (save-excursion
+                  (goto-char a)
+                  (move-beginning-of-line 0)
+                  (point))))
+	     (d
+              (if (> arg 0)
+                  (save-excursion
+                    (goto-char b)
+                    (move-end-of-line (if (bolp) 1 2))
+                    (point))
+                (save-excursion
+                  (goto-char a)
+                  (move-end-of-line 0)
+                  (point))))
+             (deactivate-mark nil)
+             (swap? (< (point) (mark))))
+        (transpose-regions a b c d)
+        (if (> arg 0)
+            (progn
+              (set-mark (+ 1 a (- d c)))
+              (goto-char (+ 1 a (- d c) (- b a))))
+          (set-mark c)
+          (goto-char (+ c (- b a))))
+        (when swap? (exchange-point-and-mark))))))
+
+;;;###autoload
+(defun org-drag-region-backward (&optional arg)
+  "Drag the region at point ARG lines backward."
+  (interactive "p")
+  (setq arg (prefix-numeric-value arg))
+  (org-drag-region-forward (- arg)))
 
 ;;;###autoload
 (defun org-transpose-element ()

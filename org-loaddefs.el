@@ -525,6 +525,12 @@ ARG is the prefix argument received when calling interactively the function.
 
 ;;; Generated autoloads from ol.el
 
+(autoload 'org-link-open-from-string "ol" "\
+Open a link in the string S, as if it was in Org mode.
+Optional argument ARG is passed to `org-open-file' when S is a
+\"file\" link.
+
+(fn S &optional ARG)" t)
 (autoload 'org-next-link "ol" "\
 Move forward to the next link.
 If the link is in hidden text, expose it.  When SEARCH-BACKWARD
@@ -1207,6 +1213,12 @@ disabled.
 (fn &optional ARG)" t)
 (autoload 'turn-on-org-cdlatex "org-cdlatex" "\
 Unconditionally turn on `org-cdlatex-mode'.")
+(autoload 'org-try-cdlatex-tab "org-cdlatex" "\
+Check if it makes sense to execute `cdlatex-tab', and do it if yes.
+It makes sense to do so if `org-cdlatex-mode' is active and if the cursor is
+  - inside a LaTeX fragment, or
+  - after the first word in a line, where an abbreviation expansion could
+    insert a LaTeX environment.")
 (register-definition-prefixes "org-cdlatex" '("org-"))
 
 
@@ -1498,7 +1510,7 @@ PARAMS is a property list of parameters:
 (fn PARAMS)")
 (autoload 'org-columns-insert-dblock "org-colview-dblock" "\
 Create a dynamic block capturing a column view table." '(org-mode))
-(eval-after-load 'org-mode '(progn (org-dynamic-block-define "columnview" #'org-columns-insert-dblock)))
+(with-eval-after-load 'org-dblock (org-dynamic-block-define "columnview" #'org-columns-insert-dblock))
 (register-definition-prefixes "org-colview-dblock" '("org-"))
 
 
@@ -1697,6 +1709,10 @@ Update the dynamic block at point.  With prefix ARG, update all dynamic
 blocks in the buffer.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-update-dblock "org-dblock" "\
+Update the dynamic block at point.
+This means to empty the block, parse for parameters and then call
+the correct writing function." '(org-mode))
 (register-definition-prefixes "org-dblock" '("org-"))
 
 
@@ -1884,6 +1900,26 @@ The behavior of this command depends on the user options
 see).
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-drag-element-backward "org-edit" "\
+Move backward element at point." '(org-mode))
+(autoload 'org-drag-element-forward "org-edit" "\
+Move forward element at point." '(org-mode))
+(autoload 'org-drag-line-forward "org-edit" "\
+Drag the line at point ARG lines forward.
+
+(fn ARG)" t)
+(autoload 'org-drag-line-backward "org-edit" "\
+Drag the line at point ARG lines backward.
+
+(fn ARG)" t)
+(autoload 'org-drag-region-forward "org-edit" "\
+Drag the region at point ARG lines forward.
+
+(fn &optional ARG)" t)
+(autoload 'org-drag-region-backward "org-edit" "\
+Drag the region at point ARG lines backward.
+
+(fn &optional ARG)" t)
 (autoload 'org-transpose-element "org-edit" "\
 Transpose current and previous elements, keeping blank lines between.
 Point is moved after both elements." '(org-mode))
@@ -2256,10 +2292,13 @@ This command does many different things, depending on context:
 - If the cursor is on a <<<target>>>, update radio targets and
   corresponding links in this buffer.
 
-- If the cursor is on a numbered item in a plain list, renumber the
-  ordered list.
+- If the cursor is on a numbered item in a plain list, call
+  `org-toggle-checkbox' to re-number the list, toggle existing
+  checkbox, toggle checkbox presence (with prefix arg), or set
+  checkbox to \"[-]\" (with double prefix arg).  Honor active region.
 
-- If the cursor is on a checkbox, toggle it.
+- If the cursor is on a plain list, before the beginning of an item,
+  act on the whole list (or sub-list).
 
 - If the cursor is on a code block, evaluate it.  The variable
   `org-confirm-babel-evaluate' can be used to control prompting
@@ -2298,6 +2337,38 @@ an argument, unconditionally call `org-insert-heading'.
 
 ;;; Generated autoloads from org-edit-structure.el
 
+(autoload 'org-insert-heading "org-edit-structure" "\
+Insert a new heading or an item with the same depth at point.
+
+If point is at the beginning of a heading, insert a new heading
+or a new headline above the current one.  When at the beginning
+of a regular line of text, turn it into a heading.
+
+If point is in the middle of a line, split it and create a new
+headline with the text in the current line after point (see
+`org-M-RET-may-split-line' on how to modify this behavior).  As
+a special case, on a headline, splitting can only happen on the
+title itself.  E.g., this excludes breaking stars or tags.
+
+With a `\\[universal-argument]' prefix, set `org-insert-heading-respect-content' to
+a non-nil value for the duration of the command.  This forces the
+insertion of a heading after the current subtree, independently
+on the location of point.
+
+With a `\\[universal-argument] \\[universal-argument]' prefix, insert the heading at the end of the tree
+above the current heading.  For example, if point is within a
+2nd-level heading, then it will insert a 2nd-level heading at
+the end of the 1st-level parent subtree.
+
+When INVISIBLE-OK is set, stop at invisible headlines when going
+back.  This is important for non-interactive uses of the
+command.
+
+When optional argument LEVEL is a number, insert a heading at
+that level.  For backwards compatibility, when LEVEL is non-nil
+but not a number, insert a level-1 heading.
+
+(fn &optional ARG INVISIBLE-OK LEVEL)" '(org-mode))
 (autoload 'org-insert-heading-respect-content "org-edit-structure" "\
 Insert heading with `org-insert-heading-respect-content' set to t.
 
@@ -2327,6 +2398,56 @@ See also `org-promote'." '(org-mode))
 (autoload 'org-demote-subtree "org-edit-structure" "\
 Demote the entire subtree.
 See `org-demote' and `org-promote'." '(org-mode))
+(autoload 'org-do-promote "org-edit-structure" "\
+Promote the current heading higher up the tree.
+If the region is active in `transient-mark-mode', promote all
+headings in the region." '(org-mode))
+(autoload 'org-do-demote "org-edit-structure" "\
+Demote the current heading lower down the tree.
+If the region is active in `transient-mark-mode', demote all
+headings in the region." '(org-mode))
+(autoload 'org-cycle-level "org-edit-structure" "\
+Cycle the level of an empty headline through possible states.
+This goes first to child, then to parent, level, then up the hierarchy.
+After top level, it switches back to sibling level." '(org-mode))
+(autoload 'org-toggle-heading "org-edit-structure" "\
+Convert headings to normal text, or items or text to headings.
+If there is no active region, only convert the current line.
+
+With a `\\[universal-argument]' prefix, convert the whole list at
+point into heading.
+
+In a region:
+
+- If the first non blank line is a headline, remove the stars
+  from all headlines in the region.
+
+- If it is a normal line, turn each and every normal line (i.e.,
+  not an heading or an item) in the region into headings.  If you
+  want to convert only the first line of this region, use one
+  universal prefix argument.
+
+- If it is a plain list item, turn all plain list items into headings.
+  The checkboxes are converted to appropriate TODO or DONE keywords
+  (using `car' or `org-done-keywords' and `org-not-done-keywords' when
+  available).
+
+When converting a line into a heading, the number of stars is chosen
+such that the lines become children of the current entry.  However,
+when a numeric prefix argument is given, its value determines the
+number of stars to add.
+
+(fn &optional NSTARS)" '(org-mode))
+(autoload 'org-move-subtree-up "org-edit-structure" "\
+Move the current subtree up past ARG headlines of the same level.
+When region is active, move all the subtrees in region.
+
+(fn &optional ARG)" '(org-mode))
+(autoload 'org-move-subtree-down "org-edit-structure" "\
+Move the current subtree down past ARG headlines of the same level.
+When region is active, move all the subtrees in region.
+
+(fn &optional ARG)" '(org-mode))
 (autoload 'org-cut-subtree "org-edit-structure" "\
 Cut the current subtree into the clipboard.
 With prefix arg N, cut this many sequential subtrees.
@@ -2950,6 +3071,16 @@ verse blocks and export blocks as leading white spaces are
 assumed to be significant there.
 
 (fn START END)" '(org-mode))
+(autoload 'org-indent-drawer "org-indent-static" "\
+Indent the drawer at point.
+Signal an error when not at a drawer." '(org-mode))
+(autoload 'org-indent-block "org-indent-static" "\
+Indent the block at point.
+Signal an error when not at a block." '(org-mode))
+(autoload 'org-unindent-buffer "org-indent-static" "\
+Un-indent the visible part of the buffer.
+Relative indentation (between items, inside blocks, etc.) isn't
+modified." '(org-mode))
 (register-definition-prefixes "org-indent-static" '("org-"))
 
 
@@ -3207,6 +3338,42 @@ also use `org-link-preview-region'.
 (fn &optional ARG BEG END)" '(org-mode))
 (autoload 'org-link-preview-refresh "org-link-preview" "\
 Assure display of link previews in buffer and refresh them." '(org-mode))
+(autoload 'org-link-preview-region "org-link-preview" "\
+Display link previews.
+
+A previewable link type is one that has a `:preview' link
+parameter, see `org-link-parameters'.
+
+By default, a file link or attachment is previewable if it
+follows either of these conventions:
+
+  1. Its path is a file with an extension matching return value
+     from `image-file-name-regexp' and it has no contents.
+
+  2. Its description consists in a single link of the previous
+     type.  In this case, that link must be a well-formed plain
+     or angle link, i.e., it must have an explicit \"file\" or
+     \"attachment\" type.
+
+File links are equipped with the keymap `image-map'.
+
+When optional argument INCLUDE-LINKED is non-nil, links with a
+text description part will also be inlined.  This can be nice for
+a quick look at those images, but it does not reflect what
+exported files will look like.
+
+When optional argument REFRESH is non-nil, refresh existing
+images between BEG and END.  This will create new image displays
+only if necessary.
+
+BEG and END define the considered part.  They default to the
+buffer boundaries with possible narrowing.
+
+(fn &optional INCLUDE-LINKED REFRESH BEG END)" '(org-mode))
+(autoload 'org-link-preview-clear "org-link-preview" "\
+Clear link previews in region BEG to END.
+
+(fn &optional BEG END)" '(org-mode))
 (autoload 'org-link-preview-file "org-link-preview" "\
 Display image file PATH in overlay OV for LINK.
 
@@ -3365,6 +3532,15 @@ the text below the heading, taking as reference the first item in
 subtree, ignoring planning line and any drawer following it.
 
 (fn &optional TOGGLE-PRESENCE)" '(org-mode))
+(autoload 'org-toggle-checkbox-in-list "org-list-commands" "\
+Toggle the checkbox in the current list.
+At a plain list, with `\\[universal-argument]' `\\[universal-argument]'
+prefix argument TOGGLE-PRESENCE, set checkboxes of each item to
+\"[-]\", whereas `\\[universal-argument]' will toggle their presence
+according to the state of the first item in the list.  Without an
+argument, repair the list.
+
+(fn &optional TOGGLE-PRESENCE)")
 (autoload 'org-reset-checkbox-state-subtree "org-list-commands" "\
 Reset all checkboxes in an entry subtree." '(org-mode))
 (autoload 'org-outdent-item "org-list-commands" "\
@@ -3437,7 +3613,7 @@ If it is normal text, change region into a list of items.
 With a prefix argument ARG, change the region in a single item.
 
 (fn ARG)" '(org-mode))
-(register-definition-prefixes "org-list-commands" '("org-l"))
+(register-definition-prefixes "org-list-commands" '("org-"))
 
 
 ;;; Generated autoloads from org-list-core.el
@@ -3678,6 +3854,10 @@ With an optional prefix numeric argument INC, decrement using
 this numeric value.
 
 (fn &optional INC)" '(org-mode))
+(autoload 'org-edit-keyword "org-misc" "\
+Edit file in keyword value at point or in ELEMENT.
+
+(fn &optional ELEMENT)" t)
 (autoload 'org-table-sum "org-misc" "\
 Sum numbers in region of current table column.
 The result will be displayed in the echo area, and will be available
@@ -3713,6 +3893,8 @@ agenda view showing the flagged items." t)
 
 ;;; Generated autoloads from org-mode.el
 
+(autoload 'org-mode-restart "org-mode" "\
+Restart `org-mode'." t)
 (autoload 'org-mode "org-mode" "\
 Outline-based notes management and organizer, alias
 \"Carsten's outline-mode for keeping track of everything.\"
@@ -3748,6 +3930,12 @@ The following commands are available:
 
 ;;; Generated autoloads from org-move.el
 
+(autoload 'org-skip-blanks-and-comments "org-move" "\
+Skip from `point' or POS over comment and blank lines.
+Leave point at the beginning of the first non-blank non-comment line.
+Return point.
+
+(fn &optional POS)")
 (autoload 'org-beginning-of-line "org-move" "\
 Go to the beginning of the current visible line.
 
@@ -4193,6 +4381,10 @@ line directly before or after the table.
 
 ;;; Generated autoloads from org-priority.el
 
+(autoload 'org-priority-up "org-priority" "\
+Increase the priority of the current item." '(org-mode))
+(autoload 'org-priority-down "org-priority" "\
+Decrease the priority of the current item." '(org-mode))
 (autoload 'org-priority "org-priority" "\
 Change the priority of an item.
 
@@ -4424,6 +4616,80 @@ to the session for evaluation using the native major mode
 evaluation mechanisms.
 
 (fn KEY)" '(org-mode))
+(autoload 'org-edit-footnote-reference "org-src" "\
+Edit definition of footnote reference at point." '(org-mode))
+(autoload 'org-edit-table.el "org-src" "\
+Edit \"table.el\" table at point.
+\\<org-src-mode-map>
+A new buffer is created and the table is copied into it.  Then
+the table is recognized with `table-recognize'.  When done
+editing, exit with `\\[org-edit-src-exit]'.  The edited text will then replace
+the area in the Org mode buffer.
+
+Throw an error when not at such a table." '(org-mode))
+(autoload 'org-edit-latex-fragment "org-src" "\
+Edit LaTeX fragment at point." '(org-mode))
+(autoload 'org-edit-latex-environment "org-src" "\
+Edit LaTeX environment at point.
+\\<org-src-mode-map>
+The LaTeX environment is copied into a new buffer.  Major mode is
+set to the one associated to \"latex\" in `org-src-lang-modes',
+or to `latex-mode' if there is none.
+
+When done, exit with `\\[org-edit-src-exit]'.  The edited text will then replace
+the LaTeX environment in the Org mode buffer." '(org-mode))
+(autoload 'org-edit-export-block "org-src" "\
+Edit export block at point.
+\\<org-src-mode-map>
+A new buffer is created and the block is copied into it, and the
+buffer is switched into an appropriate major mode.  See also
+`org-src-lang-modes'.
+
+When done, exit with `\\[org-edit-src-exit]'.  The edited text will then replace
+the area in the Org mode buffer.
+
+Throw an error when not at an export block." '(org-mode))
+(autoload 'org-edit-comment-block "org-src" "\
+Edit comment block at point.
+\\<org-src-mode-map>
+A new buffer is created and the block is copied into it, and the
+buffer is switched into Org mode.
+
+When done, exit with `\\[org-edit-src-exit]'.  The edited text will
+then replace the area in the Org mode buffer.
+
+Throw an error when not at a comment block." '(org-mode))
+(autoload 'org-edit-src-code "org-src" "\
+Edit the source or example block at point.
+\\<org-src-mode-map>
+The code is copied to a separate buffer and the appropriate mode
+is turned on.  When done, exit with `\\[org-edit-src-exit]'.  This will remove the
+original code in the Org buffer, and replace it with the edited
+version.  See `org-src-window-setup' to configure the display of
+windows containing the Org buffer and the code buffer.
+
+When optional argument CODE is a string, edit it in a read-only buffer
+instead.  The contents of that buffer will *not* be written back to
+the source of example block at point.
+
+When optional argument EDIT-BUFFER-NAME is non-nil, use it as the
+name of the sub-editing buffer.
+
+(fn &optional CODE EDIT-BUFFER-NAME)" '(org-mode))
+(autoload 'org-edit-inline-src-code "org-src" "\
+Edit inline source code at point." '(org-mode))
+(autoload 'org-edit-fixed-width-region "org-src" "\
+Edit the fixed-width ASCII drawing at point.
+\\<org-src-mode-map>
+This must be a region where each line starts with a colon
+followed by a space or a newline character.
+
+A new buffer is created and the fixed-width region is copied into
+it, and the buffer is switched into the major mode defined in
+`org-edit-fixed-width-region-mode', which see.
+
+When done, exit with `\\[org-edit-src-exit]'.  The edited text will then replace
+the area in the Org mode buffer." '(org-mode))
 (register-definition-prefixes "org-src" '("org-"))
 
 
@@ -4441,6 +4707,8 @@ FIELD is a string.  WIDTH is a number.  ALIGN is either \"c\",
 FIELD's width.  Otherwise, it's calculated.
 
 (fn FIELD WIDTH ALIGN &optional FIELD-WIDTH)")
+(autoload 'org-table-align "org-table-align" "\
+Align the table at point by aligning all vertical bars." '(org-mode))
 (autoload 'org-table-justify-field-maybe "org-table-align" "\
 Justify the current field, text to left, number to right.
 Optional argument NEW may specify text to replace the current field content.
@@ -5071,6 +5339,10 @@ with the prefix ARG.
 Recalculate all tables in the current buffer." '(org-mode))
 (autoload 'org-table-iterate-buffer-tables "org-table-formula" "\
 Iterate all tables in the buffer, to converge inter-table dependencies." '(org-mode))
+(autoload 'org-table-calc-current-TBLFM "org-table-formula" "\
+Apply the #+TBLFM in the line at point to the table.
+
+(fn &optional ARG)" '(org-mode))
 (register-definition-prefixes "org-table-formula" '("org-"))
 
 
@@ -5363,6 +5635,13 @@ and is only done if the variable `org-clock-out-when-done' is not nil.")
 Toggle the ORDERED property of the current entry.
 For better visibility, you can track the value of this property with a tag.
 See variable `org-track-ordered-property-with-tag'." '(org-mode))
+(autoload 'org-update-checkbox-count-maybe "org-todo" "\
+Update checkbox statistics unless turned off by user.
+With an optional argument ALL, update them in the whole buffer.
+When ALL is symbol `narrow', update statistics only in the accessible
+portion of the buffer.
+
+(fn &optional ALL)")
 (autoload 'org-update-statistics-cookies "org-todo" "\
 Update the statistics cookie, either from TODO or from checkboxes.
 This should be called with the cursor in a line with a statistics
@@ -5413,6 +5692,12 @@ disabled.
 (fn &optional ARG)" t)
 (defvar orgtbl-exp-regexp "^\\([-+]?[0-9][0-9.]*\\)[eE]\\([-+]?[0-9]+\\)$" "\
 Regular expression matching exponentials as produced by calc.")
+(autoload 'orgtbl-send-table "orgtbl-mode" "\
+Send a transformed version of table at point to the receiver position.
+With argument MAYBE, fail quietly if no transformation is defined
+for this table.
+
+(fn &optional MAYBE)" t)
 (autoload 'orgtbl-ascii-plot "orgtbl-mode" "\
 Draw an ASCII bar plot in a column.
 

@@ -41,18 +41,8 @@
 (require 'org-cycle)
 (require 'org-clock-common)
 
-(declare-function org-clock-sum "org-clock-sum")
-(declare-function org-clock-save-markers-for-cut-and-paste "org-clock-core")
-(declare-function org-id-get-create "org-id")
-(declare-function org-agenda-save-markers-for-cut-and-paste "org-agenda")
 (declare-function org-inlinetask-in-task-p "org-inlinetask")
 (declare-function org-inlinetask-goto-end "org-inlinetask")
-(declare-function org-update-parent-todo-statistics "org-todo" ())
-(declare-function org-todo "org-todo" (&optional arg))
-
-(defvar org-provide-todo-statistics)
-(defvar org-log-note-marker)
-(defvar org-id-overriding-file-name)
 
 (defcustom org-insert-heading-hook nil
   "Hook being run after inserting a new heading."
@@ -149,6 +139,7 @@ headline instead of current one."
     (`(heading . ,value) value)
     (_ nil)))
 
+;;;###autoload
 (defun org-insert-heading (&optional arg invisible-ok level)
   "Insert a new heading or an item with the same depth at point.
 
@@ -391,6 +382,9 @@ unchecked check box."
 	   (if org-treat-insert-todo-heading-as-state-change
 	       (org-todo new-mark)
 	     (insert new-mark " "))))
+    (require 'org-todo)
+    (defvar org-provide-todo-statistics)
+    (declare-function org-update-parent-todo-statistics "org-todo" ())
     (when org-provide-todo-statistics
       (org-update-parent-todo-statistics))))
 
@@ -451,6 +445,7 @@ See `org-demote' and `org-promote'."
       (org-with-limited-levels (org-map-tree 'org-demote))))
   (org-fix-position-after-promote))
 
+;;;###autoload
 (defun org-do-promote ()
   "Promote the current heading higher up the tree.
 If the region is active in `transient-mark-mode', promote all
@@ -464,6 +459,7 @@ headings in the region."
       (org-promote)))
   (org-fix-position-after-promote))
 
+;;;###autoload
 (defun org-do-demote ()
   "Demote the current heading lower down the tree.
 If the region is active in `transient-mark-mode', demote all
@@ -532,6 +528,7 @@ first headline."
 		(save-excursion (forward-line -1) (org-current-level)))
 	   0)))
 
+;;;###autoload
 (defun org-cycle-level ()
   "Cycle the level of an empty headline through possible states.
 This goes first to child, then to parent, level, then up the hierarchy.
@@ -720,10 +717,123 @@ case."
 	    (org-promote))
 	  (end-of-line 1))))))
 
+(defun org--heading-to-plain (&optional limit)
+  "De-star all headings from point to LIMIT or `point-max'.
+Return non-nil if at least one heading was de-starred."
+  (let ((limit (org-move-marker nil (or limit (point-max))))
+        (toggled nil))
+    (while (< (point) limit)
+      (when (org-at-heading-p)
+        (looking-at org-outline-regexp) (replace-match "")
+        (setq toggled t))
+      (forward-line))
+    toggled))
+
+(defun org--lines-to-heading (&optional nstars limit)
+  "Convert every line from point to LIMIT or `point-max' to heading.
+
+With NSTARS equal to `\\[universal-argument]', convert item at point
+into heading.
+
+The number of stars is chosen such that the lines become children of
+the current entry.  However, when NSTARS is non-nil is given, its value
+determines the number of stars to add.
+
+The checkboxes are converted to appropriate TODO or DONE keywords
+\\(using `car' or `org-done-keywords' and `org-not-done-keywords' when
+available).
+
+Return non-nil if at least one line line was converted."
+  (let* ((limit (org-move-marker nil (or limit (point-max))))
+         (toggled nil)
+         (stars
+	  (make-string
+	   (if (numberp nstars) nstars (or (org-current-level) 0)) ?*))
+	 (add-stars
+	  (cond (nstars "")	; stars from prefix only
+		((equal stars "") "*")	; before first heading
+		(org-odd-levels-only "**") ; inside heading, odd
+		(t "*")))	; inside heading, oddeven
+	 (rpl (concat stars add-stars " "))
+	 (lend (when (listp nstars) (save-excursion (end-of-line) (point)))))
+    (while (< (point) (if (equal nstars '(4)) lend limit))
+      (when (and (not (or (org-at-heading-p) (org-at-item-p) (org-at-comment-p)))
+		 (looking-at "\\([ \t]*\\)\\(\\S-\\)"))
+	(replace-match (concat rpl (match-string 2))) (setq toggled t))
+      (forward-line))
+    toggled))
+
+(declare-function org--list-to-heading "org-list-commands" (&optional limit))
+(declare-function org-mark-element "org-mark" ())
+;;;###autoload
+(defun org-toggle-heading (&optional nstars)
+  "Convert headings to normal text, or items or text to headings.
+If there is no active region, only convert the current line.
+
+With a `\\[universal-argument]' prefix, convert the whole list at
+point into heading.
+
+In a region:
+
+- If the first non blank line is a headline, remove the stars
+  from all headlines in the region.
+
+- If it is a normal line, turn each and every normal line (i.e.,
+  not an heading or an item) in the region into headings.  If you
+  want to convert only the first line of this region, use one
+  universal prefix argument.
+
+- If it is a plain list item, turn all plain list items into headings.
+  The checkboxes are converted to appropriate TODO or DONE keywords
+  (using `car' or `org-done-keywords' and `org-not-done-keywords' when
+  available).
+
+When converting a line into a heading, the number of stars is chosen
+such that the lines become children of the current entry.  However,
+when a numeric prefix argument is given, its value determines the
+number of stars to add."
+  (interactive "P" org-mode)
+  (let (beg end toggled)
+    ;; Determine boundaries of changes.  If a universal prefix has
+    ;; been given, put the list in a region.  If region ends at a bol,
+    ;; do not consider the last line to be in the region.
+
+    (when (and current-prefix-arg (org-at-item-p))
+      (when (listp current-prefix-arg) (setq current-prefix-arg 1))
+      (org-mark-element))
+
+    (if (use-region-p)
+	(setq beg (save-excursion
+                    (org-skip-blanks-and-comments (region-beginning)))
+	      end (copy-marker (save-excursion
+				 (goto-char (region-end))
+                                 (if (bolp) (point) (line-end-position)))))
+      (setq beg (save-excursion
+                  (org-skip-blanks-and-comments (line-beginning-position)))
+            end (copy-marker (line-end-position))))
+    ;; Ensure inline tasks don't count as headings.
+    (org-with-limited-levels
+     (save-excursion
+       (goto-char beg)
+       (cond
+	;; Case 1. Started at an heading: de-star headings.
+	((org-at-heading-p)
+         (setq toggled (org--heading-to-plain end)))
+	;; Case 2. Started at an item: change items into headlines.
+	;;         One star will be added by `org-list-to-subtree'.
+	((org-at-item-p)
+	 (setq toggled (org--list-to-heading end)))
+	;; Case 3. Started at normal text: make every line an heading,
+	;;         skipping headlines and items.
+	(t (setq toggled (org--lines-to-heading nstars end))))))
+    (unless toggled (message "Cannot toggle heading from here"))))
+
 ;;; Vertical tree motion, cutting and pasting of subtrees
 
+;;;###autoload
 (defun org-move-subtree-up (&optional arg)
-  "Move the current subtree up past ARG headlines of the same level."
+  "Move the current subtree up past ARG headlines of the same level.
+When region is active, move all the subtrees in region."
   (interactive "p" org-mode)
   (org-move-subtree-down (- (prefix-numeric-value arg))))
 
@@ -757,20 +867,8 @@ case."
 	(org-cycle-hide-drawers 'all)
 	(org-cycle-show-empty-lines 'overview)))))
 
-;; FIXME: Is it really needed? Looks like a workaround for some bug.
-(defun org-remove-empty-overlays-at (pos)
-  "Remove outline overlays that do not contain non-white stuff."
-  (dolist (o (overlays-at pos))
-    (and (eq 'outline (overlay-get o 'invisible))
-	 (not (string-match-p
-             "\\S-" (buffer-substring (overlay-start o)
-				     (overlay-end o))))
-	 (delete-overlay o))))
-
-(defun org-move-subtree-down (&optional arg)
+(defun org--move-subtree-down-1 (arg)
   "Move the current subtree down past ARG headlines of the same level."
-  (interactive "p" org-mode)
-  (setq arg (prefix-numeric-value arg))
   (org-preserve-local-variables
    (let ((movfunc (if (> arg 0) 'org-get-next-sibling
 		    'org-get-previous-sibling))
@@ -805,7 +903,6 @@ case."
      (setq txt (buffer-substring beg end))
      (org-save-markers-in-region beg end)
      (delete-region beg end)
-     (when (eq org-fold-core-style 'overlays) (org-remove-empty-overlays-at beg))
      (unless (= beg (point-min)) (org-fold-region (1- beg) beg nil 'outline))
      (unless (bobp) (org-fold-region (1- (point)) (point) nil 'outline))
      (and (not (bolp)) (looking-at "\n") (forward-char 1))
@@ -824,6 +921,66 @@ case."
      (org-clean-visibility-after-subtree-move)
      ;; move back to the initial column we were at
      (move-to-column col))))
+
+;;;###autoload
+(defun org-move-subtree-down (&optional arg)
+  "Move the current subtree down past ARG headlines of the same level.
+When region is active, move all the subtrees in region."
+  (interactive "p" org-mode)
+  (setq arg (prefix-numeric-value arg))
+  (if (and (use-region-p)
+           (save-excursion
+             (goto-char (region-beginning))
+             (org-at-heading-p)))
+      (progn
+        (while (< 0 (abs arg))
+          (let ((beg (region-beginning))
+                (end (region-end))
+                (region-extended nil))
+            (save-excursion
+              (when (< arg 0)
+                ;; Go a little earlier because `org-move-subtree-down' will
+                ;; insert before markers and we may overshoot in some cases.
+                (goto-char (max beg (1- end)))
+                (setq end (point-marker)))
+              (goto-char beg)
+              (setq beg (point-marker))
+              (let ((level (org-current-level)))
+                (when (or (and (> level 1)
+                               (re-search-forward
+                                (format "^\\*\\{1,%s\\} " (1- level))
+                                end t))
+                          ;; Move to subtree outside selection
+                          ;; We will move that subtree in opposite
+                          ;; direction across the region.
+                          (progn
+                            (if (< arg 0)
+                                (progn (goto-char beg) (forward-line 0))
+                              ;; END may be at bol.  We do not want to
+                              ;; include heading starting at END.
+                              (goto-char end))
+                            (not (funcall (if (< arg 0) #'re-search-backward #'re-search-forward)
+                                        (format "^\\*\\{%s\\} " level) nil t))))
+                  ;; We got subtree inside region with level below
+                  ;; heading at the beginning or no subtree exists with the
+                  ;; same level before/after region.
+                  (user-error "Cannot move past superior level or buffer limit"))
+                ;; Drag that subtree outside region above/below the region.
+                (while (if (< arg 0) (< (point) end) (> (point) beg))
+                  (org--move-subtree-down-1 (- (cl-signum arg))))
+                (when (< arg 0)
+                  ;; When `org-move-subtree-down' inserts before markers, the
+                  ;; region boundaries will extend to the moved
+                  ;; heading. Prevent this.
+                  (when (<= (point) (region-end))
+                    (setq region-extended t)))))
+            (when region-extended
+              (if (= (region-beginning) (point))
+                  (set-mark (1+ end))
+                (goto-char (1+ end)))))
+          (if (< arg 0) (cl-incf arg) (cl-decf arg)))
+        (setq deactivate-mark (org--deactivate-mark)))
+    (org--move-subtree-down-1 arg)))
 
 (defvar org-subtree-clip ""
   "Clipboard for cut and paste of subtrees.
@@ -1072,6 +1229,8 @@ with the original repeater."
 		   (user-error "Invalid shift specification %s" shift)))))
     (goto-char end-of-tree)
     (unless (bolp) (insert "\n"))
+    (require 'org-id)
+    (defvar org-id-overriding-file-name)
     (let* ((end (point))
 	   (template (buffer-substring beg end))
 	   (shift-n (and doshift (string-to-number (match-string 1 shift))))

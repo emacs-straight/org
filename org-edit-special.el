@@ -27,19 +27,14 @@
 (require 'org-macs)
 (org-assert-version)
 
-(require 'org-mark)
 (require 'org-element)
-(require 'org-cycle)
-(require 'org-edit)
-(require 'org-todo)
-(require 'ol)
-(require 'orgtbl-mode)
+(require 'org-priority-common)
+(require 'org-list-core)
+(require 'org-fold)
 (require 'org-mode)
+(require 'org-todo)
+(require 'org-edit-structure)
 
-(defvar org-occur-highlights)
-
-(declare-function org-columns-quit "org-colview")
-(declare-function org-remove-occur-highlights "org-sparse-tree")
 (declare-function org-inlinetask-in-task-p "org-inlinetask")
 (declare-function org-inlinetask-demote "org-inlinetask")
 (declare-function org-inlinetask-promote "org-inlinetask")
@@ -50,6 +45,12 @@ This is the default behavior.  However, setting this to nil allows a
 convenient way to select a TODO state and bypass any logging associated
 with that."
   :group 'org-todo
+  :type 'boolean)
+
+(defcustom org-edit-timestamp-down-means-later nil
+  "Non-nil means S-down will increase the time in a time stamp.
+When nil, S-up will increase."
+  :group 'org-time
   :type 'boolean)
 
 (defcustom org-support-shift-select nil
@@ -222,6 +223,8 @@ See `org-ctrl-c-ctrl-c-hook' for more information.")
 This one runs after all other options except shift-select have been excluded.
 See `org-ctrl-c-ctrl-c-hook' for more information.")
 
+;;; Helpers
+
 (defun org-modifier-cursor-error ()
   "Throw an error, a modified cursor command was applied in wrong context."
   (user-error "This command is active in special context like tables, headlines or items"))
@@ -232,9 +235,51 @@ See `org-ctrl-c-ctrl-c-hook' for more information.")
       (user-error "To use shift-selection with Org mode, customize `org-support-shift-select'")
     (user-error "This command works only in special context like headlines or timestamps")))
 
+(defsubst org-hidden-tree-error ()
+  (user-error
+   "Hidden subtree, open with TAB or use subtree command M-S-<left>/<right>"))
+
 (defun org-call-for-shift-select (cmd)
   (let ((this-command-keys-shift-translated t))
     (call-interactively cmd)))
+
+(defun org-check-for-hidden (what)
+  "Check if there are hidden headlines/items in the current visual line.
+WHAT can be either `headlines' or `items'.  If the current line is
+an outline or item heading and it has a folded subtree below it,
+this function returns t, nil otherwise."
+  (let ((re (cond
+	     ((eq what 'headlines) org-outline-regexp-bol)
+	     ((eq what 'items) (org-item-beginning-re))
+	     (t (error "This should not happen"))))
+	beg end)
+    (save-excursion
+      (catch 'exit
+	(unless (use-region-p)
+          (setq beg (line-beginning-position))
+	  (forward-line 1)
+	  (while (and (not (eobp)) ;; this is like `next-line'
+		      (org-invisible-p (1- (point))))
+	    (forward-line 1))
+	  (setq end (point))
+	  (goto-char beg)
+          (goto-char (line-end-position))
+	  (setq end (max end (point)))
+	  (while (re-search-forward re end t)
+	    (when (org-invisible-p (match-beginning 0))
+	      (throw 'exit t))))
+	nil))))
+
+(defmacro org--at-region-beg (&rest body)
+  "When region is active run BODY with point at region beginning.
+Otherwise, do nothing."
+  (declare (debug (form body)))
+  `(when (use-region-p)
+     (save-excursion
+       (goto-char (region-beginning))
+       ,@body)))
+
+;;; Commands
 
 ;;;###autoload
 (defun org-shiftmetaleft ()
@@ -257,9 +302,8 @@ same logic."
    ((run-hook-with-args-until-success 'org-shiftmetaleft-hook))
    ((org-at-table-p) (call-interactively #'org-table-delete-column))
    ((org-at-heading-p) (call-interactively #'org-promote-subtree))
-   ((if (not (use-region-p)) (org-at-item-p)
-      (save-excursion (goto-char (region-beginning))
-		      (org-at-item-p)))
+   ((or (org--at-region-beg (org-at-item-p))
+        (org-at-item-p))
     (call-interactively #'org-outdent-item-tree))
    ((run-hook-with-args-until-success 'org-shiftmetaleft-final-hook))
    (t (org-modifier-cursor-error))))
@@ -303,9 +347,8 @@ same logic."
    ((run-hook-with-args-until-success 'org-shiftmetaright-hook))
    ((org-at-table-p) (call-interactively #'org-table-insert-column))
    ((org-at-heading-p) (call-interactively #'org-demote-subtree))
-   ((if (not (use-region-p)) (org-at-item-p)
-      (save-excursion (goto-char (region-beginning))
-		      (org-at-item-p)))
+   ((or (org--at-region-beg (org-at-item-p))
+        (org-at-item-p))
     (call-interactively #'org-indent-item-tree))
    ((run-hook-with-args-until-success 'org-shiftmetaright-final-hook))
    (t (org-modifier-cursor-error))))
@@ -354,10 +397,6 @@ same logic."
    ((run-hook-with-args-until-success 'org-shiftmetadown-final-hook))
    (t (call-interactively #'org-drag-line-forward))))
 
-(defsubst org-hidden-tree-error ()
-  (user-error
-   "Hidden subtree, open with TAB or use subtree command M-S-<left>/<right>"))
-
 ;;;###autoload
 (defun org-metaleft (&optional _arg)
   "Promote heading, list item at point or move table column left.
@@ -377,20 +416,14 @@ function runs `org-metaleft-final-hook' using the same logic."
    ((org-at-table-p) (org-call-with-arg #'org-table-move-column 'left))
    ((org-with-limited-levels
      (or (org-at-heading-p)
-	 (and (use-region-p)
-	      (save-excursion
-		(goto-char (region-beginning))
-		(org-at-heading-p)))))
+         (org--at-region-beg (org-at-heading-p))))
     (when (org-check-for-hidden 'headlines) (org-hidden-tree-error))
     (call-interactively #'org-do-promote))
    ;; At an inline task.
    ((org-at-heading-p)
     (call-interactively #'org-inlinetask-promote))
    ((or (org-at-item-p)
-	(and (use-region-p)
-	     (save-excursion
-	       (goto-char (region-beginning))
-	       (org-at-item-p))))
+        (org--at-region-beg (org-at-item-p)))
     (when (org-check-for-hidden 'items) (org-hidden-tree-error))
     (call-interactively #'org-outdent-item))
    ((run-hook-with-args-until-success 'org-metaleft-final-hook))
@@ -419,51 +452,18 @@ function runs `org-metaright-final-hook' using the same logic."
    ((org-at-block-p) (call-interactively #'org-indent-block))
    ((org-with-limited-levels
      (or (org-at-heading-p)
-	 (and (use-region-p)
-	      (save-excursion
-		(goto-char (region-beginning))
-		(org-at-heading-p)))))
+         (org--at-region-beg (org-at-heading-p))))
     (when (org-check-for-hidden 'headlines) (org-hidden-tree-error))
     (call-interactively #'org-do-demote))
    ;; At an inline task.
    ((org-at-heading-p)
     (call-interactively #'org-inlinetask-demote))
    ((or (org-at-item-p)
-	(and (use-region-p)
-	     (save-excursion
-	       (goto-char (region-beginning))
-	       (org-at-item-p))))
+        (org--at-region-beg (org-at-item-p)))
     (when (org-check-for-hidden 'items) (org-hidden-tree-error))
     (call-interactively #'org-indent-item))
    ((run-hook-with-args-until-success 'org-metaright-final-hook))
    (t (call-interactively #'forward-word))))
-
-(defun org-check-for-hidden (what)
-  "Check if there are hidden headlines/items in the current visual line.
-WHAT can be either `headlines' or `items'.  If the current line is
-an outline or item heading and it has a folded subtree below it,
-this function returns t, nil otherwise."
-  (let ((re (cond
-	     ((eq what 'headlines) org-outline-regexp-bol)
-	     ((eq what 'items) (org-item-beginning-re))
-	     (t (error "This should not happen"))))
-	beg end)
-    (save-excursion
-      (catch 'exit
-	(unless (use-region-p)
-          (setq beg (line-beginning-position))
-	  (forward-line 1)
-	  (while (and (not (eobp)) ;; this is like `next-line'
-		      (org-invisible-p (1- (point))))
-	    (forward-line 1))
-	  (setq end (point))
-	  (goto-char beg)
-          (goto-char (line-end-position))
-	  (setq end (max end (point)))
-	  (while (re-search-forward re end t)
-	    (when (org-invisible-p (match-beginning 0))
-	      (throw 'exit t))))
-	nil))))
 
 ;;;###autoload
 (defun org-metaup (&optional _arg)
@@ -480,63 +480,10 @@ function runs `org-metaup-final-hook' using the same logic."
   (interactive "P" org-mode)
   (cond
    ((run-hook-with-args-until-success 'org-metaup-hook))
-   ((and (use-region-p)
-         (org-with-limited-levels
-          (save-excursion
-            (goto-char (region-beginning))
-            (org-at-heading-p))))
+   ((org--at-region-beg (org-with-limited-levels (org-at-heading-p)))
     (when (org-check-for-hidden 'headlines) (org-hidden-tree-error))
-    (let ((beg (region-beginning))
-          (end (region-end))
-          (region-extended nil))
-      (save-excursion
-        ;; Go a little earlier because `org-move-subtree-down' will
-        ;; insert before markers and we may overshoot in some cases.
-        (goto-char (max beg (1- end)))
-        (setq end (point-marker))
-        (goto-char beg)
-        (let ((level (org-current-level)))
-          (when (or (and (> level 1) (re-search-forward (format "^\\*\\{1,%s\\} " (1- level)) end t))
-                    ;; Search previous subtree.
-                    (progn
-                      (goto-char beg)
-                      (forward-line 0)
-                      (not (re-search-backward (format "^\\*\\{%s\\} " level) nil t))))
-            (user-error "Cannot move past superior level or buffer limit"))
-          ;; Drag first subtree above below the selected.
-          (while (< (point) end)
-            (call-interactively #'org-move-subtree-down)
-            (setq deactivate-mark (org--deactivate-mark)))
-          ;; When `org-move-subtree-down' inserts before markers, the
-          ;; region boundaries will extend to the moved
-          ;; heading. Prevent this.
-          (when (<= (point) (region-end))
-            (setq region-extended t))))
-      (when region-extended
-        (if (= (region-beginning) (point))
-            (set-mark (1+ end))
-          (goto-char (1+ end))))))
-   ((use-region-p)
-    (let* ((a (save-excursion
-                (goto-char (region-beginning))
-                (line-beginning-position)))
-           (b (save-excursion
-                (goto-char (region-end))
-                (if (bolp) (1- (point)) (line-end-position))))
-           (c (save-excursion
-                (goto-char a)
-                (move-beginning-of-line 0)
-                (point)))
-           (d (save-excursion
-                (goto-char a)
-                (move-end-of-line 0)
-                (point)))
-           (deactivate-mark nil)
-           (swap? (< (point) (mark))))
-      (transpose-regions a b c d)
-      (set-mark c)
-      (goto-char (+ c (- b a)))
-      (when swap? (exchange-point-and-mark))))
+    (call-interactively #'org-move-subtree-up))
+   ((use-region-p) (call-interactively #'org-drag-region-backward))
    ((org-at-table-p) (org-call-with-arg #'org-table-move-row 'up))
    ((and (featurep 'org-inlinetask)
          (org-inlinetask-in-task-p))
@@ -561,49 +508,10 @@ function runs `org-metadown-final-hook' using the same logic."
   (interactive "P" org-mode)
   (cond
    ((run-hook-with-args-until-success 'org-metadown-hook))
-   ((and (use-region-p)
-         (org-with-limited-levels
-          (save-excursion
-            (goto-char (region-beginning))
-            (org-at-heading-p))))
+   ((org--at-region-beg (org-with-limited-levels (org-at-heading-p)))
     (when (org-check-for-hidden 'headlines) (org-hidden-tree-error))
-    (let ((beg (region-beginning))
-          (end (region-end)))
-      (save-excursion
-        (goto-char beg)
-        (setq beg (point-marker))
-        (let ((level (org-current-level)))
-          (when (or (and (> level 1) (re-search-forward (format "^\\*\\{1,%s\\} " (1- level)) end t))
-                    ;; Search next subtree.
-                    (progn
-                      (goto-char end)
-                      (not (re-search-forward (format "^\\*\\{%s\\} " level) nil t))))
-            (user-error "Cannot move past superior level or buffer limit"))
-          ;; Drag first subtree below above the selected.
-          (while (> (point) beg)
-            (call-interactively #'org-move-subtree-up)
-            (setq deactivate-mark (org--deactivate-mark)))))))
-   ((use-region-p)
-    (let* ((a (save-excursion
-                (goto-char (region-beginning))
-                (line-beginning-position)))
-	   (b (save-excursion
-                (goto-char (region-end))
-                (if (bolp) (1- (point)) (line-end-position))))
-	   (c (save-excursion
-                (goto-char b)
-                (move-beginning-of-line (if (bolp) 1 2))
-                (point)))
-	   (d (save-excursion
-                (goto-char b)
-                (move-end-of-line (if (bolp) 1 2))
-                (point)))
-           (deactivate-mark nil)
-           (swap? (< (point) (mark))))
-      (transpose-regions a b c d)
-      (set-mark (+ 1 a (- d c)))
-      (goto-char (+ 1 a (- d c) (- b a)))
-      (when swap? (exchange-point-and-mark))))
+    (call-interactively #'org-move-subtree-down))
+   ((use-region-p) (call-interactively #'org-drag-region-forward))
    ((org-at-table-p) (call-interactively #'org-table-move-row))
    ((and (featurep 'org-inlinetask)
          (org-inlinetask-in-task-p))
@@ -895,32 +803,8 @@ Otherwise, return a user error."
     (pcase (org-element-type element)
       (`src-block
        (if (not arg) (org-edit-src-code)
-         (require 'ob-core)
-         (declare-function org-babel-get-src-block-info "ob-core" (&optional no-eval datum))
-	 (let* ((info (org-babel-get-src-block-info))
-		(lang (nth 0 info))
-		(params (nth 2 info))
-		(session (cdr (assq :session params))))
-	   (if (not session) (org-edit-src-code)
-	     ;; At a source block with a session and function called
-	     ;; with an ARG: switch to the buffer related to the
-	     ;; inferior process.
-	     (switch-to-buffer
-	      (funcall (intern (concat "org-babel-prep-session:" lang))
-		       session params))))))
-      (`keyword
-       (unless (member (org-element-property :key element)
-		       '("BIBLIOGRAPHY" "INCLUDE" "SETUPFILE"))
-	 (user-error "No special environment to edit here"))
-       (let ((value (org-element-property :value element)))
-	 (unless (org-string-nw-p value) (user-error "No file to edit"))
-	 (let ((file (and (string-match "\\`\"\\(.*?\\)\"\\|\\S-+" value)
-			  (or (match-string 1 value)
-			      (match-string 0 value)))))
-	   (when (org-url-p file)
-	     (user-error "Files located with a URL cannot be edited"))
-	   (org-link-open-from-string
-	    (format "[[%s]]" (expand-file-name file))))))
+         (org-babel-switch-to-session t)))
+      (`keyword (org-edit-keyword element))
       (`table
        (if (eq (org-element-property :type element) 'table.el)
            (org-edit-table.el)
@@ -993,10 +877,13 @@ This command does many different things, depending on context:
 - If the cursor is on a <<<target>>>, update radio targets and
   corresponding links in this buffer.
 
-- If the cursor is on a numbered item in a plain list, renumber the
-  ordered list.
+- If the cursor is on a numbered item in a plain list, call
+  `org-toggle-checkbox' to re-number the list, toggle existing
+  checkbox, toggle checkbox presence (with prefix arg), or set
+  checkbox to \"[-]\" (with double prefix arg).  Honor active region.
 
-- If the cursor is on a checkbox, toggle it.
+- If the cursor is on a plain list, before the beginning of an item,
+  act on the whole list (or sub-list).
 
 - If the cursor is on a code block, evaluate it.  The variable
   `org-confirm-babel-evaluate' can be used to control prompting
@@ -1005,10 +892,15 @@ This command does many different things, depending on context:
   inhibited by setting `org-babel-no-eval-on-ctrl-c-ctrl-c'."
   (interactive "P" org-mode)
   (cond
-   ((bound-and-true-p org-columns-overlays) (org-columns-quit))
-   ((or (bound-and-true-p org-clock-overlays) org-occur-highlights)
+   ((bound-and-true-p org-columns-overlays)
+    (declare-function org-columns-quit "org-colview" ())
+    (org-columns-quit))
+   ((or (bound-and-true-p org-clock-overlays)
+        (bound-and-true-p org-occur-highlights))
     (when (boundp 'org-clock-overlays) (org-clock-remove-overlays))
-    (org-remove-occur-highlights)
+    (when (bound-and-true-p org-occur-highlights)
+      (declare-function org-remove-occur-highlights "org-sparse-tree" (&optional _beg _end noremove))
+      (org-remove-occur-highlights))
     (message "Temporary highlights/overlays removed from current buffer"))
    ((and (local-variable-p 'org-finish-function)
 	 (fboundp org-finish-function))
@@ -1027,7 +919,6 @@ This command does many different things, depending on context:
 			  src-block statistics-cookie table table-cell table-row
 			  timestamp)
 	     t))
-	   (radio-list-p (org-at-radio-list-p))
 	   (type (org-element-type context)))
       ;; For convenience: at the first line of a paragraph on the same
       ;; line as an item, apply function on that item instead.
@@ -1044,22 +935,13 @@ This command does many different things, depending on context:
       ;; a source block.  Hence, we first check if point is in such
       ;; a block and then if it is at a blank line.
       (pcase type
-	((or `inline-src-block `src-block)
-         (require 'ob-core)
-         (defvar org-babel-no-eval-on-ctrl-c-ctrl-c)
-         (declare-function org-babel-eval-wipe-error-buffer "ob-core" ())
-	 (unless org-babel-no-eval-on-ctrl-c-ctrl-c
-	   (org-babel-eval-wipe-error-buffer)
-	   (org-babel-execute-src-block
-	    current-prefix-arg (org-babel-get-src-block-info nil context))))
+	((or `inline-src-block `src-block `babel-call `inline-babel-call)
+         (org-babel-execute-safely-maybe))
 	((guard (org-match-line "[ \t]*$"))
 	 (or (run-hook-with-args-until-success 'org-ctrl-c-ctrl-c-final-hook)
 	     (user-error
 	      (substitute-command-keys
 	       "`\\[org-ctrl-c-ctrl-c]' can do nothing useful here"))))
-	((or `babel-call `inline-babel-call)
-	 (let ((info (org-babel-lob-get-info context)))
-	   (when info (org-babel-execute-src-block nil info nil type))))
 	(`clock
          (if (org-at-timestamp-p 'lax)
              ;; Update the timestamp as well.  `org-timestamp-change'
@@ -1075,100 +957,14 @@ This command does many different things, depending on context:
 	 (call-interactively #'org-footnote-action))
 	(`footnote-reference (call-interactively #'org-footnote-action))
 	((or `headline `inlinetask)
-	 (save-excursion (goto-char (org-element-begin context))
-			 (call-interactively #'org-set-tags-command)))
-	(`item
-	 ;; At an item: `C-u C-u' sets checkbox to "[-]"
-	 ;; unconditionally, whereas `C-u' will toggle its presence.
-	 ;; Without a universal argument, if the item has a checkbox,
-	 ;; toggle it.  Otherwise repair the list.
-	 (if (or radio-list-p
-		 (and (boundp 'org-list-checkbox-radio-mode)
-		      org-list-checkbox-radio-mode))
-	     (org-toggle-radio-button arg)
-	   (let* ((box (org-element-property :checkbox context))
-		  (struct (org-element-property :structure context))
-                  ;; Avoid modifying cached structure by side effect.
-                  (struct (copy-tree struct))
-		  (old-struct (copy-tree struct))
-		  (parents (org-list-parents-alist struct))
-		  (prevs (org-list-prevs-alist struct))
-		  (orderedp (org-not-nil (org-entry-get nil "ORDERED"))))
-	     (org-list-set-checkbox
-	      (org-element-begin context) struct
-	      (cond ((equal arg '(16)) "[-]")
-		    ((and (not box) (equal arg '(4))) "[ ]")
-		    ((or (not box) (equal arg '(4))) nil)
-		    ((eq box 'on) "[ ]")
-		    (t "[X]")))
-	     ;; Mimic `org-list-write-struct' but with grabbing a return
-	     ;; value from `org-list-struct-fix-box'.
-	     (org-list-struct-fix-ind struct parents 2)
-	     (org-list-struct-fix-item-end struct)
-	     (org-list-struct-fix-bul struct prevs)
-	     (org-list-struct-fix-ind struct parents)
-	     (let ((block-item
-		    (org-list-struct-fix-box struct parents prevs orderedp)))
-	       (if (and box (equal struct old-struct))
-		   (if (equal arg '(16))
-		       (message "Checkboxes already reset")
-		     (user-error "Cannot toggle this checkbox: %s"
-				 (if (eq box 'on)
-				     "all subitems checked"
-				   "unchecked subitems")))
-		 (org-list-struct-apply-struct struct old-struct)
-		 (org-update-checkbox-count-maybe))
-	       (when block-item
-		 (message "Checkboxes were removed due to empty box at line %d"
-			  (org-current-line block-item)))))))
-	(`plain-list
-	 ;; At a plain list, with a double C-u argument, set
-	 ;; checkboxes of each item to "[-]", whereas a single one
-	 ;; will toggle their presence according to the state of the
-	 ;; first item in the list.  Without an argument, repair the
-	 ;; list.
-	 (if (or radio-list-p
-		 (and (boundp 'org-list-checkbox-radio-mode)
-		      org-list-checkbox-radio-mode))
-	     (org-toggle-radio-button arg)
-	   (let* ((begin (org-element-contents-begin context))
-		  (struct (org-element-property :structure context))
-                  ;; Avoid modifying cached structure by side effect.
-                  (struct (copy-tree struct))
-		  (old-struct (copy-tree struct))
-		  (first-box (save-excursion
-			       (goto-char begin)
-			       (looking-at org-list-full-item-re)
-			       (match-string-no-properties 3)))
-		  (new-box (cond ((equal arg '(16)) "[-]")
-				 ((equal arg '(4)) (unless first-box "[ ]"))
-				 ((equal first-box "[X]") "[ ]")
-				 (t "[X]"))))
-	     (cond
-	      (arg
-	       (dolist (pos
-			(org-list-get-all-items
-			 begin struct (org-list-prevs-alist struct)))
-		 (org-list-set-checkbox pos struct new-box)))
-	      ((and first-box (eq (point) begin))
-	       ;; For convenience, when point is at bol on the first
-	       ;; item of the list and no argument is provided, simply
-	       ;; toggle checkbox of that item, if any.
-	       (org-list-set-checkbox begin struct new-box)))
-	     (when (equal
-		    (org-list-write-struct
-		     struct (org-list-parents-alist struct) old-struct)
-		    old-struct)
-	       (message "Cannot update this checkbox"))
-	     (org-update-checkbox-count-maybe))))
-	(`keyword
-	 (let ((org-inhibit-startup-visibility-stuff t)
-	       (org-startup-align-all-tables nil))
-	   (when (boundp 'org-table-coordinate-overlays)
-	     (mapc #'delete-overlay org-table-coordinate-overlays)
-	     (setq org-table-coordinate-overlays nil))
-	   (org-save-outline-visibility 'use-markers (org-mode-restart)))
-	 (message "Local setup has been refreshed"))
+	 (save-excursion
+           (goto-char (org-element-begin context))
+	   (call-interactively #'org-set-tags-command)))
+	((or `item
+             (and `plain-list (guard (use-region-p))))
+         (org-toggle-checkbox arg))
+	(`plain-list (org-toggle-checkbox-in-list arg))
+	(`keyword (org-mode-restart))
 	((or `property-drawer `node-property)
 	 (call-interactively #'org-property-action))
 	(`radio-target
@@ -1280,120 +1076,6 @@ Calls `org-table-insert-hline', `org-toggle-item', or
     (call-interactively #'org-cycle-list-bullet))
    (t
     (call-interactively #'org-toggle-item))))
-
-(defun org-toggle-heading (&optional nstars)
-  "Convert headings to normal text, or items or text to headings.
-If there is no active region, only convert the current line.
-
-With a `\\[universal-argument]' prefix, convert the whole list at
-point into heading.
-
-In a region:
-
-- If the first non blank line is a headline, remove the stars
-  from all headlines in the region.
-
-- If it is a normal line, turn each and every normal line (i.e.,
-  not an heading or an item) in the region into headings.  If you
-  want to convert only the first line of this region, use one
-  universal prefix argument.
-
-- If it is a plain list item, turn all plain list items into headings.
-  The checkboxes are converted to appropriate TODO or DONE keywords
-  (using `car' or `org-done-keywords' and `org-not-done-keywords' when
-  available).
-
-When converting a line into a heading, the number of stars is chosen
-such that the lines become children of the current entry.  However,
-when a numeric prefix argument is given, its value determines the
-number of stars to add."
-  (interactive "P" org-mode)
-  (let ((skip-blanks
-	 ;; Return beginning of first non-blank line, starting from
-	 ;; line at POS.
-	 (lambda (pos)
-	   (save-excursion
-	     (goto-char pos)
-	     (while (org-at-comment-p) (forward-line))
-	     (skip-chars-forward " \r\t\n")
-             (line-beginning-position))))
-	beg end toggled)
-    ;; Determine boundaries of changes.  If a universal prefix has
-    ;; been given, put the list in a region.  If region ends at a bol,
-    ;; do not consider the last line to be in the region.
-
-    (when (and current-prefix-arg (org-at-item-p))
-      (when (listp current-prefix-arg) (setq current-prefix-arg 1))
-      (org-mark-element))
-
-    (if (use-region-p)
-	(setq beg (funcall skip-blanks (region-beginning))
-	      end (copy-marker (save-excursion
-				 (goto-char (region-end))
-                                 (if (bolp) (point) (line-end-position)))))
-      (setq beg (funcall skip-blanks (line-beginning-position))
-            end (copy-marker (line-end-position))))
-    ;; Ensure inline tasks don't count as headings.
-    (org-with-limited-levels
-     (save-excursion
-       (goto-char beg)
-       (cond
-	;; Case 1. Started at an heading: de-star headings.
-	((org-at-heading-p)
-	 (while (< (point) end)
-	   (when (org-at-heading-p)
-	     (looking-at org-outline-regexp) (replace-match "")
-	     (setq toggled t))
-	   (forward-line)))
-	;; Case 2. Started at an item: change items into headlines.
-	;;         One star will be added by `org-list-to-subtree'.
-	((org-at-item-p)
-	 (while (< (point) end)
-	   (when (org-at-item-p)
-	     ;; Pay attention to cases when region ends before list.
-	     (let* ((struct (org-list-struct))
-		    (list-end
-		     (min (org-list-get-bottom-point struct) (1+ end))))
-	       (save-restriction
-		 (narrow-to-region (point) list-end)
-                 (require 'org-list-export)
-                 (declare-function org-list-to-subtree "org-list-export"
-                                   (list &optional start-level params))
-                 (declare-function org-list-to-lisp "org-list-export" (&optional delete))
-		 (insert (org-list-to-subtree
-			  (org-list-to-lisp t)
-			  (pcase (org-current-level)
-			    (`nil 1)
-			    (l (1+ (org-reduced-level l))))
-                          ;; Keywords to replace checkboxes.
-                          (list
-                           ;; [X]
-                           :cbon (concat (or (car org-done-keywords) "DONE") " ")
-                           ;; [ ]
-                           :cboff (concat (or (car org-not-done-keywords) "TODO") " ")
-                           ;; [-]
-                           :cbtrans (concat (or (car org-not-done-keywords) "TODO") " ")))
-			 "\n")))
-	     (setq toggled t))
-	   (forward-line)))
-	;; Case 3. Started at normal text: make every line an heading,
-	;;         skipping headlines and items.
-	(t (let* ((stars
-		   (make-string
-		    (if (numberp nstars) nstars (or (org-current-level) 0)) ?*))
-		  (add-stars
-		   (cond (nstars "")	; stars from prefix only
-			 ((equal stars "") "*")	; before first heading
-			 (org-odd-levels-only "**") ; inside heading, odd
-			 (t "*")))	; inside heading, oddeven
-		  (rpl (concat stars add-stars " "))
-		  (lend (when (listp nstars) (save-excursion (end-of-line) (point)))))
-	     (while (< (point) (if (equal nstars '(4)) lend end))
-	       (when (and (not (or (org-at-heading-p) (org-at-item-p) (org-at-comment-p)))
-			  (looking-at "\\([ \t]*\\)\\(\\S-\\)"))
-		 (replace-match (concat rpl (match-string 2))) (setq toggled t))
-	       (forward-line)))))))
-    (unless toggled (message "Cannot toggle heading from here"))))
 
 ;;;###autoload
 (defun org-meta-return (&optional arg)

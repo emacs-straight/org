@@ -25,6 +25,25 @@ Please send Org bug reports to mailto:emacs-orgmode@gnu.org.
 # require user action for most Org mode users.
 # Sorted from most important to least important.
 
+*** ~org-edit-special~ behaves consistently with ~org-babel-switch-to-session~
+
+When point is on src block, and ~org-edit-special~ is called with
+a prefix argument, ~org-edit-special~ attempts switching to
+session buffer.
+
+Previously, this was done in an ad hoc way, subtly differently from
+~org-babel-switch-to-session~ command.  Now,
+~org-babel-switch-to-session~ is directly used.
+
+Changes:
+- When sessions is not set (=:session none= - the default),
+  throw an error.
+- Code block contents is now copied to the kill ring before
+  switching to session buffer
+- Session buffer is displayed in popup window (via ~pop-to-buffer~)
+  instead of switching in current window.
+- =:dir= header argument is no longer ignored
+
 *** Org mode automatically refreshes in-buffer settings
 
 Previously, changes in keywords like =FILETAGS=, =TAGS=, =ARCHIVE=,
@@ -78,25 +97,5 @@ all commonly used TeX distributions.
 For information on preview.sty see
 https://ctan.org/tex-archive/macros/latex/contrib/preview?lang=en.
 *** New library =ox-mathml= implements support for MathML exports
-
-This library is composed of code from and provides functionality that
-was previously spread across =org=, =ox-html= and =ox-odt=.
-
-*** Beamer export puts theme information right after =\documentclass{beamer}=
-
-The Beamer exporter now places the theme configuration immediately
-after the document class declaration when using the =beamer= class,
-unless ~org-latex-classes~ or =#+LATEX_HEADER= defines a document
-header for =beamer= that includes theme configuration. For example:
-
-#+BEGIN_SRC emacs-lisp
-(setq org-latex-classes
-      '(("beamer"
-         "\\documentclass[11pt]{beamer}
-\\usetheme{Madrid}"
-         ("\\section{%s}" . "\\section*{%s}")))
-#+END_SRC
-
-will make the Beamer exporter ignore the ~#+BEAMER_...~ keywords
 ...
 ...
