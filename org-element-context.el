@@ -31,6 +31,21 @@
 (require 'org-element)
 (require 'org-mode-common)
 
+;;; General queries
+
+(defun org-on-element-p (&optional epom)
+  "Non-nil when point is on EPOM.
+EPOM is a point, element, or object.  Consider blank lines or white
+spaces after it as being outside."
+  (let ((element (org-element-at-point epom)))
+    (and (>= (point) (org-element-begin element))
+         (or (< (point) (org-element-pos-before-blank element))
+             (and (= (point) (org-element-pos-before-blank element))
+                  ;; In elements, like paragraph, :pos-before-blank
+                  ;; is at bol right after the element.
+                  ;; Do not consider that position "on" element.
+                  (not (org-with-wide-buffer (bolp))))))))
+
 ;;; Querying heading at point
 
 (defun org-before-first-heading-p ()
@@ -317,12 +332,10 @@ When ELEMENT is provided, it is considered to be element at point."
   (setq element (or element (save-match-data (org-element-at-point))))
   (when (org-element-type-p element 'src-block)
     (or (not inside)
-        (not (or (<= (line-beginning-position)
-                  (org-element-post-affiliated element))
-               (>= (line-end-position)
-                  (org-with-point-at (org-element-end element)
-                    (skip-chars-backward " \t\n\r")
-                    (point))))))))
+        ;; This is close to what we historically do, although
+        ;; the meaning of "between src lines" is a somewhat ambiguous.
+        (and (<= (org-element-value-begin element) (point))
+             (< (point) (org-element-value-end element))))))
 
 (defvar org-babel-src-block-regexp
   (concat
@@ -354,7 +367,7 @@ src block, then return nil."
 	(org-with-wide-buffer
 	 ;; Ensure point is not on a blank line after the block.
 	 (forward-line 0)
-	 (skip-chars-forward " \r\t\n" end)
+         (org-skip-whitespace nil end)
 	 (when (< (point) end)
 	   (prog1 (goto-char (org-element-post-affiliated element))
 	     (looking-at org-babel-src-block-regexp))))))))

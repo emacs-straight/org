@@ -25,6 +25,19 @@ Please send Org bug reports to mailto:emacs-orgmode@gnu.org.
 # require user action for most Org mode users.
 # Sorted from most important to least important.
 
+*** Org parser now records boundaries of verbatim contents and post-blank lines
+
+All the parser objects can now contain new standard properties:
+
+- =:value-begin=, =:value-end= :: Boundaries of verbatim contents
+  (=:value=) of inside the AST node, as buffer positions.  For
+  example, in source blocks, the new properties store the boundaries
+  of the code.
+- =:pos-before-blank= :: Position after syntax node, before all its
+  blank lines (for elements) or blank spaces after (for objects).
+  For elements, =:pos-before-blank= is typically beginning of the line
+  right at the end of element, except when the last line of the element
+  ends at ~(point-max)~.
 *** ~org-edit-special~ behaves consistently with ~org-babel-switch-to-session~
 
 When point is on src block, and ~org-edit-special~ is called with
@@ -85,17 +98,5 @@ Relevant options and commands can be found via =M-x customize-group=
 
 You can also check the overview of the new features from Timothy in
 [[https://blog.tecosaur.net/tmio/2026-11-01-previewing.html][This Month in Org: November 2026]]. Karthik also detailed the
-implementation and design of the new preview system in his post
-[[https://karthinks.com/software/understanding-org-latex-preview/][Understanding Org's LaTeX previews]].
-
-*** LaTeX previews now require the preview.sty LaTeX package or style file
-
-The new LaTeX preview system requires the preview.sty LaTeX package or
-style file to be available.  preview.sty is included by default with
-all commonly used TeX distributions.
-
-For information on preview.sty see
-https://ctan.org/tex-archive/macros/latex/contrib/preview?lang=en.
-*** New library =ox-mathml= implements support for MathML exports
 ...
 ...

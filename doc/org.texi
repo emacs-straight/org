@@ -8791,24 +8791,18 @@ Filing as child of this entry@comma{} or in the body of the entry.
 
 @item @samp{(file+headline <file-spec>)}
 
-
 @item @samp{(file+headline <file-spec> "node headline")}
 
-
 @item @samp{(file+headline <file-spec> function-returning-string)}
-
 
 @item @samp{(file+headline <file-spec> symbol-containing-string)}
 Fast configuration if the target heading is unique in the file.
 
 @item @samp{(file+olp <file-spec>)}
 
-
 @item @samp{(file+olp <file-spec> "Level 1 heading" "Level 2" ...)}
 
-
 @item @samp{(file+olp <file-spec> function-returning-list-of-strings)}
-
 
 @item @samp{(file+olp <file-spec> symbol-containing-list-of-strings)}
 For non-unique headings@comma{} the full path is safer.
@@ -8818,12 +8812,9 @@ Use a regular expression to position point.
 
 @item @samp{(file+olp+datetree <file-spec>)}
 
-
 @item @samp{(file+olp+datetree <file-spec> [ "Level 1 heading" ...])}
 
-
 @item @samp{(file+olp+datetree <file-spec> function-returning-list-of-strings)}
-
 
 @item @samp{(file+olp+datetree <file-spec> symbol-containing-list-of-strings)}
 This target@footnote{Org used to offer four different targets for date/week tree
