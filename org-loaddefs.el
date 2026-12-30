@@ -1954,20 +1954,6 @@ plainly yank the text as it is.
 Copy the visible parts of the region.
 
 (fn BEG END)" '(org-mode))
-(autoload 'org-copy-special "org-edit" "\
-Copy region in table or copy current subtree.
-Calls `org-table-copy-region' or `org-copy-subtree', depending on
-context.  See the individual commands for more information." '(org-mode))
-(autoload 'org-cut-special "org-edit" "\
-Cut region in table or cut current subtree.
-Calls `org-table-cut-region' or `org-cut-subtree', depending on
-context.  See the individual commands for more information." '(org-mode))
-(autoload 'org-paste-special "org-edit" "\
-Paste rectangular region into table, or paste subtree relative to level.
-Calls `org-table-paste-rectangle' or `org-paste-subtree', depending on context.
-See the individual commands for more information.
-
-(fn ARG)" '(org-mode))
 (register-definition-prefixes "org-edit" '("org-"))
 
 
@@ -2332,6 +2318,20 @@ Calls `org-insert-heading', `org-insert-item' or
 an argument, unconditionally call `org-insert-heading'.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-copy-special "org-edit-special" "\
+Copy region in table or copy current subtree.
+Calls `org-table-copy-region' or `org-copy-subtree', depending on
+context.  See the individual commands for more information." '(org-mode))
+(autoload 'org-cut-special "org-edit-special" "\
+Cut region in table or cut current subtree.
+Calls `org-table-cut-region' or `org-cut-subtree', depending on
+context.  See the individual commands for more information." '(org-mode))
+(autoload 'org-paste-special "org-edit-special" "\
+Paste rectangular region into table, or paste subtree relative to level.
+Calls `org-table-paste-rectangle' or `org-paste-subtree', depending on context.
+See the individual commands for more information.
+
+(fn ARG)" '(org-mode))
 (register-definition-prefixes "org-edit-special" '("org-"))
 
 
@@ -2454,6 +2454,51 @@ With prefix arg N, cut this many sequential subtrees.
 This is a short-hand for marking the subtree and then cutting it.
 
 (fn &optional N)" '(org-mode))
+(autoload 'org-copy-subtree "org-edit-structure" "\
+Copy the current subtree into the clipboard.
+With prefix arg N, copy this many sequential subtrees.
+This is a short-hand for marking the subtree and then copying it.
+If CUT is non-nil, actually cut the subtree.
+If FORCE-STORE-MARKERS is non-nil, store the relative locations
+of some markers in the region, even if CUT is non-nil.  This is
+useful if the caller implements cut-and-paste as copy-then-paste-then-cut.
+
+(fn &optional N CUT FORCE-STORE-MARKERS NOSUBTREES)" '(org-mode))
+(autoload 'org-paste-subtree "org-edit-structure" "\
+Paste the clipboard as a subtree, with modification of headline level.
+
+The entire subtree is promoted or demoted in order to match a new headline
+level.
+
+If the cursor is at the beginning of a headline, the same level as
+that headline is used to paste the tree before current headline.
+
+With `\\[universal-argument]' prefix, force inserting at the same level
+as current headline, after subtree at point.
+
+With `\\[universal-argument]' `\\[universal-argument]' prefix, force
+inserting as a child headline, as the first child.
+
+If not, the new level is derived from the *visible* headings
+before and after the insertion point, and taken to be the inferior headline
+level of the two.  So if the previous visible heading is level 3 and the
+next is level 4 (or vice versa), level 4 will be used for insertion.
+This makes sure that the subtree remains an independent subtree and does
+not swallow low level entries.
+
+You can also force a different level, either by using a numeric prefix
+argument, or by inserting the heading marker by hand.  For example, if the
+cursor is after \"*****\", then the tree will be shifted to level 5.
+
+If optional TREE is given, use this text instead of the kill ring.
+
+When FOR-YANK is set, this is called by `org-yank'.  In this case, do not
+move back over whitespace before inserting, and move point to the end of
+the inserted text when done.
+
+When REMOVE is non-nil, remove the subtree from the clipboard.
+
+(fn &optional LEVEL TREE FOR-YANK REMOVE)" '(org-mode))
 (autoload 'org-clone-subtree-with-time-shift "org-edit-structure" "\
 Clone the task (subtree) at point N times.
 The clones will be inserted as siblings.
@@ -5423,7 +5468,23 @@ This function is for interactive use only;
 in Lisp code use `org-set-tags' instead.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-toggle-tag "org-tags" "\
+Toggle the tag TAG for the current line.
+If ONOFF is `on' or `off', don't toggle but set to this state.
+
+(fn TAG &optional ONOFF)")
 (register-definition-prefixes "org-tags" '("org-"))
+
+
+;;; Generated autoloads from org-tags-align.el
+
+(autoload 'org-align-tags "org-tags-align" "\
+Align tags in current entry.
+When optional argument ALL is non-nil, align all tags in the
+visible part of the buffer.
+
+(fn &optional ALL)")
+(register-definition-prefixes "org-tags-align" '("org-"))
 
 
 ;;; Generated autoloads from org-tags-common.el

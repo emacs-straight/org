@@ -589,8 +589,8 @@ Return PLIST."
           (puthash (cons cont associated) collection org-persist--index-hash)
           (when path (puthash (cons cont (list :file path)) collection org-persist--index-hash))
           (when inode (puthash (cons cont (list :inode inode)) collection org-persist--index-hash))
-          (when hash (puthash (cons cont (list :hash inode)) collection org-persist--index-hash))
-          (when key (puthash (cons cont (list :key inode)) collection org-persist--index-hash)))
+          (when hash (puthash (cons cont (list :hash hash)) collection org-persist--index-hash))
+          (when key (puthash (cons cont (list :key key)) collection org-persist--index-hash)))
         collection))))
 
 (defmacro org-persist-associated-files:generic (container collection)
@@ -680,6 +680,7 @@ When INNER is non-nil, do not try to match as list of containers."
        (setq associated (cadr associated)))
      (let* ((rtn `(:file ,associated))
             (inode (and
+                    buffer-file-numbers-unique
                     ;; Do not store :inode for remote files - it may
                     ;; be time-consuming on slow connections or even
                     ;; fail completely when ssh connection is closed.
@@ -704,6 +705,7 @@ When INNER is non-nil, do not try to match as list of containers."
                      (or (buffer-base-buffer associated)
                          associated)))
          (setq inode (when (and file
+                                buffer-file-numbers-unique
                                 ;; Do not store :inode for remote files - it may
                                 ;; be time-consuming on slow connections or even
                                 ;; fail completely when ssh connection is closed.
