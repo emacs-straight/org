@@ -892,6 +892,26 @@ of what a project is and how to check if it stuck, customize the variable
 `org-stuck-projects'.
 
 (fn &rest IGNORE)" t)
+(autoload 'org-agenda-later "org-agenda" "\
+Go forward in time by the current span in the agenda buffer.
+With prefix ARG, go forward that many times the current span.
+
+See also:
+ `org-agenda-earlier'    (\\[org-agenda-earlier])
+ `org-agenda-goto-today' (\\[org-agenda-goto-today])
+ `org-agenda-goto-date'  (\\[org-agenda-goto-date])
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-earlier "org-agenda" "\
+Go backward in time by the current span in the agenda buffer.
+With prefix ARG, go backward that many times the current span.
+
+See also:
+ `org-agenda-later'      (\\[org-agenda-later])
+ `org-agenda-goto-today' (\\[org-agenda-goto-today])
+ `org-agenda-goto-date'  (\\[org-agenda-goto-date])
+
+(fn ARG)" '(org-agenda-mode))
 (autoload 'org-agenda-diary-entry "org-agenda" "\
 Make a diary entry, like the `i' command from the calendar.
 All the standard commands work: block, weekly etc.

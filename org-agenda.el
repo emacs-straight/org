@@ -52,7 +52,6 @@
 (require 'ol-core)
 (require 'org-fold-core)
 (require 'org-macs)
-(require 'org-refile)
 (require 'org-element)
 (require 'org-diary-lib)
 (require 'org-agenda-files)
@@ -60,7 +59,7 @@
 (require 'org-agenda-search)
 (require 'org-agenda-line-format)
 (require 'org-agenda-diary)
-(require 'org-edit-structure-common)
+(require 'org-edit-structure)
 (require 'org-indirect-buffer)
 (require 'org-mode-common)
 (require 'org-font-lock)
@@ -5586,6 +5585,7 @@ When optional argument BACKWARD is set, go backward."
 	       (move-beginning-of-line 1)
 	       (message "No %s block" (if backward "previous" "further")))))))
 
+;;;###autoload
 (defun org-agenda-later (arg)
   "Go forward in time by the current span in the agenda buffer.
 With prefix ARG, go forward that many times the current span.
@@ -5633,6 +5633,7 @@ See also:
       (org-agenda-find-same-or-today-or-agenda cnt))
     (set-window-start nil wstart 'noforce)))
 
+;;;###autoload
 (defun org-agenda-earlier (arg)
   "Go backward in time by the current span in the agenda buffer.
 With prefix ARG, go backward that many times the current span.
@@ -6299,6 +6300,11 @@ RFLOC can be a refile location obtained in a different way.
 
 When NO-UPDATE is non-nil, don't redo the agenda buffer."
   (interactive "P" org-agenda-mode)
+  (require 'org-refile)
+  (defvar org-refile-allow-creating-parent-nodes)
+  (declare-function org-refile-get-location "org-refile" (&optional prompt default-buffer new-nodes))
+  (declare-function org-refile-goto-last-stored "org-refile" ())
+  (declare-function org-refile-cache-clear "org-refile" ())
   (cond
    ((member goto '(0 (64)))
     (org-refile-cache-clear))
@@ -7726,6 +7732,9 @@ The prefix arg is passed through to the command if possible."
 				   org-agenda-bulk-custom-functions
 				   "")))))
   (catch 'exit
+    (require 'org-refile)
+    (defvar org-log-refile)
+    (defvar org-refile-allow-creating-parent-nodes)
     (let* ((org-log-refile (if org-log-refile 'time nil))
 	   (entries (reverse org-agenda-bulk-marked-entries))
 	   (org-overriding-default-time

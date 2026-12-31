@@ -1,3 +1,3 @@
 @c automatically generated, do not edit
-@set VERSION 10.0-pre (10.0-pre-fe5791)
-@set DATE 2026-12-29
+@set VERSION 10.0-pre (10.0-pre-22c37e)
+@set DATE 2026-12-30
