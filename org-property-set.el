@@ -26,8 +26,8 @@
 (require 'org-macs)
 (org-assert-version)
 
+(require 'org-clock-common)
 (require 'org-property)
-(require 'org-timestamp)
 
 (declare-function org-inlinetask-in-task-p "org-inlinetask")
 
@@ -56,8 +56,6 @@
   (interactive nil org-mode)
   (org-set-effort t))
 
-(defvar org-clock-effort)       ; Defined in org-clock.el.
-(defvar org-clock-current-task) ; Defined in org-clock.el.
 ;;;###autoload
 (defun org-set-effort (&optional increment value)
   "Set the effort property of the current entry.
@@ -97,6 +95,7 @@ variables is set."
       (org-clock-update-mode-line))
     (message "%s is now %s" org-effort-property value)))
 
+;;;###autoload
 (defun org-entry-delete (epom property)
   "Delete PROPERTY from entry at element, point, or marker EPOM.
 Accumulated properties, i.e. PROPERTY+, are also removed.  Return
@@ -189,8 +188,16 @@ decreases scheduled or deadline date by one day."
 	 (if (and (looking-at-p org-planning-line-re)
 		  (re-search-forward
 		   org-scheduled-time-regexp (line-end-position) t))
-	     (cond ((string= value "earlier") (org-timestamp-change -1 'day))
-		   ((string= value "later") (org-timestamp-change 1 'day))
+	     (cond ((string= value "earlier")
+                    (require 'org-timestamp)
+                    (declare-function org-timestamp-change "org-timestamp"
+                                      (n &optional what updown suppress-tmp-delay))
+                    (org-timestamp-change -1 'day))
+		   ((string= value "later")
+                    (require 'org-timestamp)
+                    (declare-function org-timestamp-change "org-timestamp"
+                                      (n &optional what updown suppress-tmp-delay))
+                    (org-timestamp-change 1 'day))
 		   ((string= value "") (org-schedule '(4)))
 		   (t (org-schedule nil value)))
 	   (if (member value '("earlier" "later" ""))
@@ -233,6 +240,7 @@ This is computed according to `org-property-set-functions-alist'."
   (or (cdr (assoc property org-property-set-functions-alist))
       'org-completing-read))
 
+;;;###autoload
 (defun org-read-property-value (property &optional epom default)
   "Read value for PROPERTY, as a string.
 When optional argument EPOM is non-nil, completion uses additional
@@ -327,6 +335,7 @@ Throw an error when trying to set a property with an invalid name."
       (unless (equal (org-entry-get nil property) value)
 	(org-entry-put nil property value)))))
 
+;;;###autoload
 (defun org-delete-property (property)
   "In the current entry, delete PROPERTY."
   (interactive
@@ -345,6 +354,7 @@ Throw an error when trying to set a property with an invalid name."
     (org-entry-delete nil property)
     (message "Property \"%s\" deleted" property)))
 
+;;;###autoload
 (defun org-delete-property-globally (property)
   "Remove PROPERTY globally, from all entries.
 This function ignores narrowing, if any."

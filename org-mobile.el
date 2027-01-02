@@ -35,11 +35,13 @@
 (org-assert-version)
 
 (require 'cl-lib)
-(require 'org-agenda)
 (require 'ol-core)
 (require 'org-edit-structure-common)
 (require 'org-archive)
 (require 'org-property-search)
+(require 'org-agenda-mode)
+(require 'org-agenda-dispatch)
+(require 'org-agenda-entry-text-mode)
 
 ;;; Code:
 
@@ -265,7 +267,7 @@ the old and new values for the entry.")
 
 ;; Add org mobile commands to the main org menu
 (with-eval-after-load 'org-mode
-  (defvar org-org-menu)
+  (defvar org-org-menu) ; defined in org-mode.el
   (easy-menu-add-item
    org-org-menu
    nil

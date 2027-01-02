@@ -728,8 +728,6 @@ of the day at point (if any) or the current HH:MM time."
   (interactive "P")
   (when (and org-capture-use-agenda-date
 	     (eq major-mode 'org-agenda-mode))
-    (require 'org-agenda)
-    (declare-function org-get-cursor-date "org-agenda" (&optional with-time))
     (setq org-overriding-default-time
 	  (org-get-cursor-date (equal goto 1))))
   (cond
@@ -901,7 +899,7 @@ captured item after finalizing."
 	    ;; The delta required to fix formulas depends on the
 	    ;; number of rows inserted by the template.
             (require 'org-table-edit)
-            (defvar org-table-fix-formulas-confirm)
+            (defvar org-table-fix-formulas-confirm) ; defined in org-table-edit.el
             (declare-function org-table-fix-formulas "org-table-fix-formulas" (key replace &optional limit delta remove))
 	    (when (or (org-capture-get :immediate-finish)
 		      (not org-table-fix-formulas-confirm)

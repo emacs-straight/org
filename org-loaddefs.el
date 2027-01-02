@@ -718,99 +718,29 @@ Dispatch to the appropriate function to store a link to an IRC session.
 
 ;;; Generated autoloads from org-agenda.el
 
-(autoload 'org-toggle-sticky-agenda "org-agenda" "\
-Toggle `org-agenda-sticky'.
+(register-definition-prefixes "org-agenda" '("org-agenda-with-point-at-orig-entry"))
 
-(fn &optional ARG)" t)
-(autoload 'org-agenda "org-agenda" "\
-Dispatch agenda commands to collect entries to the agenda buffer.
-Prompts for a command to execute.  Any prefix arg will be passed
-on to the selected command.  The default selections are:
+
+;;; Generated autoloads from org-agenda-agenda-view.el
 
-a     Call `org-agenda-list' to display the agenda for current day or week.
-t     Call `org-todo-list' to display the global todo list.
-T     Call `org-todo-list' to display the global todo list, select only
-      entries with a specific TODO keyword (the user gets a prompt).
-m     Call `org-tags-view' to display headlines with tags matching
-      a condition  (the user is prompted for the condition).
-M     Like `m', but select only TODO entries, no ordinary headlines.
-e     Export views to associated files.
-s     Search entries for keywords.
-S     Search entries for keywords, only with TODO keywords.
-/     Multi occur across all agenda files and also files listed
-      in `org-agenda-text-search-extra-files'.
-<     Restrict agenda commands to buffer, subtree, or region.
-      Press several times to get the desired effect.
->     Remove a previous restriction.
-#     List \"stuck\" projects.
-!     Configure what \"stuck\" means.
-C     Configure custom agenda commands.
+(autoload 'org-agenda-toggle-diary "org-agenda-agenda-view" "\
+Toggle diary inclusion in an agenda buffer." '(org-agenda-mode))
+(autoload 'org-agenda-log-mode "org-agenda-agenda-view" "\
+Toggle log mode in an agenda buffer.
 
-More commands can be added by configuring the variable
-`org-agenda-custom-commands'.  In particular, specific tags and TODO keyword
-searches can be pre-defined in this way.
+With argument SPECIAL, show all possible log items, not only the ones
+configured in `org-agenda-log-mode-items'.
 
-If the current buffer is in Org mode and visiting a file, you can also
-first press `<' once to indicate that the agenda should be temporarily
-(until the next use of `\\[org-agenda]') restricted to the current file.
-Pressing `<' twice means to restrict to the current subtree or region
-(if active).
+With a `\\[universal-argument] \\[universal-argument]' prefix, show *only* log items, nothing else.
 
-(fn &optional ARG KEYS RESTRICTION)" t)
-(autoload 'org-batch-agenda "org-agenda" "\
-Run an agenda command in batch mode and send the result to STDOUT.
-If CMD-KEY is a string of length 1, it is used as a key in
-`org-agenda-custom-commands' and triggers this command.  If it is a
-longer string it is used as a tags/todo match string.
-Parameters are alternating variable names and values that will be bound
-before running the agenda command.
-
-(fn CMD-KEY &rest PARAMETERS)" nil t)
-(autoload 'org-batch-agenda-csv "org-agenda" "\
-Run an agenda command in batch mode and send the result to STDOUT.
-If CMD-KEY is a string of length 1, it is used as a key in
-`org-agenda-custom-commands' and triggers this command.  If it is a
-longer string it is used as a tags/todo match string.
-Parameters are alternating variable names and values that will be bound
-before running the agenda command.
-
-The output gives a line for each selected agenda item.  Each
-item is a list of comma-separated values, like this:
-
-category,head,type,todo,tags,date,time,extra,priority-l,priority-n
-
-category     The category of the item
-head         The headline, without TODO kwd, TAGS and PRIORITY
-type         The type of the agenda entry, can be
-                todo               selected in TODO match
-                tagsmatch          selected in tags match
-                diary              imported from diary
-                deadline           a deadline on given date
-                scheduled          scheduled on given date
-                timestamp          entry has timestamp on given date
-                closed             entry was closed on given date
-                upcoming-deadline  warning about deadline
-                past-scheduled     forwarded scheduled item
-                block              entry has date block including g. date
-todo         The todo keyword, if any
-tags         All tags including inherited ones, separated by colons
-date         The relevant date, like 2007-2-14
-time         The time, like 15:00-16:50
-extra        String with extra planning info
-priority-l   The priority letter if any was given
-priority-n   The computed numerical priority
-agenda-day   The day in the agenda where this is listed
-
-(fn CMD-KEY &rest PARAMETERS)" nil t)
-(autoload 'org-store-agenda-views "org-agenda" "\
-Store agenda views.
-
-(fn &rest PARAMETERS)" t)
-(autoload 'org-batch-store-agenda-views "org-agenda" "\
-Run all custom agenda commands that have a file argument.
-
-(fn &rest PARAMETERS)" nil t)
-(autoload 'org-agenda-list "org-agenda" "\
+(fn &optional SPECIAL)" '(org-agenda-mode))
+(autoload 'org-agenda-toggle-deadlines "org-agenda-agenda-view" "\
+Toggle inclusion of entries with a deadline in an agenda buffer." '(org-agenda-mode))
+(autoload 'org-agenda-toggle-time-grid "org-agenda-agenda-view" "\
+Toggle time grid in an agenda buffer." '(org-agenda-mode))
+(autoload 'org-agenda-clockreport-mode "org-agenda-agenda-view" "\
+Toggle clocktable mode in an agenda buffer." '(org-agenda-mode))
+(autoload 'org-agenda-list "org-agenda-agenda-view" "\
 Produce a daily/weekly view from all files in variable `org-agenda-files'.
 The view will be for the current day or week, but from the overview buffer
 you will be able to go to other days/weeks.
@@ -826,136 +756,363 @@ When WITH-HOUR is non-nil, only include scheduled and deadline
 items if they have an hour specification like [h]h:mm.
 
 (fn &optional ARG START-DAY SPAN WITH-HOUR)" t)
-(autoload 'org-search-view "org-agenda" "\
-Show all entries that contain a phrase or words or regular expressions.
+(register-definition-prefixes "org-agenda-agenda-view" '("org-"))
 
-With optional prefix argument TODO-ONLY, only consider entries that are
-TODO entries.  The argument STRING can be used to pass a default search
-string into this function.  If EDIT-AT is non-nil, it means that the
-user should get a chance to edit this string, with cursor at position
-EDIT-AT.
+
+;;; Generated autoloads from org-agenda-buffer-format.el
 
-The search string can be viewed either as a phrase that should be found as
-is, or it can be broken into a number of snippets, each of which must match
-in a Boolean way to select an entry.  The default depends on the variable
-`org-agenda-search-view-always-boolean'.
-Even if this is turned off (the default) you can always switch to
-Boolean search dynamically by preceding the first word with  \"+\" or \"-\".
+(register-definition-prefixes "org-agenda-buffer-format" '("org-agenda-"))
 
-The default is a direct search of the whole phrase, where each space in
-the search string can expand to an arbitrary amount of whitespace,
-including newlines.
+
+;;; Generated autoloads from org-agenda-bulk-edit.el
 
-If using a Boolean search, the search string is split on whitespace and
-each snippet is searched separately, with logical AND to select an entry.
-Words prefixed with a minus must *not* occur in the entry.  Words without
-a prefix or prefixed with a plus must occur in the entry.  Matching is
-case-insensitive.  Words are enclosed by word delimiters (i.e. they must
-match whole words, not parts of a word) if
-`org-agenda-search-view-force-full-words' is set (default is nil).
+(autoload 'org-agenda-bulk-mark "org-agenda-bulk-edit" "\
+Mark entries for future bulk action.
 
-Boolean search snippets enclosed by curly braces are interpreted as
-regular expressions that must or (when preceded with \"-\") must not
-match in the entry.  Snippets enclosed into double quotes will be taken
-as a whole, to include whitespace.
+When ARG is nil or one and region is not active then mark the
+entry at point.
 
-- If the search string starts with an asterisk, search only in headlines.
-- If (possibly after the leading star) the search string starts with an
-  exclamation mark, this also means to look at TODO entries only, an effect
-  that can also be achieved with a prefix argument.
-- If (possibly after star and exclamation mark) the search string starts
-  with a colon, this will mean that the (non-regexp) snippets of the
-  Boolean search must match as full words.
+When ARG is nil or one and region is active then mark the entries
+in the region.
 
-This command searches the agenda files, and in addition the files
-listed in `org-agenda-text-search-extra-files' unless a restriction lock
-is active.
+When ARG is greater than one mark ARG lines.
 
-(fn &optional TODO-ONLY STRING EDIT-AT)" t)
-(autoload 'org-todo-list "org-agenda" "\
-Show all (not done) TODO entries from all agenda files in a single list.
-The prefix arg can be used to select a specific TODO keyword and limit
-the list to these.  When using `\\[universal-argument]', you will be prompted
-for a keyword.  A numeric prefix directly selects the Nth keyword in
-`org-todo-keywords-1'.
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-bulk-mark-all "org-agenda-bulk-edit" "\
+Mark all entries for future agenda bulk action." '(org-agenda-mode))
+(autoload 'org-agenda-bulk-mark-regexp "org-agenda-bulk-edit" "\
+Mark entries matching REGEXP for future agenda bulk action.
+
+(fn REGEXP)" '(org-agenda-mode))
+(autoload 'org-agenda-bulk-unmark "org-agenda-bulk-edit" "\
+Unmark the entry at point for future bulk action.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-bulk-toggle-all "org-agenda-bulk-edit" "\
+Toggle all marks for bulk action." '(org-agenda-mode))
+(autoload 'org-agenda-bulk-toggle "org-agenda-bulk-edit" "\
+Toggle the mark at point for bulk action." '(org-agenda-mode))
+(autoload 'org-agenda-bulk-unmark-all "org-agenda-bulk-edit" "\
+Remove all marks in the agenda buffer.
+This will remove the markers and the overlays." '(org-agenda-mode))
+(autoload 'org-agenda-bulk-action "org-agenda-bulk-edit" "\
+Execute an remote-editing action on all marked entries.
+The prefix arg is passed through to the command if possible.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(register-definition-prefixes "org-agenda-bulk-edit" '("org-agenda-"))
+
+
+;;; Generated autoloads from org-agenda-commands.el
+
+(defvar org-agenda-move-date-from-past-immediately-to-today t "\
+Non-nil means jump to today when moving a past date forward in time.
+When using S-right in the agenda to move a date forward, and the date
+stamp currently points to the past, the first key press will move it
+to today.  When nil, just move one day forward even if the date stays
+in the past.")
+(custom-autoload 'org-agenda-move-date-from-past-immediately-to-today "org-agenda-commands" t)
+(defvar org-agenda-jump-prefer-future 'org-read-date-prefer-future "\
+Should the agenda jump command prefer the future for incomplete dates?
+The default is to do the same as configured in `org-read-date-prefer-future'.
+But you can also set a deviating value here.
+This may t or nil, or the symbol `org-read-date-prefer-future'.")
+(custom-autoload 'org-agenda-jump-prefer-future "org-agenda-commands" t)
+(autoload 'org-agenda-view-mode-dispatch "org-agenda-commands" "\
+Call one of the view mode commands." '(org-agenda-mode))
+(autoload 'org-agenda-end-of-line "org-agenda-commands" "\
+Go to the end of visible line." '(org-agenda-mode))
+(autoload 'org-agenda-next-line "org-agenda-commands" "\
+Move cursor to the next line, and show if follow mode is active." '(org-agenda-mode))
+(autoload 'org-agenda-previous-line "org-agenda-commands" "\
+Move cursor to the previous line, and show if follow mode is active." '(org-agenda-mode))
+(autoload 'org-agenda-next-item "org-agenda-commands" "\
+Move cursor to next agenda item.
+
+(fn N)" '(org-agenda-mode))
+(autoload 'org-agenda-previous-item "org-agenda-commands" "\
+Move cursor to next agenda item.
+
+(fn N)" '(org-agenda-mode))
+(autoload 'org-agenda-next-date-line "org-agenda-commands" "\
+Jump to the next line indicating a date in agenda buffer.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-previous-date-line "org-agenda-commands" "\
+Jump to the previous line indicating a date in agenda buffer.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-backward-block "org-agenda-commands" "\
+Move backward by one agenda block." '(org-agenda-mode))
+(autoload 'org-agenda-forward-block "org-agenda-commands" "\
+Move forward by one agenda block.
+When optional argument BACKWARD is set, go backward.
+
+(fn &optional BACKWARD)" '(org-agenda-mode))
+(autoload 'org-agenda-append-agenda "org-agenda-commands" "\
+Append another agenda view to the current one.
+This function allows interactive building of block agendas.
+Agenda views are separated by `org-agenda-block-separator'." '(org-agenda-mode))
+(autoload 'org-agenda-drag-line-forward "org-agenda-commands" "\
+Drag an agenda line forward by ARG lines.
+When the optional argument `backward' is non-nil, move backward.
+
+(fn ARG &optional BACKWARD)" '(org-agenda-mode))
+(autoload 'org-agenda-drag-line-backward "org-agenda-commands" "\
+Drag an agenda line backward by ARG lines.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-switch-to "org-agenda-commands" "\
+Go to the Org mode file which contains the item at point.
+When optional argument DELETE-OTHER-WINDOWS is non-nil, the
+displayed Org file fills the frame.
+
+(fn &optional DELETE-OTHER-WINDOWS)" '(org-agenda-mode))
+(autoload 'org-agenda-goto-mouse "org-agenda-commands" "\
+Go to the Org file which contains the item at the mouse click.
+
+(fn EV)" '(org-agenda-mode))
+(autoload 'org-agenda-show-and-scroll-up "org-agenda-commands" "\
+Display the Org file which contains the item at point.
+
+When called repeatedly, scroll the window that is displaying the buffer.
+
+With a `\\[universal-argument]' prefix argument, display the item, but fold drawers.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-show-scroll-down "org-agenda-commands" "\
+Scroll down the window showing the agenda." '(org-agenda-mode))
+(autoload 'org-agenda-recenter "org-agenda-commands" "\
+Display the Org file which contains the item at point and recenter.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-show-mouse "org-agenda-commands" "\
+Display the Org file which contains the item at the mouse click.
+
+(fn EV)" '(org-agenda-mode))
+(autoload 'org-agenda-tree-to-indirect-buffer "org-agenda-commands" "\
+Show the subtree corresponding to the current entry in an indirect buffer.
+This calls the command `org-tree-to-indirect-buffer' from the original buffer.
+
+With a numerical prefix ARG, go up to this level and then take that tree.
+With a negative numeric ARG, go up by this number of levels.
+
+With a `\\[universal-argument]' prefix, make a separate frame for this tree, i.e. don't use
+the dedicated frame.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-open-link "org-agenda-commands" "\
+Open the link(s) in the current entry, if any.
+This looks for a link in the displayed line in the agenda.
+It also looks at the text of the entry itself.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-do-date-later "org-agenda-commands" "\
+
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-do-date-earlier "org-agenda-commands" "\
+
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-date-later "org-agenda-commands" "\
+Change the date of this item to ARG day(s) later.
+
+(fn ARG &optional WHAT)" '(org-agenda-mode))
+(autoload 'org-agenda-date-earlier "org-agenda-commands" "\
+Change the date of this item to ARG day(s) earlier.
+
+(fn ARG &optional WHAT)" '(org-agenda-mode))
+(autoload 'org-agenda-date-later-minutes "org-agenda-commands" "\
+Change the time of this item, in units of `org-time-stamp-rounding-minutes'.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-date-earlier-minutes "org-agenda-commands" "\
+Change the time of this item, in units of `org-time-stamp-rounding-minutes'.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-date-later-hours "org-agenda-commands" "\
+Change the time of this item, in hour steps.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-date-earlier-hours "org-agenda-commands" "\
+Change the time of this item, in hour steps.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-Quit "org-agenda-commands" "\
+Exit the agenda, killing the agenda buffer.
+Like `org-agenda-quit', but kill the buffer even when
+`org-agenda-sticky' is non-nil." '(org-agenda-mode))
+(autoload 'org-agenda-quit "org-agenda-commands" "\
+Exit the agenda.
+
+When `org-agenda-sticky' is non-nil, bury the agenda buffer
+instead of killing it.
+
+When `org-agenda-restore-windows-after-quit' is non-nil, restore
+the pre-agenda window configuration.
+
+When column view is active, exit column view instead of the
+agenda." '(org-agenda-mode))
+(autoload 'org-agenda--quit "org-agenda-commands" "\
+
+
+(fn &optional BURY)")
+(autoload 'org-agenda-exit "org-agenda-commands" "\
+Exit the agenda, killing Org buffers loaded by the agenda.
+Like `org-agenda-Quit', but kill any buffers that were created by
+the agenda.  Org buffers visited directly by the user will not be
+touched.  Also, exit the agenda even if it is in column view." '(org-agenda-mode))
+(autoload 'org-agenda-kill-all-agenda-buffers "org-agenda-commands" "\
+Kill all buffers in `org-agenda-mode'.
+This is used when toggling sticky agendas." t)
+(autoload 'org-toggle-sticky-agenda "org-agenda-commands" "\
+Toggle `org-agenda-sticky'.
 
 (fn &optional ARG)" t)
-(autoload 'org-tags-view "org-agenda" "\
-Show all headlines for all `org-agenda-files' matching a TAGS criterion.
-The prefix arg TODO-ONLY limits the search to TODO entries.
+(register-definition-prefixes "org-agenda-commands" '("org-agenda-"))
 
-(fn &optional TODO-ONLY MATCH)" t)
-(autoload 'org-agenda-list-stuck-projects "org-agenda" "\
-Create agenda view for projects that are stuck.
-Stuck projects are project that have no next actions.  For the definitions
-of what a project is and how to check if it stuck, customize the variable
-`org-stuck-projects'.
+
+;;; Generated autoloads from org-agenda-commands-proxy.el
 
-(fn &rest IGNORE)" t)
-(autoload 'org-agenda-later "org-agenda" "\
-Go forward in time by the current span in the agenda buffer.
-With prefix ARG, go forward that many times the current span.
+(defvar org-agenda-loop-over-headlines-in-active-region t "\
+Shall some commands act upon headlines in the active region?
 
-See also:
- `org-agenda-earlier'    (\\[org-agenda-earlier])
- `org-agenda-goto-today' (\\[org-agenda-goto-today])
- `org-agenda-goto-date'  (\\[org-agenda-goto-date])
+When set to t, some commands will be performed in all headlines
+within the active region.
+
+When set to `start-level', some commands will be performed in all
+headlines within the active region, provided that these headlines
+are of the same level than the first one.
+
+When set to a regular expression, those commands will be
+performed on the matching headlines within the active region.
+
+The list of commands is: `org-agenda-schedule',
+`org-agenda-deadline', `org-agenda-date-prompt',
+`org-agenda-todo', `org-agenda-archive*', `org-agenda-kill'.
+
+See `org-loop-over-headlines-in-active-region' for the equivalent
+option for Org buffers.")
+(custom-autoload 'org-agenda-loop-over-headlines-in-active-region "org-agenda-commands-proxy" t)
+(defvar org-agenda-confirm-kill 1 "\
+When set, remote killing from the agenda buffer needs confirmation.
+When t, a confirmation is always needed.  When a number N, confirmation is
+only needed when the text to be killed contains more than N non-white lines.")
+(custom-autoload 'org-agenda-confirm-kill "org-agenda-commands-proxy" t)
+(autoload 'org-agenda-kill "org-agenda-commands-proxy" "\
+Kill the entry or subtree belonging to the current agenda entry." '(org-agenda-mode))
+(autoload 'org-agenda-refile "org-agenda-commands-proxy" "\
+Refile the item at point.
+
+When called with `\\[universal-argument] \\[universal-argument]', go to the location of the last
+refiled item.
+
+When called with `\\[universal-argument] \\[universal-argument] \\[universal-argument]' prefix or when GOTO is 0, clear
+the refile cache.
+
+RFLOC can be a refile location obtained in a different way.
+
+When NO-UPDATE is non-nil, don't redo the agenda buffer.
+
+(fn &optional GOTO RFLOC NO-UPDATE)" '(org-agenda-mode))
+(autoload 'org-agenda-todo-yesterday "org-agenda-commands-proxy" "\
+Like `org-agenda-todo' but the time of change will be 23:59 of yesterday.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-todo-nextset "org-agenda-commands-proxy" "\
+Switch TODO entry to next sequence." '(org-agenda-mode))
+(autoload 'org-agenda-todo-previousset "org-agenda-commands-proxy" "\
+Switch TODO entry to previous sequence." '(org-agenda-mode))
+(autoload 'org-agenda-todo "org-agenda-commands-proxy" "\
+Cycle TODO state of line at point, also in Org file.
+This changes the line at point, all other lines in the agenda referring to
+the same tree node, and the headline of the tree node in the Org file.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-set-tags "org-agenda-commands-proxy" "\
+Set tags for the current headline.
+
+(fn &optional TAG ONOFF)" '(org-agenda-mode))
+(autoload 'org-agenda-ctrl-c-ctrl-c "org-agenda-commands-proxy" "\
+Set tags in agenda buffer." '(org-agenda-mode))
+(autoload 'org-agenda-priority-up "org-agenda-commands-proxy" "\
+Increase the priority of line at point, also in Org file." '(org-agenda-mode))
+(autoload 'org-agenda-priority-down "org-agenda-commands-proxy" "\
+Decrease the priority of line at point, also in Org file." '(org-agenda-mode))
+(autoload 'org-agenda-priority "org-agenda-commands-proxy" "\
+Set the priority of line at point, also in Org file.
+This changes the line at point, all other lines in the agenda
+referring to the same tree node, and the headline of the tree
+node in the Org file.
+
+Called with one universal prefix arg, show the priority instead
+of setting it.
+
+When called programmatically, FORCE-DIRECTION can be `set', `up',
+`down', or a character.
+
+(fn &optional FORCE-DIRECTION)" '(org-agenda-mode))
+(autoload 'org-agenda-set-property "org-agenda-commands-proxy" "\
+Set a property for the current headline." '(org-agenda-mode))
+(autoload 'org-agenda-set-effort "org-agenda-commands-proxy" "\
+Set the effort property for the current headline." '(org-agenda-mode))
+(autoload 'org-agenda-add-note "org-agenda-commands-proxy" "\
+Add a time-stamped note to the entry at point.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-date-prompt "org-agenda-commands-proxy" "\
+Change the date of this item.  Date is prompted for, with default today.
+The prefix ARG is passed to the `org-timestamp' command and can therefore
+be used to request time specification in the time stamp.
 
 (fn ARG)" '(org-agenda-mode))
-(autoload 'org-agenda-earlier "org-agenda" "\
-Go backward in time by the current span in the agenda buffer.
-With prefix ARG, go backward that many times the current span.
+(autoload 'org-agenda-schedule "org-agenda-commands-proxy" "\
+Schedule the item at point.
+ARG is passed through to `org-schedule'.
 
-See also:
- `org-agenda-later'      (\\[org-agenda-later])
- `org-agenda-goto-today' (\\[org-agenda-goto-today])
- `org-agenda-goto-date'  (\\[org-agenda-goto-date])
+(fn ARG &optional TIME)" '(org-agenda-mode))
+(autoload 'org-agenda-deadline "org-agenda-commands-proxy" "\
+Schedule the item at point.
+ARG is passed through to `org-deadline'.
 
-(fn ARG)" '(org-agenda-mode))
-(autoload 'org-agenda-diary-entry "org-agenda" "\
-Make a diary entry, like the `i' command from the calendar.
-All the standard commands work: block, weekly etc.
-When `org-agenda-diary-file' points to a file,
-`org-agenda-diary-entry-in-org-file' is called instead to create
-entries in that Org file." '(org-agenda-mode))
-(autoload 'org-calendar-goto-agenda "org-agenda" "\
-Compute the Org agenda for the calendar date displayed at the cursor.
-This is a command that has to be installed in `calendar-mode-map'." t)
-(autoload 'org-agenda-to-appt "org-agenda" "\
-Activate appointments found in `org-agenda-files'.
+(fn ARG &optional TIME)" '(org-agenda-mode))
+(autoload 'org-agenda-clock-in "org-agenda-commands-proxy" "\
+Start the clock on the currently selected item.
 
-With a `\\[universal-argument]' prefix, refresh the list of appointments.
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-clock-out "org-agenda-commands-proxy" "\
+Stop the currently running clock." '(org-agenda-mode))
+(autoload 'org-agenda-clock-cancel "org-agenda-commands-proxy" "\
+Cancel the currently running clock.
 
-If FILTER is t, interactively prompt the user for a regular
-expression, and filter out entries that don't match it.
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-clock-goto "org-agenda-commands-proxy" "\
+Jump to the currently clocked-in task from the agenda.
+If there are multiple entries in the agenda view, jump to the one
+closest to the point.  Otherwise, if the task is not listed in the
+agenda buffer or filtered out, display it in another window." '(org-agenda-mode))
+(autoload 'org-agenda-toggle-archive-tag "org-agenda-commands-proxy" "\
+Toggle the archive tag for the current entry." '(org-agenda-mode))
+(autoload 'org-agenda-archive-default "org-agenda-commands-proxy" "\
+Archive the entry or subtree belonging to the current agenda entry." '(org-agenda-mode))
+(autoload 'org-agenda-archive-default-with-confirmation "org-agenda-commands-proxy" "\
+Archive the entry or subtree belonging to the current agenda entry." '(org-agenda-mode))
+(autoload 'org-agenda-archive "org-agenda-commands-proxy" "\
+Archive the entry or subtree belonging to the current agenda entry." '(org-agenda-mode))
+(autoload 'org-agenda-archive-to-archive-sibling "org-agenda-commands-proxy" "\
+Move the entry to the archive sibling." '(org-agenda-mode))
+(autoload 'org-agenda-archive-with "org-agenda-commands-proxy" "\
+Move the entry to the archive sibling.
 
-If FILTER is a string, use this string as a regular expression
-for filtering entries out.
+(fn CMD &optional CONFIRM)" '(org-agenda-mode))
+(autoload 'org-agenda-capture "org-agenda-commands-proxy" "\
+Call `org-capture' with the date at point.
+With a `C-1' prefix, use the HH:MM value at point (if any) or the
+current HH:MM time.
 
-If FILTER is a function, filter out entries against which
-calling the function returns nil.  This function takes one
-argument: an entry from `org-agenda-get-day-entries'.
-
-FILTER can also be an alist with the car of each cell being
-either `headline' or `category'.  For example:
-
-   ((headline \"IMPORTANT\")
-    (category \"Work\"))
-
-will only add headlines containing IMPORTANT or headlines
-belonging to the \"Work\" category.
-
-ARGS are symbols indicating what kind of entries to consider.
-By default `org-agenda-to-appt' will use :deadline*, :scheduled*
-(i.e., deadlines and scheduled items with a hh:mm specification)
-and :timestamp entries.  See the docstring of `org-diary' for
-details and examples.
-
-If an entry has a APPT_WARNTIME property, its value will be used
-to override `appt-message-warning-time'.
-
-(fn &optional REFRESH FILTER &rest ARGS)" t)
-(register-definition-prefixes "org-agenda" '("org-"))
+(fn &optional WITH-TIME)" '(org-agenda-mode))
+(register-definition-prefixes "org-agenda-commands-proxy" '("org-"))
 
 
 ;;; Generated autoloads from org-agenda-common.el
@@ -993,7 +1150,141 @@ by the caller, because this is how the calendar works.  Don't use this
 function from a program - use `org-agenda-get-day-entries' instead.
 
 (fn &rest ARGS)")
+(autoload 'org-agenda-diary-entry "org-agenda-diary" "\
+Make a diary entry, like the `i' command from the calendar.
+All the standard commands work: block, weekly etc.
+When `org-agenda-diary-file' points to a file,
+`org-agenda-diary-entry-in-org-file' is called instead to create
+entries in that Org file." '(org-agenda-mode))
 (register-definition-prefixes "org-agenda-diary" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-dispatch.el
+
+(autoload 'org-agenda "org-agenda-dispatch" "\
+Dispatch agenda commands to collect entries to the agenda buffer.
+Prompts for a command to execute.  Any prefix arg will be passed
+on to the selected command.  The default selections are:
+
+a     Call `org-agenda-list' to display the agenda for current day or week.
+t     Call `org-todo-list' to display the global todo list.
+T     Call `org-todo-list' to display the global todo list, select only
+      entries with a specific TODO keyword (the user gets a prompt).
+m     Call `org-tags-view' to display headlines with tags matching
+      a condition  (the user is prompted for the condition).
+M     Like `m', but select only TODO entries, no ordinary headlines.
+e     Export views to associated files.
+s     Search entries for keywords.
+S     Search entries for keywords, only with TODO keywords.
+/     Multi occur across all agenda files and also files listed
+      in `org-agenda-text-search-extra-files'.
+<     Restrict agenda commands to buffer, subtree, or region.
+      Press several times to get the desired effect.
+>     Remove a previous restriction.
+#     List \"stuck\" projects.
+!     Configure what \"stuck\" means.
+C     Configure custom agenda commands.
+
+More commands can be added by configuring the variable
+`org-agenda-custom-commands'.  In particular, specific tags and TODO keyword
+searches can be pre-defined in this way.
+
+If the current buffer is in Org mode and visiting a file, you can also
+first press `<' once to indicate that the agenda should be temporarily
+(until the next use of `\\[org-agenda]') restricted to the current file.
+Pressing `<' twice means to restrict to the current subtree or region
+(if active).
+
+(fn &optional ARG KEYS RESTRICTION)" t)
+(register-definition-prefixes "org-agenda-dispatch" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-entry-text-mode.el
+
+(autoload 'org-agenda-entry-text-mode "org-agenda-entry-text-mode" "\
+Toggle entry text mode in an agenda buffer.
+
+(fn &optional ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-add-entry-text "org-agenda-entry-text-mode" "\
+Add entry text to agenda lines.
+This will add a maximum of `org-agenda-add-entry-text-maxlines' lines of the
+entry text following headings shown in the agenda.
+Drawers will be excluded, also the line with scheduling/deadline info.")
+(register-definition-prefixes "org-agenda-entry-text-mode" '("org-agenda-"))
+
+
+;;; Generated autoloads from org-agenda-export.el
+
+(autoload 'org-agenda-write "org-agenda-export" "\
+Write the current buffer (an agenda view) as a file.
+
+Depending on the extension of the file name, plain text (.txt),
+HTML (.html or .htm), PDF (.pdf) or Postscript (.ps) is produced.
+If the extension is .ics, translate visible agenda into iCalendar
+format.  If the extension is .org, collect all subtrees
+corresponding to the agenda entries and add them in an .org file.
+
+With prefix argument OPEN, open the new file immediately.  If
+NOSETTINGS is given, do not apply the settings from
+`org-agenda-exporter-settings' (which see) into the export commands.
+This is used when the settings have already been bound and we do not
+wish to overrule other, higher priority settings.
+
+(fn FILE &optional OPEN NOSETTINGS _)" '(org-agenda-mode))
+(autoload 'org-batch-agenda "org-agenda-export" "\
+Run an agenda command in batch mode and send the result to STDOUT.
+If CMD-KEY is a string of length 1, it is used as a key in
+`org-agenda-custom-commands' and triggers this command.  If it is a
+longer string it is used as a tags/todo match string.
+Parameters are alternating variable names and values that will be bound
+before running the agenda command.
+
+(fn CMD-KEY &rest PARAMETERS)" nil t)
+(autoload 'org-batch-agenda-csv "org-agenda-export" "\
+Run an agenda command in batch mode and send the result to STDOUT.
+If CMD-KEY is a string of length 1, it is used as a key in
+`org-agenda-custom-commands' and triggers this command.  If it is a
+longer string it is used as a tags/todo match string.
+Parameters are alternating variable names and values that will be bound
+before running the agenda command.
+
+The output gives a line for each selected agenda item.  Each
+item is a list of comma-separated values, like this:
+
+category,head,type,todo,tags,date,time,extra,priority-l,priority-n
+
+category     The category of the item
+head         The headline, without TODO kwd, TAGS and PRIORITY
+type         The type of the agenda entry, can be
+                todo               selected in TODO match
+                tagsmatch          selected in tags match
+                diary              imported from diary
+                deadline           a deadline on given date
+                scheduled          scheduled on given date
+                timestamp          entry has timestamp on given date
+                closed             entry was closed on given date
+                upcoming-deadline  warning about deadline
+                past-scheduled     forwarded scheduled item
+                block              entry has date block including g. date
+todo         The todo keyword, if any
+tags         All tags including inherited ones, separated by colons
+date         The relevant date, like 2007-2-14
+time         The time, like 15:00-16:50
+extra        String with extra planning info
+priority-l   The priority letter if any was given
+priority-n   The computed numerical priority
+agenda-day   The day in the agenda where this is listed
+
+(fn CMD-KEY &rest PARAMETERS)" nil t)
+(autoload 'org-store-agenda-views "org-agenda-export" "\
+Store agenda views.
+
+(fn &rest PARAMETERS)" t)
+(autoload 'org-batch-store-agenda-views "org-agenda-export" "\
+Run all custom agenda commands that have a file argument.
+
+(fn &rest PARAMETERS)" nil t)
+(register-definition-prefixes "org-agenda-export" '("org-"))
 
 
 ;;; Generated autoloads from org-agenda-files.el
@@ -1046,9 +1337,315 @@ If the current buffer does not, find the first agenda file." t)
 (register-definition-prefixes "org-agenda-files" '("org-"))
 
 
+;;; Generated autoloads from org-agenda-filter-commands.el
+
+(autoload 'org-agenda-filter-by-category "org-agenda-filter-commands" "\
+Filter lines in the agenda buffer that have a specific category.
+The category is that of the current line.
+With a `\\[universal-argument]' prefix argument, exclude the lines of that category.
+When there is already a category filter in place, this command removes the
+filter.
+
+(fn STRIP)" '(org-agenda-mode))
+(autoload 'org-agenda-filter-by-top-headline "org-agenda-filter-commands" "\
+Keep only those lines that are descendants from the same top headline.
+The top headline is that of the current line.  With prefix arg STRIP, hide
+all lines of the category at point.
+
+(fn STRIP)" '(org-agenda-mode))
+(autoload 'org-agenda-filter-by-regexp "org-agenda-filter-commands" "\
+Filter agenda entries by a regular expressions.
+You will be prompted for the regular expression, and the agenda
+view will only show entries that are matched by that expression.
+
+With one `\\[universal-argument]' prefix argument, hide entries matching the regexp.
+When there is already a regexp filter active, this command removed the
+filter.  However, with two `\\[universal-argument]' prefix arguments, add a new condition to
+an already existing regexp filter.
+
+(fn STRIP-OR-ACCUMULATE)" '(org-agenda-mode))
+(autoload 'org-agenda-filter-by-effort "org-agenda-filter-commands" "\
+Filter agenda entries by effort.
+With no `\\[universal-argument]' prefix argument, keep entries matching the effort condition.
+With one `\\[universal-argument]' prefix argument, filter out entries matching the condition.
+With two `\\[universal-argument]' prefix arguments, add a second condition to the existing filter.
+This last option is in practice not very useful, but it is available for
+consistency with the other filter commands.
+
+(fn STRIP-OR-ACCUMULATE)" '(org-agenda-mode))
+(autoload 'org-agenda-filter "org-agenda-filter-commands" "\
+Prompt for a general filter string and apply it to the agenda.
+
+The string may contain filter elements like
+
++category
++tag
++<effort        > and = are also allowed as effort operators
++/regexp/
+
+Instead of `+', `-' is allowed to strip the agenda of matching entries.
+`+' is optional if it is not required to separate two string parts.
+Multiple filter elements can be concatenated without spaces, for example
+
+     +work-John<0:10-/plot/
+
+selects entries with category `work' and effort estimates below 10 minutes,
+and deselects entries with tag `John' or matching the regexp `plot'.
+
+During entry of the filter, completion for tags, categories and effort
+values is offered.  Since the syntax for categories and tags is identical
+there should be no overlap between categories and tags.  If there is, tags
+get priority.
+
+A single `\\[universal-argument]' prefix arg STRIP-OR-ACCUMULATE will negate the
+entire filter, which can be useful in connection with the prompt history.
+
+A double `\\[universal-argument] \\[universal-argument]' prefix arg will add the new filter elements to the
+existing ones.  A shortcut for this is to add an additional `+' at the
+beginning of the string, like `+-John'.
+
+With a triple prefix argument, execute the computed filtering defined in
+the variable `org-agenda-auto-exclude-function'.
+
+(fn &optional STRIP-OR-ACCUMULATE)" '(org-agenda-mode))
+(autoload 'org-agenda-filter-remove-all "org-agenda-filter-commands" "\
+Remove all filters from the current agenda buffer." '(org-agenda-mode))
+(autoload 'org-agenda-filter-by-tag "org-agenda-filter-commands" "\
+Keep only those lines in the agenda buffer that have a specific tag.
+
+The tag is selected with its fast selection letter, as configured.
+
+With a `\\[universal-argument]' prefix, apply the filter negatively, stripping all matches.
+
+With a `\\[universal-argument] \\[universal-argument]' prefix, add the new tag to the existing filter
+instead of replacing it.
+
+With a `\\[universal-argument] \\[universal-argument] \\[universal-argument]' prefix, filter the literal tag, i.e. don't
+filter on all its group members.
+
+A Lisp caller can specify CHAR.  EXCLUDE means that the new tag
+should be used to exclude the search - the interactive user can
+also press `-' or `+' to switch between filtering and excluding.
+
+(fn STRIP-OR-ACCUMULATE &optional CHAR EXCLUDE)" '(org-agenda-mode))
+(register-definition-prefixes "org-agenda-filter-commands" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-highlight.el
+
+(register-definition-prefixes "org-agenda-highlight" '("org-"))
+
+
 ;;; Generated autoloads from org-agenda-line-format.el
 
 (register-definition-prefixes "org-agenda-line-format" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-misc.el
+
+(autoload 'org-agenda-show-tags "org-agenda-misc" "\
+Show the tags applicable to the current item." '(org-agenda-mode))
+(autoload 'org-agenda-execute "org-agenda-misc" "\
+Execute another agenda command, keeping same window.
+So this is just a shortcut for \\<global-map>`\\[org-agenda]', available
+in the agenda.
+
+(fn ARG)" t)
+(autoload 'org-agenda-show-1 "org-agenda-misc" "\
+Display the Org file which contains the item at point.
+The prefix arg selects the amount of information to display:
+
+0   hide the subtree
+1   just show the entry according to defaults.
+2   show the children view
+3   show the subtree view
+4   show the entire subtree and any drawers
+With prefix argument FULL-ENTRY, make the entire entry visible
+if it was hidden in the outline.
+
+(fn &optional MORE)" '(org-agenda-mode))
+(autoload 'org-agenda-cycle-show "org-agenda-misc" "\
+Show the current entry in another window, with default settings.
+
+Default settings are taken from `org-fold-show-context-detail'.  When
+use repeatedly in immediate succession, the remote entry will
+cycle through visibility
+
+  children -> subtree -> folded
+
+When called with a numeric prefix arg, that arg will be passed through to
+`org-agenda-show-1'.  For the interpretation of that argument, see the
+docstring of `org-agenda-show-1'.
+
+(fn &optional N)" '(org-agenda-mode))
+(autoload 'org-agenda-phases-of-moon "org-agenda-misc" "\
+Display the phases of the moon for the 3 months around the cursor date." '(org-agenda-mode))
+(autoload 'org-agenda-holidays "org-agenda-misc" "\
+Display the holidays for the 3 months around the cursor date." '(org-agenda-mode))
+(autoload 'org-agenda-sunrise-sunset "org-agenda-misc" "\
+Display sunrise and sunset for the cursor date.
+Latitude and longitude can be specified with the variables
+`calendar-latitude' and `calendar-longitude'.  When called with prefix
+argument, latitude and longitude will be prompted for.
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-goto-calendar "org-agenda-misc" "\
+Open the Emacs calendar with the date at the cursor." '(org-agenda-mode))
+(autoload 'org-agenda-convert-date "org-agenda-misc" nil '(org-agenda-mode))
+(autoload 'org-agenda-show-the-flagging-note "org-agenda-misc" "\
+Display the flagging note in the other window.
+When called a second time in direct sequence, offer to remove the FLAGGING
+tag and (if present) the flagging note." '(org-agenda-mode))
+(autoload 'org-agenda-remove-flag "org-agenda-misc" "\
+Remove the FLAGGED tag and any flagging note in the entry.
+
+(fn MARKER)")
+(autoload 'org-agenda-to-appt "org-agenda-misc" "\
+Activate appointments found in `org-agenda-files'.
+
+With a `\\[universal-argument]' prefix, refresh the list of appointments.
+
+If FILTER is t, interactively prompt the user for a regular
+expression, and filter out entries that don't match it.
+
+If FILTER is a string, use this string as a regular expression
+for filtering entries out.
+
+If FILTER is a function, filter out entries against which
+calling the function returns nil.  This function takes one
+argument: an entry from `org-agenda-get-day-entries'.
+
+FILTER can also be an alist with the car of each cell being
+either `headline' or `category'.  For example:
+
+   ((headline \"IMPORTANT\")
+    (category \"Work\"))
+
+will only add headlines containing IMPORTANT or headlines
+belonging to the \"Work\" category.
+
+ARGS are symbols indicating what kind of entries to consider.
+By default `org-agenda-to-appt' will use :deadline*, :scheduled*
+(i.e., deadlines and scheduled items with a hh:mm specification)
+and :timestamp entries.  See the docstring of `org-diary' for
+details and examples.
+
+If an entry has a APPT_WARNTIME property, its value will be used
+to override `appt-message-warning-time'.
+
+(fn &optional REFRESH FILTER &rest ARGS)" t)
+(register-definition-prefixes "org-agenda-misc" '("org-agenda-"))
+
+
+;;; Generated autoloads from org-agenda-mode.el
+
+(register-definition-prefixes "org-agenda-mode" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-multi-view.el
+
+(autoload 'org-agenda-run-series "org-agenda-multi-view" "\
+Run agenda NAME as a SERIES of agenda commands.
+
+(fn NAME SERIES)")
+
+
+;;; Generated autoloads from org-agenda-query.el
+
+(autoload 'org-agenda-goto-date "org-agenda-query" "\
+Jump to DATE in the agenda buffer.
+
+When called interactively, prompt for the date.
+When called from Lisp, DATE should be a date as returned by
+`org-read-date'.
+
+See also:
+ `org-agenda-earlier'    (\\[org-agenda-earlier])
+ `org-agenda-later'      (\\[org-agenda-later])
+ `org-agenda-goto-today' (\\[org-agenda-goto-today])
+
+(fn DATE)" '(org-agenda-mode))
+(autoload 'org-agenda-goto-today "org-agenda-query" "\
+Go to today's date in the agenda buffer.
+
+See also:
+ `org-agenda-later'     (\\[org-agenda-later])
+ `org-agenda-earlier'   (\\[org-agenda-earlier])
+ `org-agenda-goto-date' (\\[org-agenda-goto-date])" '(org-agenda-mode))
+(autoload 'org-agenda-later "org-agenda-query" "\
+Go forward in time by the current span in the agenda buffer.
+With prefix ARG, go forward that many times the current span.
+
+See also:
+ `org-agenda-earlier'    (\\[org-agenda-earlier])
+ `org-agenda-goto-today' (\\[org-agenda-goto-today])
+ `org-agenda-goto-date'  (\\[org-agenda-goto-date])
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-earlier "org-agenda-query" "\
+Go backward in time by the current span in the agenda buffer.
+With prefix ARG, go backward that many times the current span.
+
+See also:
+ `org-agenda-later'      (\\[org-agenda-later])
+ `org-agenda-goto-today' (\\[org-agenda-goto-today])
+ `org-agenda-goto-date'  (\\[org-agenda-goto-date])
+
+(fn ARG)" '(org-agenda-mode))
+(autoload 'org-agenda-reset-view "org-agenda-query" "\
+Switch to default view for agenda." '(org-agenda-mode))
+(autoload 'org-agenda-day-view "org-agenda-query" "\
+Switch to daily view for agenda.
+With argument DAY-OF-MONTH, switch to that day of the month.
+
+(fn &optional DAY-OF-MONTH)" '(org-agenda-mode))
+(autoload 'org-agenda-week-view "org-agenda-query" "\
+Switch to weekly view for agenda.
+With argument ISO-WEEK, switch to the corresponding ISO week.
+If ISO-WEEK has more then 2 digits, only the last two encode
+the week.  Any digits before this encode a year.  So 200712
+means week 12 of year 2007.  Years ranging from 70 years ago
+to 30 years in the future can also be written as 2-digit years.
+
+(fn &optional ISO-WEEK)" '(org-agenda-mode))
+(autoload 'org-agenda-fortnight-view "org-agenda-query" "\
+Switch to fortnightly view for agenda.
+With argument ISO-WEEK, switch to the corresponding ISO week.
+If ISO-WEEK has more then 2 digits, only the last two encode
+the week.  Any digits before this encode a year.  So 200712
+means week 12 of year 2007.  Years ranging from 70 years ago
+to 30 years in the future can also be written as 2-digit years.
+
+(fn &optional ISO-WEEK)" '(org-agenda-mode))
+(autoload 'org-agenda-month-view "org-agenda-query" "\
+Switch to monthly view for agenda.
+With argument MONTH, switch to that month.  If MONTH has more
+then 2 digits, only the last two encode the month.  Any digits
+before this encode a year.  So 200712 means December year 2007.
+Years ranging from 70 years ago to 30 years in the future can
+also be written as 2-digit years.
+
+(fn &optional MONTH)" '(org-agenda-mode))
+(autoload 'org-agenda-year-view "org-agenda-query" "\
+Switch to yearly view for agenda.
+With argument YEAR, switch to that year.  Years ranging from 70
+years ago to 30 years in the future can also be written as
+2-digit years.
+
+(fn &optional YEAR)" '(org-agenda-mode))
+(autoload 'org-agenda-manipulate-query-add "org-agenda-query" "\
+Manipulate the query by adding a search term with positive selection.
+Positive selection means the term must be matched for selection of an entry." '(org-agenda-mode))
+(autoload 'org-agenda-manipulate-query-subtract "org-agenda-query" "\
+Manipulate the query by adding a search term with negative selection.
+Negative selection means term must not be matched for selection of an entry." '(org-agenda-mode))
+(autoload 'org-agenda-manipulate-query-add-re "org-agenda-query" "\
+Manipulate the query by adding a search regexp with positive selection.
+Positive selection means the regexp must match for selection of an entry." '(org-agenda-mode))
+(autoload 'org-agenda-manipulate-query-subtract-re "org-agenda-query" "\
+Manipulate the query by adding a search regexp with negative selection.
+Negative selection means regexp must not match for selection of an entry." '(org-agenda-mode))
+(register-definition-prefixes "org-agenda-query" '("org-a"))
 
 
 ;;; Generated autoloads from org-agenda-search.el
@@ -1058,6 +1655,106 @@ Do we have a reason to ignore this TODO entry because it has a time stamp?
 
 (fn &optional END)")
 (register-definition-prefixes "org-agenda-search" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-search-view.el
+
+(autoload 'org-search-view "org-agenda-search-view" "\
+Show all entries that contain a phrase or words or regular expressions.
+
+With optional prefix argument TODO-ONLY, only consider entries that are
+TODO entries.  The argument STRING can be used to pass a default search
+string into this function.  If EDIT-AT is non-nil, it means that the
+user should get a chance to edit this string, with cursor at position
+EDIT-AT.
+
+The search string can be viewed either as a phrase that should be found as
+is, or it can be broken into a number of snippets, each of which must match
+in a Boolean way to select an entry.  The default depends on the variable
+`org-agenda-search-view-always-boolean'.
+Even if this is turned off (the default) you can always switch to
+Boolean search dynamically by preceding the first word with  \"+\" or \"-\".
+
+The default is a direct search of the whole phrase, where each space in
+the search string can expand to an arbitrary amount of whitespace,
+including newlines.
+
+If using a Boolean search, the search string is split on whitespace and
+each snippet is searched separately, with logical AND to select an entry.
+Words prefixed with a minus must *not* occur in the entry.  Words without
+a prefix or prefixed with a plus must occur in the entry.  Matching is
+case-insensitive.  Words are enclosed by word delimiters (i.e. they must
+match whole words, not parts of a word) if
+`org-agenda-search-view-force-full-words' is set (default is nil).
+
+Boolean search snippets enclosed by curly braces are interpreted as
+regular expressions that must or (when preceded with \"-\") must not
+match in the entry.  Snippets enclosed into double quotes will be taken
+as a whole, to include whitespace.
+
+- If the search string starts with an asterisk, search only in headlines.
+- If (possibly after the leading star) the search string starts with an
+  exclamation mark, this also means to look at TODO entries only, an effect
+  that can also be achieved with a prefix argument.
+- If (possibly after star and exclamation mark) the search string starts
+  with a colon, this will mean that the (non-regexp) snippets of the
+  Boolean search must match as full words.
+
+This command searches the agenda files, and in addition the files
+listed in `org-agenda-text-search-extra-files' unless a restriction lock
+is active.
+
+(fn &optional TODO-ONLY STRING EDIT-AT)" t)
+(register-definition-prefixes "org-agenda-search-view" '("org-agenda-"))
+
+
+;;; Generated autoloads from org-agenda-sort.el
+
+(register-definition-prefixes "org-agenda-sort" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-stuck-view.el
+
+(autoload 'org-agenda-list-stuck-projects "org-agenda-stuck-view" "\
+Create agenda view for projects that are stuck.
+Stuck projects are project that have no next actions.  For the definitions
+of what a project is and how to check if it stuck, customize the variable
+`org-stuck-projects'.
+
+(fn &rest IGNORE)" t)
+(register-definition-prefixes "org-agenda-stuck-view" '("org-stuck-projects"))
+
+
+;;; Generated autoloads from org-agenda-tags-view.el
+
+(autoload 'org-tags-view "org-agenda-tags-view" "\
+Show all headlines for all `org-agenda-files' matching a TAGS criterion.
+The prefix arg TODO-ONLY limits the search to TODO entries.
+
+(fn &optional TODO-ONLY MATCH)" t)
+
+
+;;; Generated autoloads from org-agenda-todo-view.el
+
+(autoload 'org-todo-list "org-agenda-todo-view" "\
+Show all (not done) TODO entries from all agenda files in a single list.
+The prefix arg can be used to select a specific TODO keyword and limit
+the list to these.  When using `\\[universal-argument]', you will be prompted
+for a keyword.  A numeric prefix directly selects the Nth keyword in
+`org-todo-keywords-1'.
+
+(fn &optional ARG)" t)
+(register-definition-prefixes "org-agenda-todo-view" '("org-agenda-propertize-selected-todo-keywords"))
+
+
+;;; Generated autoloads from org-agenda-undo.el
+
+(register-definition-prefixes "org-agenda-undo" '("org-"))
+
+
+;;; Generated autoloads from org-agenda-window.el
+
+(register-definition-prefixes "org-agenda-window" '("org-agenda-"))
 
 
 ;;; Generated autoloads from org-archive.el
@@ -1165,6 +1862,9 @@ Unhide the current position, to show the bookmark location.
 
 ;;; Generated autoloads from org-calendar.el
 
+(autoload 'org-calendar-goto-agenda "org-calendar" "\
+Compute the Org agenda for the calendar date displayed at the cursor.
+This is a command that has to be installed in `calendar-mode-map'." t)
 (register-definition-prefixes "org-calendar" '("org-"))
 
 
@@ -1590,6 +2290,12 @@ Add a hook to automatically encrypt entries before a file is saved to disk.")
 
 ;;; Generated autoloads from org-cycle.el
 
+(autoload 'org-cycle-hide-drawers "org-cycle" "\
+Re-hide all drawers after a visibility state change.
+STATE should be one of the symbols listed in the docstring of
+`org-cycle-hook'.
+
+(fn STATE)")
 (autoload 'org-cycle "org-cycle" "\
 TAB-action and visibility cycling for Org mode.
 
@@ -1738,7 +2444,34 @@ the correct writing function." '(org-mode))
 
 ;;; Generated autoloads from org-diary-lib.el
 
-(register-definition-prefixes "org-diary-lib" '("org-"))
+(autoload 'org-calendar-holiday "org-diary-lib" "\
+List of holidays, for Diary display in Org mode.")
+(autoload 'org-anniversary "org-diary-lib" "\
+Like `diary-anniversary', but with fixed (ISO) order of arguments.
+
+(fn YEAR MONTH DAY &optional MARK)")
+(autoload 'org-cyclic "org-diary-lib" "\
+Like `diary-cyclic', but with fixed (ISO) order of arguments.
+
+(fn N YEAR MONTH DAY &optional MARK)")
+(autoload 'org-block "org-diary-lib" "\
+Like `diary-block', but with fixed (ISO) order of arguments.
+
+(fn Y1 M1 D1 Y2 M2 D2 &optional MARK)")
+(autoload 'org-date "org-diary-lib" "\
+Like `diary-date', but with fixed (ISO) order of arguments.
+
+(fn YEAR MONTH DAY &optional MARK)")
+(autoload 'org-class "org-diary-lib" "\
+Entry applies if date is between dates on DAYNAME, but skips SKIP-WEEKS.
+DAYNAME is a number between 0 (Sunday) and 6 (Saturday).
+SKIP-WEEKS is any number of ISO weeks in the block period for which the
+item should be skipped.  If any of the SKIP-WEEKS arguments is the symbol
+`holidays', then any date that is known by the Emacs calendar to be a
+holiday will also be skipped.  If SKIP-WEEKS arguments are holiday strings,
+then those holidays will be skipped.
+
+(fn Y1 M1 D1 Y2 M2 D2 DAYNAME &rest SKIP-WEEKS)")
 
 
 ;;; Generated autoloads from org-dnd.el
@@ -4150,9 +4883,9 @@ Narrow buffer to current element.
 Use the command `\\[widen]' to see the whole buffer again." '(org-mode))
 
 
-;;; Generated autoloads from org-notify.el
+;;; Generated autoloads from org-notify-core.el
 
-(register-definition-prefixes "org-notify" '("org-"))
+(register-definition-prefixes "org-notify-core" '("org-"))
 
 
 ;;; Generated autoloads from org-num.el
@@ -4503,6 +5236,12 @@ it.  Eventually, prompt for the new value if none of the previous
 variables is set.
 
 (fn &optional INCREMENT VALUE)" '(org-mode))
+(autoload 'org-entry-delete "org-property-set" "\
+Delete PROPERTY from entry at element, point, or marker EPOM.
+Accumulated properties, i.e. PROPERTY+, are also removed.  Return
+non-nil when a property was removed.
+
+(fn EPOM PROPERTY)")
 (autoload 'org-entry-put "org-property-set" "\
 Set PROPERTY to VALUE for entry at EPOM.
 
@@ -4521,6 +5260,14 @@ values \"earlier\" and \"later\".  The function then increases or
 decreases scheduled or deadline date by one day.
 
 (fn EPOM PROPERTY VALUE)")
+(autoload 'org-read-property-value "org-property-set" "\
+Read value for PROPERTY, as a string.
+When optional argument EPOM is non-nil, completion uses additional
+information, i.e., allowed or existing values at element, point, or
+marker EPOM.
+Optional argument DEFAULT provides a default value for PROPERTY.
+
+(fn PROPERTY &optional EPOM DEFAULT)")
 (autoload 'org-set-property-and-value "org-property-set" "\
 Allow setting [PROPERTY]: [value] direction from prompt.
 When use-default, don't even ask, just use the last
@@ -4539,6 +5286,15 @@ in the current file.
 Throw an error when trying to set a property with an invalid name.
 
 (fn PROPERTY VALUE)" '(org-mode))
+(autoload 'org-delete-property "org-property-set" "\
+In the current entry, delete PROPERTY.
+
+(fn PROPERTY)" '(org-mode))
+(autoload 'org-delete-property-globally "org-property-set" "\
+Remove PROPERTY globally, from all entries.
+This function ignores narrowing, if any.
+
+(fn PROPERTY)" '(org-mode))
 (autoload 'org-property-previous-allowed-value "org-property-set" "\
 Switch to the next allowed value for this property.
 
@@ -5493,6 +6249,11 @@ Toggle the tag TAG for the current line.
 If ONOFF is `on' or `off', don't toggle but set to this state.
 
 (fn TAG &optional ONOFF)")
+(autoload 'org-change-tag-in-region "org-tags" "\
+Add or remove TAG for each entry in the region.
+This works in the agenda, and also in an Org buffer.
+
+(fn BEG END TAG OFF)" '(org-mode org-agenda-mode))
 (register-definition-prefixes "org-tags" '("org-"))
 
 
@@ -5636,6 +6397,17 @@ When called with two universal prefix arguments, insert an inactive time stamp
 with the current time without prompting the user.
 
 (fn &optional ARG)" '(org-mode))
+(autoload 'org-insert-timestamp "org-timestamp" "\
+Insert a date stamp for the date given by the internal TIME.
+See `format-time-string' for the format of TIME.
+WITH-HM means use the stamp format that includes the time of the day.
+INACTIVE means use square brackets instead of angular ones, so that the
+stamp will not contribute to the agenda.
+PRE and POST are optional strings to be inserted before and after the
+stamp.
+The command returns the inserted time stamp.
+
+(fn TIME &optional WITH-HM INACTIVE PRE POST EXTRA)")
 (autoload 'org-timestamp-up "org-timestamp" "\
 Increase the date item at the cursor by one.
 If the cursor is on the year, change the year.  If it is on the month,

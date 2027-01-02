@@ -814,7 +814,6 @@ This is needed to later remove these relative remappings.")
   (org-columns-remove-overlays)
   (if (not (eq major-mode 'org-agenda-mode))
       (setq org-columns-current-fmt nil)
-    (defvar org-agenda-columns-active)
     (setq org-agenda-columns-active nil)
     (message
      "Modification not yet reflected in Agenda buffer, use `r' to refresh")))
@@ -931,7 +930,7 @@ Where possible, use the standard interface for changing this line."
 	       (lambda ()
 		 (org-with-point-at pom
                    (require 'org-tags)
-                   (defvar org-fast-tag-selection-single-key)
+                   (defvar org-fast-tag-selection-single-key) ; defined in org-tags.el
 		   (let ((org-fast-tag-selection-single-key
 			  (if (eq org-fast-tag-selection-single-key 'expert)
 			      t
@@ -1295,7 +1294,8 @@ When UP is non-nil, move up; otherwise, move down."
       (forward-line (if up -1 1)))
     (move-to-column col)
     (when (derived-mode-p 'org-agenda-mode)
-      (declare-function org-agenda-do-context-action "org-agenda" ())
+      (require 'org-agenda-mode)
+      (declare-function org-agenda-do-context-action "org-agenda-mode" ())
       (org-agenda-do-context-action))))
 
 (defun org-columns-move-up ()
@@ -1405,7 +1405,8 @@ With non-nil optional argument UP, move it up."
 	  ;; Since we already know the column format, provide it
 	  ;; instead of computing again.
 	  (org-columns org-columns-global org-columns-current-fmt)
-        (declare-function org-agenda-redo "org-agenda" (&optional all))
+        (require 'org-agenda-mode)
+        (declare-function org-agenda-redo "org-agenda-mode" (&optional all))
 	(org-agenda-redo)
 	(org-agenda-columns)))
     (message "Recomputing columns...done")))

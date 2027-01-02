@@ -31,6 +31,7 @@
 (require 'org-element-context)
 (require 'org-mode-common)
 (require 'org-tags-common)
+(require 'org-agenda-common)
 (require 'org-move)
 
 ;;; Customizing files managed by Org mode
@@ -133,7 +134,6 @@ un-expanded file names."
 	     e)))
        (org-split-string (buffer-string) "[ \t\r\n]*?[\r\n][ \t\r\n]*")))))
 
-(defvar org-agenda-archives-mode)
 (defun org-agenda-files (&optional unrestricted archives)
   "Get the list of agenda files.
 Optional UNRESTRICTED means return the full list even if a restriction
@@ -240,7 +240,23 @@ This is an internal flag set by `org-agenda-set-restriction-lock'.")
 	     'help-echo "Agendas are currently limited to this subtree.")
 (delete-overlay org-agenda-restriction-lock-overlay)
 
-(declare-function org-agenda-maybe-redo "org-agenda" ())
+(defun org-agenda-set-restriction-lock-from-agenda (arg)
+  "Set the restriction lock to the agenda item at point from within the agenda.
+When called with a `\\[universal-argument]' prefix, restrict to
+the file which contains the item.
+Argument ARG is the prefix argument."
+  (interactive "P" org-agenda-mode)
+  (unless  (derived-mode-p 'org-agenda-mode)
+    (user-error "Not in an Org agenda buffer"))
+  (declare-function org-agenda-error "org-agenda-mode" ())
+  (let* ((marker (or (org-get-at-bol 'org-marker)
+                     (org-agenda-error)))
+         (buffer (marker-buffer marker))
+         (pos (marker-position marker)))
+    (with-current-buffer buffer
+      (goto-char pos)
+      (org-agenda-set-restriction-lock arg))))
+
 ;;;###autoload
 (defun org-agenda-set-restriction-lock (&optional type)
   "Set restriction lock for agenda to current subtree or file.
@@ -289,7 +305,8 @@ subtree."
       (move-marker org-agenda-restrict-end nil)
       (message "Locking agenda restriction to file"))
     (setq current-prefix-arg nil))
-  (when (featurep 'org-agenda)
+  (when (featurep 'org-agenda-mode)
+    (declare-function org-agenda-maybe-redo "org-agenda-mode" ())
     (org-agenda-maybe-redo)))
 
 ;;;###autoload
@@ -589,8 +606,6 @@ Optional argument FILE means use this file instead of the current."
   (when (featurep 'org-id) (org-id-locations-save))
   (message "Saving all Org buffers... done"))
 
-(defvar org-id-track-globally)
-(declare-function org-id-locations-load "org-id")
 (defun org-revert-all-org-buffers ()
   "Revert all Org buffers.
 Prompt for confirmation when there are unsaved changes.
@@ -614,7 +629,9 @@ changes from another.  I believe the procedure must be like this:
 		   (with-current-buffer b buffer-file-name))
 	  (pop-to-buffer-same-window b)
 	  (revert-buffer t 'no-confirm)))
-      (when (and (featurep 'org-id) org-id-track-globally)
+      (defvar org-id-track-globally) ; defined in org-id-search.el
+      (declare-function org-id-locations-load "org-id-search" ())
+      (when (and (featurep 'org-id-search) org-id-track-globally)
 	(org-id-locations-load)))))
 
 ;;;###autoload

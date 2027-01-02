@@ -82,7 +82,8 @@
 (org-assert-version)
 
 (require 'org-element)
-(require 'org-edit-structure)
+(require 'org-indent-static)
+(require 'org-fold-core)
 
 (defgroup org-inlinetask nil
   "Options concerning inline tasks in Org mode."
@@ -95,11 +96,6 @@ When nil, the first star is not shown."
   :tag "Org Inline Tasks"
   :group 'org-structure
   :type 'boolean)
-
-(defvar org-odd-levels-only)
-(defvar org-keyword-time-regexp)
-(defvar org-complex-heading-regexp)
-(defvar org-property-end-re)
 
 (defcustom org-inlinetask-default-state nil
   "Non-nil means make inline tasks have a TODO keyword initially.
@@ -256,14 +252,13 @@ If the task has an end part, also demote it."
 	    (goto-char beg)
 	    (org-fixup-indentation diff)))))))
 
-(defvar org-indent-indentation-per-level) ; defined in org-indent.el
-
 (defface org-inlinetask '((t :inherit shadow))
   "Face for inlinetask headlines."
   :group 'org-faces)
 
 (defun org-inlinetask-fontify (limit)
   "Fontify the inline tasks down to LIMIT."
+  (defvar org-indent-indentation-per-level) ; defined in org-indent.el
   (let* ((nstars (if org-odd-levels-only
 		     (1- (* 2 (or org-inlinetask-min-level 200)))
 		   (or org-inlinetask-min-level 200)))
@@ -303,9 +298,9 @@ When STATE is `unfold', unfold unconditionally."
      ;; Inlinetask was folded: expand it.
      ((and (not (eq state 'fold))
            (or (eq state 'unfold)
-               (org-fold-get-folding-spec 'headline (1+ start))))
-      (org-fold-region start end nil 'headline))
-     (t (org-fold-region start end t 'headline)))))
+               (org-fold-core-get-folding-spec 'headline (1+ start))))
+      (org-fold-core-region start end nil 'headline))
+     (t (org-fold-core-region start end t 'headline)))))
 
 (defun org-inlinetask-hide-tasks (state)
   "Hide inline tasks in buffer when STATE is `contents' or `children'.

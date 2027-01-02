@@ -87,10 +87,10 @@
 (require 'org-src)
 (require 'ox-backend)
 (require 'org-agenda-search)
-(require 'org-timestamp)
 (require 'org-footnote)
 (require 'org-mode)
 (require 'org-list-core)
+(require 'org-tags)
 
 
 ;;; Internal Variables
@@ -2934,8 +2934,7 @@ locally for the subtree through node properties."
     (dolist (key (nreverse keywords))
       (let ((val (cond ((equal (car key) "DATE")
 			(or (cdr key)
-			    (with-temp-buffer
-			      (org-insert-timestamp nil))))
+                            (format-time-string (org-time-stamp-format))))
 		       ((equal (car key) "TITLE")
 			(or (let ((visited-file
 				   (buffer-file-name (buffer-base-buffer))))

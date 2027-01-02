@@ -29,14 +29,20 @@
 (require 'org-agenda-common)
 (require 'org-agenda-files)
 (require 'org-agenda-line-format)
+(require 'org-agenda-sort)
 (require 'org-faces)
 (require 'org-property-core)
 (require 'org-tags-core)
 (require 'org-property)
 
-(defvar org-agenda-show-log-scoped) ;; FIXME: in future org-agenda-mode.el
-(defvar org-agenda-archives-mode)
-
+(defgroup org-agenda-todo-list nil
+  "Options concerning the global todo list agenda view."
+  :tag "Org Agenda Todo List"
+  :group 'org-agenda)
+(defgroup org-agenda-match-view nil
+  "Options concerning the general tags/property/todo match agenda view."
+  :tag "Org Agenda Match View"
+  :group 'org-agenda)
 
 ;;; FIXME:
 ;;; Customization that really belongs to org-agenda-line-format, but
@@ -126,31 +132,6 @@ command.  A good way to set it is through options in
 `org-agenda-custom-commands'.  For a more flexible (though
 somewhat less efficient) way of determining what is included in
 the daily/weekly agenda, see `org-agenda-skip-function'.")
-
-(defcustom org-agenda-use-tag-inheritance '(todo search agenda)
-  "List of agenda view types where to use tag inheritance.
-
-In tags/tags-todo/tags-tree agenda views, tag inheritance is
-controlled by `org-use-tag-inheritance'.  In other agenda types,
-`org-use-tag-inheritance' is not used for the selection of the
-agenda entries.  Still, you may want the agenda to be aware of
-the inherited tags anyway, e.g. for later tag filtering.
-
-Allowed values are `todo', `search' and `agenda'.
-
-This variable has no effect if `org-agenda-show-inherited-tags'
-is set to `always'.  In that case, the agenda is aware of those
-tags.
-
-The default value sets tags in every agenda type.  Setting this
-option to nil will speed up non-tags agenda view a lot."
-  :group 'org-agenda
-  :version "26.1"
-  :package-version '(Org . "9.1")
-  :type '(choice
-	  (const :tag "Use tag inheritance in all agenda types" t)
-	  (repeat :tag "Use tag inheritance in selected agenda types"
-		  (symbol :tag "Agenda type"))))
 
 ;;; Skipping agenda items that match multiple dates
 
@@ -785,8 +766,8 @@ FILE is the path to a file to be checked for entries.  DATE is date like
 the one returned by `calendar-current-date'.  ARGS are symbols indicating
 which kind of entries should be extracted.  For details about these, see
 the documentation of `org-diary'."
-  (defvar org-startup-folded)
-  (defvar org-startup-align-all-tables)
+  (defvar org-startup-folded) ; defined in org-mode.el
+  (defvar org-startup-align-all-tables) ; defined in org-mode.el
   (let* ((org-startup-folded nil)
 	 (org-startup-align-all-tables nil)
 	 (buffer (if (file-exists-p file) (org-get-agenda-file-buffer file)
@@ -837,7 +818,10 @@ the documentation of `org-diary'."
 		    (:scheduled*
 		     (push (org-agenda-get-scheduled deadlines t) results))
 		    (:closed
-		     (push (org-agenda-get-progress) results))
+		     (push (org-agenda-get-progress
+                            (if (eq org-agenda-show-log 'clockcheck) '(clock)
+                              org-agenda-show-log))
+                           results))
 		    (:deadline
 		     (setf deadlines (org-agenda-get-deadlines))
 		     (push deadlines results))
@@ -1203,7 +1187,11 @@ displayed in agenda view."
                      level category tags timestamp org-ts-regexp habit?)))
 	      (org-add-props item props
 		'urgency (if habit?
-                             (org-habit-get-urgency (org-habit-parse-todo))
+                             (progn
+                               (require 'org-habit)
+                               (declare-function org-habit-get-urgency "org-habit" (habit &optional moment))
+                               (declare-function org-habit-parse-todo "org-habit" (&optional epom))
+                               (org-habit-get-urgency (org-habit-parse-todo)))
 			   (org-get-priority item))
                 'priority (org-get-priority item)
 		'org-marker (org-agenda-new-marker pos)
@@ -1302,8 +1290,11 @@ displayed in agenda view."
     (nreverse ee)))
 
 (defalias 'org-get-closed #'org-agenda-get-progress)
-(defun org-agenda-get-progress ()
-  "Return the logged TODO entries for agenda display."
+(defun org-agenda-get-progress (&optional entry-types)
+  "Return the logged TODO entries for agenda display.
+ENTRY-TYPES, when non-nil, limits the types of entries to be selected.
+The allowed values are those of `org-agenda-log-mode-items', which
+see.  When ENTRY-TYPES is nil, use `org-agenda-log-mode-items'."
   (with-no-warnings (defvar date))
   (let* ((props (list 'mouse-face 'highlight
 		      'org-not-done-regexp org-not-done-regexp
@@ -1312,11 +1303,8 @@ displayed in agenda view."
 		      'help-echo
 		      (format "mouse-2 or RET jump to org file %s"
 			      (abbreviate-file-name buffer-file-name))))
-	 (items (if (consp org-agenda-show-log-scoped)
-		    org-agenda-show-log-scoped
-		  (if (eq org-agenda-show-log-scoped 'clockcheck)
-		      '(clock)
-		    org-agenda-log-mode-items)))
+	 (items (if (consp entry-types) entry-types
+		  org-agenda-log-mode-items))
 	 (parts
 	  (delq nil
 		(list
@@ -1643,9 +1631,6 @@ specification like [h]h:mm."
      :narrow t)
     (nreverse deadline-items)))
 
-(defvar org-habit-scheduled-past-days) ; org-habit.el
-(declare-function org-habit-parse-todo "org-habit" (&optional pom))
-(declare-function org-habit-get-urgency "org-habit" (habit &optional moment))
 (defun org-agenda-get-scheduled (&optional deadlines with-hour)
   "Return the scheduled information for agenda display.
 Optional argument DEADLINES is a list of deadline items to be
@@ -1774,6 +1759,7 @@ scheduled items with an hour specification like [h]h:mm."
 	     (unless (and todayp
 		          habitp
 		          (bound-and-true-p org-habit-show-all-today))
+               (defvar org-habit-scheduled-past-days) ; defined in org-habit.el
 	       (when (or (and (> delay-days 0) (< diff delay-days))
 		         (> diff (or (and habitp org-habit-scheduled-past-days)
 				     org-scheduled-past-days))
@@ -2037,7 +2023,6 @@ scheduled items with an hour specification like [h]h:mm."
 In this table, we have single quotes not as word constituents, to
 that when \"+Ameli\" is searched as a work, it will also match \"Ameli's\"")
 
-(defvar org-mode-syntax-table) ; From org.el
 (defun org-search-syntax-table ()
   (unless org-search-syntax-table
     (setq org-search-syntax-table (copy-syntax-table org-mode-syntax-table))

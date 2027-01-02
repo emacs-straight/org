@@ -142,6 +142,7 @@
 (require 'org-element)
 (require 'org-move)
 (require 'org-edit-structure)
+(require 'org-agenda-undo)
 
 (defvar org-mouse-main-buffer nil
   "Active buffer for mouse operations.")
@@ -309,7 +310,7 @@ nor a function, elements of KEYWORDS are used directly."
   (replace-match "")
   (just-one-space))
 
-(defvar org-mouse-rest)
+(defvar org-mouse-rest) ; FIXME: What is this?
 (defun org-mouse-replace-match-and-surround
     (_newtext &optional _fixedcase _literal _string subexp)
   "The same as `replace-match', but surrounds the replacement with spaces."
@@ -500,7 +501,6 @@ SCHEDULED: or DEADLINE: or ANYTHINGLIKETHIS:"
     text))
 
 (defun org-mouse-popup-global-menu ()
-  (unless (featurep 'org-agenda) (require 'org-agenda))
   (popup-menu
    `("Main Menu"
      ["Show Overview" org-mouse-show-overview t]
@@ -536,12 +536,15 @@ SCHEDULED: or DEADLINE: or ANYTHINGLIKETHIS:"
      ["Display Calendar" org-goto-calendar t]
      "--"
      ,@(org-mouse-keyword-menu
-        (when (bound-and-true-p org-agenda-custom-commands)
-	  (mapcar #'car org-agenda-custom-commands))
+        (progn
+          (require 'org-agenda-dispatch)
+          (defvar org-agenda-custom-commands) ; defined in org-agenda-dispatch.el
+          (when org-agenda-custom-commands
+	    (mapcar #'car org-agenda-custom-commands)))
         (lambda (key) (org-agenda nil key))
 	nil
         (lambda (key)
-          (defvar org-agenda-custom-commands)
+          (defvar org-agenda-custom-commands) ; defined in org-agenda-dispatch.el
           (let ((entry (assoc key org-agenda-custom-commands)))
             (org-mouse-clip-text
              (cond
@@ -1005,8 +1008,6 @@ This means, between the beginning of line and the point."
 (defun org-mouse-do-remotely (command)
   ;;  (org-agenda-check-no-diary)
   (when (get-text-property (point) 'org-marker)
-    (require 'org-agenda)
-    (defvar org-agenda-undo-list)
     (let* ((anticol (- (line-end-position) (point)))
 	   (marker (get-text-property (point) 'org-marker))
 	   (buffer (marker-buffer marker))
@@ -1021,7 +1022,6 @@ This means, between the beginning of line and the point."
 			   (org-end-of-subtree nil t)
 			   (unless (eobp) (forward-char 1))
 			   (point-marker))))
-          (declare-function org-verify-change-for-undo "org-agenda" (l1 l2))
 	  (org-with-remote-undo buffer
 	    (with-current-buffer buffer
 	      (widen)
@@ -1037,9 +1037,11 @@ This means, between the beginning of line and the point."
 	      (unless (eq (marker-position marker) (marker-position endmarker))
 		(setq newhead (org-get-heading))))
 	    (forward-line 1)
-            (declare-function org-agenda-change-all-lines "org-agenda"
-                              (newhead hdmarker &optional fixface just-this))
 	    (save-excursion
+              (require 'org-agenda-line-format)
+              (declare-function org-agenda-change-all-lines
+                                "org-agenda-line-format"
+                                (newhead hdmarker &optional fixface just-this))
 	      (org-agenda-change-all-lines newhead hdmarker 'fixface))))
 	t))))
 
@@ -1103,7 +1105,7 @@ This means, between the beginning of line and the point."
 
 
 					; (setq org-agenda-mode-hook nil)
-(defvar org-agenda-mode-map)
+(defvar org-agenda-mode-map) ; defined in org-agenda-mode.el
 (add-hook 'org-agenda-mode-hook
 	  (lambda ()
 	    (setq org-mouse-context-menu-function #'org-mouse-agenda-context-menu)
